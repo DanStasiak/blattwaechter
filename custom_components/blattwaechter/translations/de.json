@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Blattwächter",
+        "description": "Fügt das Pflanzentagebuch zur Seitenleiste hinzu. Alles bleibt in deinem Home Assistant.",
+        "data": {
+          "admin_only": "Nur Administratoren dürfen es öffnen"
+        },
+        "data_description": {
+          "admin_only": "Aus: Alle im Haus können das Tagebuch lesen. Ändern können es in jedem Fall nur Administratoren."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Blattwächter",
+        "data": {
+          "admin_only": "Nur Administratoren dürfen es öffnen"
+        },
+        "data_description": {
+          "admin_only": "Aus: Alle im Haus können das Tagebuch lesen. Ändern können es in jedem Fall nur Administratoren."
+        }
+      }
+    }
+  },
+  "selector": {
+    "stage": {
+      "options": {
+        "grow": "Wachstum",
+        "dry": "Trocknung",
+        "cure": "Lagerung",
+        "quality": "Ergebnis"
+      }
+    },
+    "kind": {
+      "options": {
+        "water": "Gießen",
+        "feed": "Düngen"
+      }
+    }
+  },
+  "services": {
+    "add_entry": {
+      "name": "Eintrag hinzufügen",
+      "description": "Schreibt einen Eintrag ins Tagebuch einer Pflanzung.",
+      "fields": {
+        "planting": {
+          "name": "Pflanzung",
+          "description": "Die Kennung unten auf der Seite der Pflanzung, zum Beispiel tomato-roma.g1."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Heute, wenn leer."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Was du festhalten möchtest."
+        },
+        "stage": {
+          "name": "Phase",
+          "description": "Die Phase, zu der es gehört."
+        }
+      }
+    },
+    "add_care": {
+      "name": "Gießen oder Düngen eintragen",
+      "description": "Fügt dem Pflegelog einer Pflanzung eine Zeile hinzu.",
+      "fields": {
+        "planting": {
+          "name": "Pflanzung",
+          "description": "Die Kennung unten auf der Seite der Pflanzung, zum Beispiel tomato-roma.g1."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Heute, wenn leer."
+        },
+        "kind": {
+          "name": "Was",
+          "description": "Gießen oder Düngen."
+        },
+        "litres": {
+          "name": "Liter",
+          "description": "Liter Wasser."
+        },
+        "product": {
+          "name": "Produkt",
+          "description": "Name des Düngers."
+        },
+        "ml_per_litre": {
+          "name": "Dosis",
+          "description": "Milliliter Dünger pro Liter."
+        },
+        "ph": {
+          "name": "pH",
+          "description": "pH-Wert des Wassers."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Freier Text."
+        }
+      }
+    },
+    "take_photo": {
+      "name": "Foto aufnehmen",
+      "description": "Nimmt mit einer Kamera ein Bild auf und fügt es einer Pflanzung hinzu.",
+      "fields": {
+        "planting": {
+          "name": "Pflanzung",
+          "description": "Die Kennung unten auf der Seite der Pflanzung, zum Beispiel tomato-roma.g1."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Heute, wenn leer."
+        },
+        "camera": {
+          "name": "Kamera",
+          "description": "Die Kamera, die benutzt wird."
+        },
+        "caption": {
+          "name": "Bildtext",
+          "description": "Text unter dem Foto."
+        },
+        "stage": {
+          "name": "Phase",
+          "description": "Die Phase, zu der es gehört."
+        }
+      }
+    }
+  }
+}

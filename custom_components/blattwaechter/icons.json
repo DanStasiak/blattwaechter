@@ -1,0 +1,13 @@
+{
+  "services": {
+    "add_entry": {
+      "service": "mdi:notebook-edit"
+    },
+    "add_care": {
+      "service": "mdi:watering-can"
+    },
+    "take_photo": {
+      "service": "mdi:camera"
+    }
+  }
+}

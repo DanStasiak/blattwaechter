@@ -1,0 +1,278 @@
+"""Tests against a real Home Assistant core."""
+
+import io
+import json
+import os
+import time
+import zipfile
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
+import pytest
+from homeassistant.components.camera import Image
+from homeassistant.components.recorder.models import StatisticMeanType
+from homeassistant.components.recorder.statistics import async_import_statistics
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.components.recorder.common import (
+    async_wait_recording_done,
+)
+
+from custom_components.blattwaechter.series import build, vpd_kpa
+from custom_components.blattwaechter.store import JournalError
+
+from .conftest import DOMAIN, JPEG
+
+
+async def test_config_flow(hass):
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert flow["type"] == "form"
+    done = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"admin_only": True}
+    )
+    assert done["type"] == "create_entry"
+    assert done["options"] == {"admin_only": True}
+    await hass.async_block_till_done()
+    assert hass.data["frontend_panels"][DOMAIN].require_admin is True
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert again["type"] == "abort"
+    opt = await hass.config_entries.options.async_init(done["result"].entry_id)
+    await hass.config_entries.options.async_configure(opt["flow_id"], {"admin_only": False})
+    await hass.async_block_till_done()
+    assert hass.data["frontend_panels"][DOMAIN].require_admin is False
+
+
+async def test_websocket_round_trip(hass, entry, hass_ws_client):
+    ws = await hass_ws_client(hass)
+
+    async def call(**msg):
+        await ws.send_json_auto_id(msg)
+        return await ws.receive_json()
+
+    await ws.send_json_auto_id({"type": "blattwaechter/subscribe", "collection": "plants"})
+    assert (await ws.receive_json())["success"]
+    first = (await ws.receive_json())["event"]["all"]
+    assert first["tomato"]["data"]["name"] == "Tomato"
+
+    await ws.send_json_auto_id(
+        {
+            "type": "blattwaechter/write",
+            "collection": "plants",
+            "doc_id": "tomato",
+            "data": {"inHand": 4},
+            "merge": True,
+            "if_version": 1,
+        }
+    )
+    event = await ws.receive_json()
+    assert event["event"]["record"]["data"] == {**first["tomato"]["data"], "inHand": 4}
+    assert (await ws.receive_json())["result"] == {"version": 2}
+
+    old = await call(
+        type="blattwaechter/write",
+        collection="plants",
+        doc_id="tomato",
+        data={"inHand": 9},
+        merge=True,
+        if_version=1,
+    )
+    assert old["error"]["code"] == "conflict"
+    bad = await call(type="blattwaechter/write", collection="plants", doc_id="../x", data={})
+    assert bad["error"]["code"] == "invalid_argument"
+    gone = await call(
+        type="blattwaechter/write", collection="plants", doc_id="nope", data={}, merge=True
+    )
+    assert gone["error"]["code"] == "not_found"
+
+
+async def test_rights(hass, entry, hass_ws_client, hass_client, hass_read_only_access_token):
+    ws = await hass_ws_client(hass, hass_read_only_access_token)
+    await ws.send_json_auto_id({"type": "blattwaechter/info"})
+    assert (await ws.receive_json())["result"]["can_write"] is False
+    await ws.send_json_auto_id(
+        {"type": "blattwaechter/delete", "collection": "plants", "doc_id": "tomato"}
+    )
+    assert (await ws.receive_json())["error"]["code"] == "unauthorized"
+    client = await hass_client(hass_read_only_access_token)
+    assert (await client.post("/api/blattwaechter/photo", data=JPEG)).status == 403
+    assert (await client.get("/api/blattwaechter/export")).status == 403
+    hass.data[DOMAIN].admin_only = True
+    for msg in (
+        {"type": "blattwaechter/get", "collection": "plants", "doc_id": "tomato"},
+        {"type": "blattwaechter/subscribe", "collection": "plants"},
+        {"type": "blattwaechter/series", "planting": "tomato.g1"},
+    ):
+        await ws.send_json_auto_id(msg)
+        assert (await ws.receive_json())["error"]["code"] == "unauthorized"
+
+
+async def test_photo(hass, entry, hass_client, hass_client_no_auth):
+    client, stranger = await hass_client(), await hass_client_no_auth()
+    assert (await stranger.post("/api/blattwaechter/photo", data=JPEG)).status == 401
+    assert (await client.post("/api/blattwaechter/photo", data=b"<svg/>")).status == 400
+    photo = (await (await client.post("/api/blattwaechter/photo", data=JPEG)).json())["id"]
+    got = await stranger.get(f"/api/blattwaechter/blob/{photo}")
+    assert got.status == 200
+    assert got.headers["Content-Type"] == "image/jpeg"
+    assert await got.read() == JPEG
+    assert (await stranger.get("/api/blattwaechter/blob/" + "0" * 32)).status == 404
+    assert (await stranger.get("/api/blattwaechter/blob/..%2f..%2fsecrets")).status in (400, 404)
+
+
+async def test_unused_photos_go_after_a_day(hass, entry):
+    journal = hass.data[DOMAIN]
+    used, unused, fresh = (journal.save_blob(JPEG) for _ in range(3))
+    journal.write("plants", "tomato", {"photos": [{"id": used}]}, merge=True)
+    for blob in (used, unused):
+        os.utime(journal.blob_dir / blob, (time.time() - 90000,) * 2)
+    assert await journal.async_clean_photos() == 1
+    assert journal.blob_path(used)
+    assert journal.blob_path(fresh)
+    assert journal.blob_path(unused) is None
+
+
+async def test_export_and_import(hass, entry, hass_client):
+    client, journal = await hass_client(), hass.data[DOMAIN]
+    photo = journal.save_blob(JPEG)
+    journal.write("plants", "tomato", {"photos": [{"id": photo}]}, merge=True)
+    saved = await (await client.get("/api/blattwaechter/export")).read()
+    before = journal.get("plants", "tomato")["data"]
+    journal.delete("plants", "tomato")
+    (journal.blob_dir / photo).unlink()
+    answer = await client.post("/api/blattwaechter/import", data=saved)
+    assert await answer.json() == {"plants": 1, "photos": 1}
+    assert journal.get("plants", "tomato")["data"] == before
+    assert journal.blob_path(photo)
+
+    assert (await client.post("/api/blattwaechter/import", data=b"junk")).status == 400
+    box = io.BytesIO()
+    with zipfile.ZipFile(box, "w") as archive:
+        archive.writestr(
+            "journal.json",
+            json.dumps({"app": DOMAIN, "docs": {"plants": {"../../x": {}}}}),
+        )
+    wrong = await client.post("/api/blattwaechter/import", data=box.getvalue())
+    assert wrong.status == 400
+
+
+async def test_survives_a_reload(hass, entry):
+    hass.data[DOMAIN].write("equipment", "e1", {"name": "Lamp"})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert hass.data[DOMAIN].get("equipment", "e1")["data"]["name"] == "Lamp"
+    assert hass.data[DOMAIN].get("plants", "tomato")["data"]["name"] == "Tomato"
+
+
+async def test_limits(hass, entry):
+    journal = hass.data[DOMAIN]
+    with pytest.raises(JournalError):
+        journal.write("plants", "big", {"x": "a" * 3_000_000})
+    with pytest.raises(JournalError):
+        journal.write("plants", "nan", {"x": float("nan")})
+
+
+async def test_actions(hass, entry):
+    async def do(name, **data):
+        await hass.services.async_call(
+            DOMAIN, name, {"planting": "tomato.g1", **data}, blocking=True
+        )
+
+    await do("add_entry", text="First flower", date="2027-06-01")
+    await do("add_care", kind="feed", litres=2, ml_per_litre=3, product="Bio", date="2027-06-02")
+    with patch(
+        "custom_components.blattwaechter.async_get_image",
+        return_value=Image("image/jpeg", JPEG),
+    ):
+        await do("take_photo", camera="camera.balcony", caption="Noon")
+    plant = hass.data[DOMAIN].get("plants", "tomato")["data"]
+    planting = plant["grows"][0]
+    assert planting["stages"]["grow"]["entries"] == [
+        {"date": "2027-06-01", "text": "First flower"}
+    ]
+    assert planting["care"] == [
+        {
+            "date": "2027-06-02",
+            "kind": "feed",
+            "litres": 2.0,
+            "product": "Bio",
+            "mlPerL": 3.0,
+            "ml": 6.0,
+        }
+    ]
+    assert plant["photos"][0]["gid"] == "g1"
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "add_entry", {"planting": "tomato.zz", "text": "x"}, blocking=True
+        )
+
+
+async def test_series(hass, entry, hass_ws_client):
+    now = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    for name, unit, unit_class, value in (
+        ("sensor.air", "°F", "temperature", 77.0),
+        ("sensor.hum", "%", "unitless", 60.0),
+    ):
+        async_import_statistics(
+            hass,
+            {
+                "mean_type": StatisticMeanType.ARITHMETIC,
+                "has_sum": False,
+                "name": None,
+                "source": "recorder",
+                "statistic_id": name,
+                "unit_class": unit_class,
+                "unit_of_measurement": unit,
+            },
+            [
+                {"start": now - timedelta(hours=h), "mean": value, "min": value, "max": value}
+                for h in range(1, 60)
+            ],
+        )
+    await async_wait_recording_done(hass)
+    day1 = (dt_util.now().date() - timedelta(days=5)).isoformat()
+    hass.data[DOMAIN].write(
+        "plants",
+        "tomato",
+        {
+            "grows": [
+                {
+                    "gid": "g1",
+                    "clock": {"day1": day1},
+                    "entities": {
+                        "temp": "sensor.air",
+                        "hum": "sensor.hum",
+                        "moist": "sensor.nothing",
+                    },
+                }
+            ]
+        },
+    )
+    ws = await hass_ws_client(hass)
+    await ws.send_json_auto_id({"type": "blattwaechter/series", "planting": "tomato.g1"})
+    doc = (await ws.receive_json())["result"]
+    assert doc["daily"]["d0"] == day1
+    assert doc["daily"]["n"] == 6
+    assert doc["hourly"]["air"][-1] == 25.0
+    assert doc["hourly"]["vpd"][-1] == pytest.approx(1.27, abs=0.01)
+    assert doc["missing"] == ["sensor.nothing"]
+    assert set(doc["hourly"]["night"]) == {0, 1}
+
+
+def test_build_over_clock_change():
+    """The day with 25 hours still ends up on the right local dates."""
+    tz = ZoneInfo("Europe/Berlin")
+    now = datetime(2026, 10, 27, 12, tzinfo=tz)
+    begin = int(datetime(2026, 10, 24, tzinfo=tz).timestamp())
+    rows = {
+        "light": {
+            h: {"mean": 1000.0, "min": None, "max": None}
+            for h in range(begin, int(now.timestamp()), 3600)
+        }
+    }
+    doc = build(rows, date(2026, 10, 24), now)
+    assert doc["daily"]["light"] == [24.0, 25.0, 24.0, 12.0]
+
+
+def test_vpd():
+    assert vpd_kpa(25, 60) == pytest.approx(1.267, abs=0.01)
+    assert vpd_kpa(25, 100) == 0

@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Blattwächter",
+        "description": "Adds the plant journal to the sidebar. Everything stays in your Home Assistant.",
+        "data": {
+          "admin_only": "Only administrators may open it"
+        },
+        "data_description": {
+          "admin_only": "Off: everyone in the house can read the journal. Only administrators can change it either way."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Blattwächter",
+        "data": {
+          "admin_only": "Only administrators may open it"
+        },
+        "data_description": {
+          "admin_only": "Off: everyone in the house can read the journal. Only administrators can change it either way."
+        }
+      }
+    }
+  },
+  "selector": {
+    "stage": {
+      "options": {
+        "grow": "Growing",
+        "dry": "Drying",
+        "cure": "Storage",
+        "quality": "Result"
+      }
+    },
+    "kind": {
+      "options": {
+        "water": "Watering",
+        "feed": "Feeding"
+      }
+    }
+  },
+  "services": {
+    "add_entry": {
+      "name": "Add log entry",
+      "description": "Writes an entry into the log of a planting.",
+      "fields": {
+        "planting": {
+          "name": "Planting",
+          "description": "The id shown at the bottom of the planting's page, for example tomato-roma.g1."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today if left out."
+        },
+        "text": {
+          "name": "Text",
+          "description": "What you want to record."
+        },
+        "stage": {
+          "name": "Stage",
+          "description": "The stage it belongs to."
+        }
+      }
+    },
+    "add_care": {
+      "name": "Log watering or feeding",
+      "description": "Adds a row to the care log of a planting.",
+      "fields": {
+        "planting": {
+          "name": "Planting",
+          "description": "The id shown at the bottom of the planting's page, for example tomato-roma.g1."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today if left out."
+        },
+        "kind": {
+          "name": "What",
+          "description": "Watering or feeding."
+        },
+        "litres": {
+          "name": "Litres",
+          "description": "Litres of water."
+        },
+        "product": {
+          "name": "Product",
+          "description": "Name of the fertiliser."
+        },
+        "ml_per_litre": {
+          "name": "Dose",
+          "description": "Millilitres of fertiliser per litre."
+        },
+        "ph": {
+          "name": "pH",
+          "description": "pH of the water."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        }
+      }
+    },
+    "take_photo": {
+      "name": "Take photo",
+      "description": "Takes a picture with a camera and adds it to a planting.",
+      "fields": {
+        "planting": {
+          "name": "Planting",
+          "description": "The id shown at the bottom of the planting's page, for example tomato-roma.g1."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today if left out."
+        },
+        "camera": {
+          "name": "Camera",
+          "description": "The camera to use."
+        },
+        "caption": {
+          "name": "Caption",
+          "description": "Text under the photo."
+        },
+        "stage": {
+          "name": "Stage",
+          "description": "The stage it belongs to."
+        }
+      }
+    }
+  }
+}

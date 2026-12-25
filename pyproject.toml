@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Home Assistant must be imported before other plugins load httpx.
+addopts = "-p homeassistant.const --show-capture=no"
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

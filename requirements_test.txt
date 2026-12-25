@@ -1,0 +1,8 @@
+pytest-homeassistant-custom-component==0.13.375
+numpy==2.3.2
+av==19.0.0
+home-assistant-frontend==20260930.5
+psutil-home-assistant==0.0.1
+fnv-hash-fast==2.0.3
+PyTurboJPEG==1.8.3
+SQLAlchemy==2.0.54

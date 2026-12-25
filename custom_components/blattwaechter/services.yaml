@@ -1,0 +1,61 @@
+add_entry:
+  fields:
+    planting: &planting
+      required: true
+      example: tomato-roma.g1
+      selector:
+        text:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    stage: &stage
+      default: grow
+      selector:
+        select:
+          translation_key: stage
+          options: [grow, dry, cure, quality]
+    date: &date
+      selector:
+        date:
+add_care:
+  fields:
+    planting: *planting
+    kind:
+      required: true
+      default: water
+      selector:
+        select:
+          translation_key: kind
+          options: [water, feed]
+    litres:
+      required: true
+      selector:
+        number: {min: 0, max: 1000, step: 0.1, mode: box, unit_of_measurement: L}
+    product:
+      selector:
+        text:
+    ml_per_litre:
+      selector:
+        number: {min: 0, max: 100, step: 0.1, mode: box, unit_of_measurement: ml/L}
+    ph:
+      selector:
+        number: {min: 0, max: 14, step: 0.1, mode: box}
+    note:
+      selector:
+        text:
+    date: *date
+take_photo:
+  fields:
+    planting: *planting
+    camera:
+      required: true
+      selector:
+        entity:
+          domain: camera
+    caption:
+      selector:
+        text:
+    stage: *stage
+    date: *date

@@ -1,0 +1,69 @@
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/custom_components/blattwaechter/brand/icon@2x.png" width="110" alt="Blattwächter"></p>
+
+# Blattwächter for Home Assistant
+
+[![Validate](https://github.com/DanStasiak/blattwaechter/actions/workflows/validate.yml/badge.svg)](https://github.com/DanStasiak/blattwaechter/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/DanStasiak/blattwaechter)](https://github.com/DanStasiak/blattwaechter/releases)
+![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41BDF5.svg)
+[![License: MIT](https://img.shields.io/github/license/DanStasiak/blattwaechter)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dstasiak)
+
+🇩🇪 [Deutsche Version](README.de.md)
+
+A plant journal in your Home Assistant sidebar: your seed packs, every planting from day 1 to harvest, photos, care log and charts from your own sensors. English and German, light and dark, phone and desktop. No cloud and no account.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/overview.webp" width="720" alt="Overview with a planting on day 49"></p>
+
+[![Open your Home Assistant instance and add this repository to the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanStasiak&repository=blattwaechter&category=integration)
+
+## Install
+1. In Home Assistant open the Marketplace, add `https://github.com/DanStasiak/blattwaechter` from its link (type: integration) and install **Blattwächter**.
+2. Restart Home Assistant.
+3. Settings → Devices & services → Add integration → **Blattwächter**.
+
+Without the Marketplace: copy `custom_components/blattwaechter` into your `config/custom_components` folder and restart.
+
+## What it does
+- **Varieties:** seed packs with what is left in them, shop, facts, tags, notes and a wishlist.
+- **Plantings:** one page each, with a day counter, harvest window, growing, drying, storage and result.
+- **Care log:** water and fertiliser with dose and pH, and a reminder on the page when the next feed is due.
+- **Your sensors:** pick temperature, humidity, soil, light and a camera per planting. See live values and charts of the whole planting. VPD is worked out for you.
+- **Photos:** upload them or take one with your camera. Place and camera data are removed first.
+- **Equipment:** what you own and which planting uses it.
+- **Safe copy:** a small file about one planting to give away, without places, prices or sensors.
+
+| Charts | Shelf | Phone, dark, German |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/charts.webp" width="330" alt="Charts"> | <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/shelf.webp" width="330" alt="Shelf"> | <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/phone-dark-de.webp" width="150" alt="Phone"> |
+
+## On the desktop
+At the bottom of the page choose **Open in its own window**. The journal then fills a window of its own, without the Home Assistant sidebar.
+
+## Automations
+Three actions write into the journal. The id of a planting is shown on its page.
+
+```yaml
+triggers:
+  - trigger: time
+    at: "12:00:00"
+actions:
+  - action: blattwaechter.take_photo
+    data:
+      planting: tomato-red-cherry.g1
+      camera: camera.greenhouse
+      caption: Daily photo
+```
+
+`blattwaechter.add_care` records water or fertiliser, `blattwaechter.add_entry` writes a log entry.
+
+## Good to know
+- Everyone in the house can read the journal; only administrators can change it. An option limits it to administrators altogether.
+- Charts need sensors with long-term statistics (a `state_class`). Temperatures are shown in °C.
+- Photos are served without a login under a random 128-bit address, like pictures you upload to Home Assistant itself. Anyone who has the exact address can open the photo.
+- The journal is part of your Home Assistant backups. You can also save it to a file and restore it at the bottom of the page.
+- Removing the integration leaves your journal on disk: `.storage/blattwaechter.*` and the folder `blattwaechter`.
+
+## Support
+Found a problem? [Open an issue](https://github.com/DanStasiak/blattwaechter/issues). If you like it, you can [buy me a coffee](https://buymeacoffee.com/dstasiak).
+
+MIT License. The fonts Figtree and Gabarito are included under the SIL Open Font License.
