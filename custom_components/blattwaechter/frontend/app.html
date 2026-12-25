@@ -478,6 +478,11 @@ video.timelapse { border-radius: 18px; max-width: none; }
 .gstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; } .gstrip .gitem { grid-template-columns: 42px minmax(0, 1fr); border-radius: 14px; padding: 10px; box-shadow: none; background: var(--tint); align-items: center; align-content: center; } .gstrip .gic { width: 42px; height: 42px; border-radius: 11px; } .gstrip .gic .ico { width: 24px; height: 24px; } .gstrip .gn { font-size: .98rem; } .gstrip .gm { font-size: .84rem; }
 fieldset.gg { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } fieldset.gg legend { font-size: .85rem; color: var(--muted); padding: 0 0 4px; }
 @media (max-width: 600px) { .gstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gstrip .gitem { grid-template-columns: 34px minmax(0, 1fr); gap: 2px 9px; } .gstrip .gic { width: 34px; height: 34px; } .tab { gap: 5px; font-size: .92rem; } .tab small { display: none; } .views { gap: 4px; } }
+/* Health verdict with the guardian's face. */
+.health { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; border-radius: 18px; padding: 12px 16px; background: var(--hb); color: var(--ink); --hb: var(--surface); box-shadow: inset 0 0 0 2px var(--hc); --hc: var(--moss); }
+.health.hl-fair { --hc: #E0A100; } .health.hl-poor { --hc: var(--crit); } .health.hl-unknown { --hc: var(--line); }
+.health img { display: block; } .health .ht { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .health b { font: 800 1.25rem/1.1 var(--display); } .health .hx { font-size: .95rem; }
+.health.sm { align-self: flex-start; padding: 4px 14px 4px 8px; gap: 8px; border-radius: 999px; background: #fff; color: #10281B; } .health.sm b { font-size: 1rem; } .ncard .health.sm img { grid-row: auto; grid-column: auto; width: 32px; height: 42px; min-height: 0; object-fit: contain; background: none; border-radius: 0; }
 html, body { margin: 0; }
 .dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 18px; padding: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
 .dlg::backdrop { background: rgba(8, 20, 13, .55); }
@@ -491,6 +496,8 @@ html, body { margin: 0; }
 .top > div:first-child { position: relative; padding-left: 104px; } #mascot { position: absolute; left: 0; top: -4px; width: 84px; height: 110px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
 .band.slim .top > div:first-child { padding-left: 78px; } .band.slim #mascot { width: 62px; height: 82px; top: -8px; }
 @media (max-width: 860px) { .top > div:first-child { padding-left: 78px; } #mascot { width: 64px; height: 84px; } }
+.askai { align-self: flex-start; }
+.health .tip b { font: 700 .95rem/1.3 var(--body, inherit); }
 </style>
 <script src="host.js"></script>
 </head>
@@ -506,7 +513,7 @@ html, body { margin: 0; }
     <div>
       <img id="mascot" src="mascot/neutral.svg" width="84" height="110" alt="">
       <h1>Blattwächter</h1>
-      <p class="tagl" data-t="Your seeds, plantings and equipment in one place">Your seeds, plantings and equipment in one place</p>
+      <p class="tagl" data-t="Your AI co-grower for every plant, from seed to harvest">Your AI co-grower for every plant, from seed to harvest</p>
       <p class="sub" id="checked">Every seed pack, what is left in it, and what you know about the variety.</p>
     </div>
     <dl class="tally" id="tally" aria-label="Totals" data-ta="Totals">
@@ -577,7 +584,7 @@ html, body { margin: 0; }
   /* German for the page's own wording. Key = the English string used in the code.
      Wording stored with a plant (notes, grow entries, captions) is translated by that plant's "tr" list instead. */
   var UI = {
-    "Your seeds, plantings and equipment in one place": "Deine Samen, Pflanzungen und Ausrüstung an einem Ort",
+    "Your AI co-grower for every plant, from seed to harvest": "Dein KI-Mitgärtner für jede Pflanze, vom Samen bis zur Ernte",
     "Every seed pack, what is left in it, and what you know about the variety.": "Jede Samentüte, was noch drin ist und was du über die Sorte weißt.",
     "Counted against your packs on {a}. Filled dot: seed in hand. Ring: seed used.": "Am {a} mit deinen Packungen abgeglichen. Gefüllter Punkt: Samen vorrätig. Ring: Samen verbraucht.",
     "seeds in hand": "Samen vorrätig",
@@ -1056,13 +1063,7 @@ html, body { margin: 0; }
     "Add a purchase": "Kauf eintragen",
     "Purchase saved.": "Kauf gespeichert.",
     "Order": "Bestellung",
-    "Your journal": "Dein Tagebuch",
-    "Save everything to a file": "Alles in eine Datei sichern",
-    "Restore from a file": "Aus einer Datei wiederherstellen",
     "The journal is also part of every Home Assistant backup.": "Das Tagebuch ist auch in jedem Home-Assistant-Backup enthalten.",
-    "Restored: {a} varieties, {b} photos.": "Wiederhergestellt: {a} Sorten, {b} Fotos.",
-    "This file could not be restored.": "Diese Datei ließ sich nicht wiederherstellen.",
-    "Restoring adds to your journal. Records with the same id are replaced.": "Beim Wiederherstellen wird ergänzt. Einträge mit gleicher Kennung werden ersetzt.",
     "Open in its own window": "In eigenem Fenster öffnen",
     "Buy me a coffee": "Spendier mir einen Kaffee",
     "Source code": "Quellcode",
@@ -1074,6 +1075,45 @@ html, body { margin: 0; }
     "Hourly values from Home Assistant's long-term statistics.": "Stundenwerte aus der Langzeitstatistik von Home Assistant.",
     "VPD is worked out from air temperature and humidity when no sensor is chosen.": "VPD wird aus Lufttemperatur und Luftfeuchte berechnet, wenn kein Sensor gewählt ist.",
     "More": "Mehr",
+    "AI co-grower": "KI-Mitgärtner",
+    "Ask the AI": "KI fragen",
+    "The AI is looking at your plant…": "Die KI sieht sich deine Pflanze an…",
+    "The AI has looked at your plant.": "Die KI hat sich deine Pflanze angesehen.",
+    "Next step": "Nächster Schritt",
+    "Once a day the AI in your Home Assistant looks at the camera picture and the readings. It needs a camera above and an AI Task in Home Assistant.": "Einmal am Tag sieht sich die KI in deinem Home Assistant das Kamerabild und die Messwerte an. Dafür braucht es oben eine Kamera und einen AI Task in Home Assistant.",
+    "Let the AI check this plant every day at 12:05": "Die KI prüft diese Pflanze jeden Tag um 12:05",
+    "Home Assistant has no AI Task yet. Add an AI service in its settings, then ask again.": "Home Assistant hat noch keinen AI Task. Füge in den Einstellungen einen KI-Dienst hinzu und frage dann noch einmal.",
+    "Pick a camera under Settings and sensors first.": "Wähle zuerst unter Einstellungen und Sensoren eine Kamera.",
+    "The AI gave no usable answer. The reason is in the Home Assistant log.": "Die KI hat keine brauchbare Antwort gegeben. Der Grund steht im Protokoll von Home Assistant.",
+    "Your data: export and import": "Deine Daten: Export und Import",
+    "Export puts everything into one file: varieties, plantings, logs, photos, equipment, sensor choices and settings. Import it in any other Blattwächter.": "Der Export packt alles in eine Datei: Sorten, Pflanzungen, Logs, Fotos, Ausrüstung, Sensorauswahl und Einstellungen. Importiere sie in jedem anderen Blattwächter.",
+    "Export everything": "Alles exportieren",
+    "Import from a file": "Aus Datei importieren",
+    "Import from another Blattwächter": "Aus einem anderen Blattwächter importieren",
+    "Match your sensors": "Sensoren zuordnen",
+    "An import adds to what is here. A variety that exists in both is replaced by the one from the file.": "Ein Import ergänzt, was hier ist. Eine Sorte, die es in beiden gibt, wird durch die aus der Datei ersetzt.",
+    "Exported. Import this file in the other Blattwächter.": "Exportiert. Importiere diese Datei im anderen Blattwächter.",
+    "Importing… Please keep this page open.": "Import läuft… Bitte lass diese Seite offen.",
+    "Imported: {a} varieties, {b} plantings": "Importiert: {a} Sorten, {b} Pflanzungen",
+    "{a} photos.": "{a} Fotos.",
+    "This file could not be imported.": "Diese Datei ließ sich nicht importieren.",
+    "All sensors were found.": "Alle Sensoren wurden gefunden.",
+    "More to show live": "Weiteres live",
+    "These sensors have another name here or do not exist. Pick the new one, or leave the field empty to keep it as it is.": "Diese Sensoren heißen hier anders oder fehlen. Wähle den neuen oder lass das Feld leer, um nichts zu ändern.",
+    "Pick at least one sensor from the list.": "Wähle mindestens einen Sensor aus der Liste.",
+    "Sensors matched.": "Sensoren zugeordnet.",
+    "Importing your journal…": "Dein Tagebuch wird importiert…",
+    "This can take a few minutes with many photos.": "Mit vielen Fotos kann das ein paar Minuten dauern.",
+    "Healthy": "Gesund",
+    "Keep an eye on it": "Im Auge behalten",
+    "Needs help": "Braucht Hilfe",
+    "Not judged yet": "Noch nicht beurteilt",
+    "Judged by you": "Von dir beurteilt",
+    "{a} days old": "{a} Tage alt",
+    "How is it doing?": "Wie geht es ihr?",
+    "No verdict": "Kein Urteil",
+    "Why (one sentence)": "Warum (ein Satz)",
+    "Judged by AI": "Von der KI beurteilt",
     "Hung {a} ({b})": "Aufgehängt {a} ({b})",
     "Save": "Speichern"
   };
@@ -1442,7 +1482,7 @@ html, body { margin: 0; }
     var ph = newestPhoto(x), due = feedDue(g), hl = harvestLine(g), la = lastActivity(g), f = lastFeed(g);
     return h("section", { class: "today", "aria-label": "Today at a glance" },
       ph ? photosEl([ph], "").firstChild : h("span"),
-      h("div", { class: "tb" }, h("span", { class: "big", raw: cd }), h("span", { class: "type", text: growLabel(g) }),
+      h("div", { class: "tb" }, h("span", { class: "big", raw: cd }), h("span", { class: "type", text: growLabel(g) }), healthEl(g), askEl(x),
         due ? h("div", { class: "duo" }, h("span", { class: "ring" + (due.late ? " late" : ""), style: "--p:" + Math.max(4, Math.min(100, due.late ? 100 : due.n / due.every * 100)), "aria-hidden": "true", raw: String(Math.abs(due.n)) }), h("span", { class: "due " + (due.late ? "late" : "ok"), raw: due.text })) : null,
         f ? h("span", { class: "small", raw: t("Last feed {a}", fmtDay(dms(f.date))) + (num(f.litres) ? ", " + tidy(f.litres) + " L" : "") + (num(f.mlPerL) ? ", " + doseText(f) : "") }) : null,
         hl ? h("span", { class: "small", raw: hl }) : null,
@@ -2088,12 +2128,14 @@ html, body { margin: 0; }
   }
   var ENT = [["temp", "Air temperature", "temperature"], ["hum", "Air humidity", "humidity"], ["vpd", "VPD (worked out if left empty)", "pressure"], ["moist", "Soil moisture sensor", "moisture"], ["soil", "Soil temperature sensor", "temperature"], ["light", "Light sensor (lux)", "illuminance"], ["ec", "Soil conductivity (EC)", "conductivity"], ["camera", "Camera", "camera"]];
   function setupDlg(x) {
-    var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities);
+    var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities), hq = healthOf(g);
     var stat = ["Growing", "Harvested", "Drying", "Storage", "Finished", "Failed"];
     if (g.status && stat.indexOf(g.status) < 0) stat.unshift(g.status);
     openDlg({
       title: "Settings and sensors", saveText: "Save",
       fields: [{ id: "title", label: "Name of the planting", value: g.title }, { id: "status", label: "Status", type: "select", value: g.status, options: stat.map(function (v) { return [v, v]; }) },
+        { id: "health", label: "How is it doing?", type: "select", value: hq ? hq.level : "", options: [["", "No verdict"]].concat(["good", "fair", "poor"].map(function (k) { return [k, HEALTH[k]]; }), hq && hq.level === "unknown" ? [["unknown", HEALTH.unknown]] : []) },
+        { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" },
         { id: "where", label: "Where (raised bed, pot, greenhouse)", value: g.where },
         { id: "day1", label: "Day 1", type: "date", value: c.day1 }, { id: "approx", label: "Day 1 is an estimate", type: "checkbox", value: c.approx },
         { id: "flower", label: "Flowering since", type: "date", value: c.flower },
@@ -2102,7 +2144,9 @@ html, body { margin: 0; }
         { head: "Sensors from your Home Assistant" }, { note: "Start typing to pick an entity. Charts need a sensor with long-term statistics." }]
         .concat(ENT.map(function (e) { return { id: "e-" + e[0], label: e[1], value: en[e[0]], list: "dl-" + e[2] }; }),
           [{ id: "e-waterLine", label: "Needs water below (%)", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null },
-            { id: "e-more", label: "More to show live, separated by commas", value: arr(en.more).join(", ") }]),
+            { id: "e-more", label: "More to show live, separated by commas", value: arr(en.more).join(", ") },
+            { head: "AI co-grower" }, { note: "Once a day the AI in your Home Assistant looks at the camera picture and the readings. It needs a camera above and an AI Task in Home Assistant." },
+            { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily }]),
       ready: function () {
         var f = $("dlg").firstChild;
         ["temperature", "humidity", "pressure", "moisture", "illuminance", "conductivity"].forEach(function (cl) {
@@ -2116,7 +2160,11 @@ html, body { margin: 0; }
           if (!q) return "This planting is no longer there. Reload the page.";
           var set = function (o, k, val) { if (val || val === 0) o[k] = val; else delete o[k]; };
           if (v.title) q.title = v.title.slice(0, 120);
+          if (v.aiDaily) q.aiDaily = true; else delete q.aiDaily;
           q.status = v.status; q.where = v.where.slice(0, 300);
+          if (v.health !== (hq ? hq.level : "") || v.htext !== String((hq && hq.text) || "")) {
+            if (v.health) q.health = { level: v.health, date: today(), by: "me", text: v.htext.slice(0, 500) }; else delete q.health;
+          }
           var ck = Object.assign({}, obj(q.clock)); set(ck, "day1", v.day1); set(ck, "approx", v.approx); set(ck, "flower", v.flower);
           set(ck, "harvest", v.hfrom ? Object.assign({}, obj(ck.harvest), { from: v.hfrom, to: v.hto || v.hfrom }) : null); q.clock = ck;
           var cp = Object.assign({}, obj(q.carePlan)); set(cp, "everyDays", v.every); set(cp, "note", v.plan); q.carePlan = cp;
@@ -2284,12 +2332,13 @@ html, body { margin: 0; }
   /* ---- foot of the page: backup, own window, links ---- */
   function footRender() {
     var f = $("foot"), link = function (u, l) { return h("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: l }); };
-    f.replaceChildren(h("details", null, h("summary", { text: "Your journal" }),
+    f.replaceChildren(h("details", null, h("summary", { text: "Your data: export and import" }),
+      h("p", { class: "small", text: "Export puts everything into one file: varieties, plantings, logs, photos, equipment, sensor choices and settings. Import it in any other Blattwächter." }),
+      state.canWrite ? h("div", { class: "quick" }, h("button", { class: "btn alt", type: "button", text: "Export everything", onclick: saveAll }),
+        h("button", { class: "btn alt", type: "button", text: "Import from a file", onclick: pickFile }), h("button", { class: "btn alt", type: "button", text: "Match your sensors", onclick: matchDlg }),
+        h("input", { id: "restore", type: "file", accept: ".zip", hidden: true, onchange: function (e) { var q = e.target.files[0]; if (q) restoreAll(q); } })) : null,
+      state.canWrite ? h("p", { class: "small", text: "An import adds to what is here. A variety that exists in both is replaced by the one from the file." }) : null,
       h("p", { class: "small", text: "The journal is also part of every Home Assistant backup." }),
-      state.canWrite ? h("div", { class: "quick" }, h("button", { class: "btn alt", type: "button", text: "Save everything to a file", onclick: saveAll }),
-        h("button", { class: "btn alt", type: "button", text: "Restore from a file", onclick: function () { $("restore").click(); } }),
-        h("input", { id: "restore", type: "file", accept: ".zip", hidden: true, onchange: function (e) { if (e.target.files[0]) restoreAll(e.target.files[0]); } })) : null,
-      state.canWrite ? h("p", { class: "small", text: "Restoring adds to your journal. Records with the same id are replaced." }) : null,
       h("p", { class: "status", role: "status", raw: state.footMsg || "" })),
     h("p", { class: "small links" }, host.ownWindow || mq.matches ? null : h("button", { class: "linkbtn", type: "button", text: "Open in its own window", onclick: function () { host.openWindow(); } }),
       link("https://github.com/DanStasiak/blattwaechter", "Source code"), link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), h("span", { raw: "Blattwächter " + host.version })));
@@ -2297,11 +2346,58 @@ html, body { margin: 0; }
   function footSay(m) { state.footMsg = m; var d = $("foot").querySelector("details"), o = d && d.open; footRender(); $("foot").querySelector("details").open = o; }
   function saveAll() {
     footSay(tx("Saving…"));
-    host.exportAll().then(function (b) { saveFile("blattwaechter-" + today() + ".zip", b); footSay(""); }, function () { footSay(tx("Saving failed. Check your connection and try again.")); });
+    host.exportAll().then(function (b) { saveFile("blattwaechter-" + today() + ".zip", b); footSay(tx("Exported. Import this file in the other Blattwächter.")); }, function () { footSay(tx("Saving failed. Check your connection and try again.")); });
   }
   function restoreAll(file) {
-    footSay(tx("Saving…"));
-    host.importAll(file).then(function (r) { footSay(t("Restored: {a} varieties, {b} photos.", r.plants, r.photos)); }, function () { footSay(tx("This file could not be restored.")); });
+    var tell = function (m, bad) { state.importing = null; footSay(m); render(); if (bad) $("foot").scrollIntoView({ block: "end" }); };
+    state.importing = true; $("foot").querySelector("details").open = true; footSay(tx("Importing… Please keep this page open.")); render();
+    host.importAll(file).then(function (r) {
+      tell(t("Imported: {a} varieties, {b} plantings", r.plants, r.plantings) + ", " + t("{a} photos.", r.photos));
+      setTimeout(function () { if (missingEntities().length && !$("dlg").open) matchDlg(); }, 1500);
+    }, function () { tell(tx("This file could not be imported."), true); });
+  }
+  function pickFile() { $("restore").click(); }
+  /* Entities the active plantings use that this Home Assistant does not have, for example after a move. */
+  function missingEntities() {
+    var st = host.states(), out = {};
+    if (!Object.keys(st).length) return [];
+    activeGrows(state.plants).forEach(function (x) {
+      var en = obj(x.g.entities);
+      ENT.forEach(function (e) { if (en[e[0]] && !st[en[e[0]]]) out[en[e[0]]] = e; });
+      arr(en.more).forEach(function (id) { if (!st[id] && !out[id]) out[id] = ["more", "More to show live", ""]; });
+    });
+    return Object.keys(out).map(function (id) { return { id: id, kind: out[id] }; });
+  }
+  function matchDlg() {
+    var list = missingEntities().slice(0, 40);
+    if (!list.length) { footSay(tx("All sensors were found.")); return; }
+    openDlg({
+      title: "Match your sensors", saveText: "Save",
+      fields: [{ note: "These sensors have another name here or do not exist. Pick the new one, or leave the field empty to keep it as it is." }]
+        .concat(list.map(function (m, i) { return { id: "m" + i, label: tx(m.kind[1]).replace(/ \(.*$/, "") + ": " + m.id, list: "dl-match-" + (m.kind[0] === "camera" ? "camera" : "any") }; })),
+      ready: function () {
+        $("dlg").firstChild.append(entityList("dl-match-camera", function (k) { return /^camera\./.test(k); }), entityList("dl-match-any", function (k) { return !/^camera\./.test(k); }));
+      },
+      save: function (v) {
+        var map = {}, st = host.states();
+        list.forEach(function (m, i) { var n = v["m" + i]; if (n && st[n]) map[m.id] = n; });
+        if (!Object.keys(map).length) return "Pick at least one sensor from the list.";
+        var swap = function (id) { return map[id] || id; }, ids = {};
+        activeGrows(state.plants).forEach(function (x) { ids[x.s.id] = true; delete series[x.s.id + "." + x.gid]; });
+        return Object.keys(ids).reduce(function (p, sid) {
+          return p.then(function (bad) {
+            return bad || change(sid, function (now) {
+              arr(now.grows).forEach(function (g) {
+                var en = obj(g.entities);
+                ENT.forEach(function (e) { if (en[e[0]]) en[e[0]] = swap(en[e[0]]); });
+                if (arr(en.more).length) en.more = en.more.map(swap);
+              });
+              return { grows: now.grows };
+            }, "Sensors matched.");
+          });
+        }, Promise.resolve());
+      }
+    });
   }
   function saveFile(name, data) {
     var a = document.createElement("a"), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/html" }));
@@ -3001,7 +3097,8 @@ html, body { margin: 0; }
         : state.phase === "none" ? ["The journal can't be opened here", "Open it from the Home Assistant sidebar."]
         : state.phase === "error" ? ["The collection stopped loading", "Reload the page to try again."]
         : ["No varieties yet", "Add your first seed pack or plant with the button above. Each variety gets a row here with its notes and plantings."];
-      list.append(h("li", { class: "empty" }, h("strong", { text: em[0] }), em[1]));
+      list.append(h("li", { class: "empty" }, h("strong", { text: state.importing ? "Importing your journal…" : em[0] }), state.importing ? "This can take a few minutes with many photos." : em[1],
+        state.phase === "ready" && !all.length && state.canWrite && !state.importing ? h("p", { class: "quick" }, h("button", { class: "btn alt", type: "button", text: "Import from another Blattwächter", onclick: pickFile })) : null));
       if (state.phase === "loading") for (var q0 = 0; q0 < 5; q0++) list.append(h("li", { class: "skel", "aria-hidden": "true" }));
       lastKey = key;
       return;
@@ -3116,11 +3213,36 @@ html, body { margin: 0; }
     var a = Math.round((hf - now) / 86400000), b = Math.round((ht - now) / 86400000);
     return a > 0 ? t("Harvest in {a} days", a === b ? a : a + "–" + b) : b >= 0 ? t("Harvest window now, {a} days left", b) : t("{a} days past the harvest window", -b);
   }
+  var MOOD = { good: "mascot/good.svg", fair: "mascot/fair.svg", poor: "mascot/poor.svg", unknown: "mascot/unknown.svg" };
+  /* The AI co-grower: looks at the camera picture and the readings when asked. */
+  function askEl(x) {
+    if (!state.canWrite || state.share || !isActive(x.g) || !obj(x.g.entities).camera) return null;
+    var key = x.s.id + "." + x.gid, busy = state.asking === key;
+    var b = h("button", { class: "btn askai", type: "button", text: busy ? "The AI is looking at your plant…" : "Ask the AI", onclick: function () {
+      if (state.asking) return;
+      var done = function (m) { state.asking = null; state.msg = m; render(); };
+      state.asking = key; render();
+      host.askAi(key).then(function () { done("The AI has looked at your plant."); }, function (e) { done(explain(e)); });
+    } });
+    b.disabled = busy; return b;
+  }
+  /* Health verdict of a grow: g.health = { level: good|fair|poor|unknown, date, text, by }. Written by the AI check or by hand. */
+  var HEALTH = { good: "Healthy", fair: "Keep an eye on it", poor: "Needs help", unknown: "Not judged yet" };
+  function healthOf(g) { var q = obj(g.health); return has.call(HEALTH, q.level) ? q : null; }
+  function healthAge(q) { var d = dms(q.date); return d == null ? null : Math.max(0, Math.round((dms(today()) - d) / 86400000)); }
+  function healthEl(g, small) {
+    var q = healthOf(g); if (!q || !isActive(g) || state.share) return null;
+    var age = healthAge(q), old = age != null && age > 3, lv = old ? "unknown" : q.level;
+    return h("span", { class: "health hl-" + lv + (small ? " sm" : "") }, h("img", { src: MOOD[lv], width: small ? "38" : "76", height: small ? "50" : "100", alt: "" }),
+      h("span", { class: "ht" }, h("b", { text: HEALTH[q.level] }), small ? null : q.text ? h("span", { class: "hx", text: String(q.text) }) : null, small || !q.tip || old ? null : h("span", { class: "hx tip" }, h("b", { text: "Next step" }), " ", String(q.tip)),
+        small ? null : h("span", { class: "small", raw: (q.by === "AI" ? tx("Judged by AI") : tx("Judged by you")) + (q.date ? " · " + fmtDate(q.date) : "") + (old ? " · " + t("{a} days old", age) : "") })));
+  }
   /* The guardian's mood: overdue feeding or dry soil worries him, something due today makes him alert. */
   function mascotRender(all) {
     var lv = "neutral", rank = { neutral: 0, good: 1, fair: 2, poor: 3 }, up = function (v) { if (rank[v] > rank[lv]) lv = v; }, st = host.states();
     activeGrows(all).forEach(function (x) {
-      var due = feedDue(x.g), en = obj(x.g.entities), soil = st[en.moist]; up("good");
+      var due = feedDue(x.g), en = obj(x.g.entities), soil = st[en.moist], q = healthOf(x.g), a = q && healthAge(q); up("good");
+      if (q && (a == null || a <= 3) && rank[q.level]) up(q.level);
       if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
       if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && Number(soil.state) < en.waterLine) up("poor");
     });
@@ -3139,7 +3261,7 @@ html, body { margin: 0; }
         h("span", { class: "nb" },
           h("span", { class: "nt", text: String(x.g.title || "Planting") }),
           h("span", { class: "nd", raw: cd || growLabel(x.g) }),
-          h("span", { class: "ns", raw: growLabel(x.g) + " · " + tx(typeOf(x.s)) }),
+          h("span", { class: "ns", raw: growLabel(x.g) + " · " + tx(typeOf(x.s)) }), healthEl(x.g, true),
           due ? h("span", { class: "pill" + (due.late ? " late" : ""), raw: due.text }) : f ? h("span", { class: "ns", raw: t("Last feed {a}", fmtDay(dms(f.date))) }) : null,
           hl ? h("span", { class: "nh", raw: hl }) : null,
           h("span", { class: "open", text: "Open planting ›" }))));
@@ -3189,6 +3311,9 @@ html, body { margin: 0; }
   function explain(e) {
     var c = e && e.code;
     if (c === "invalid_argument" || c === "not_granted" || c === "revoked") { state.canWrite = false; return "This view can't save changes. Nothing was saved."; }
+    if (c === "no_ai") return "Home Assistant has no AI Task yet. Add an AI service in its settings, then ask again.";
+    if (c === "no_camera") return "Pick a camera under Settings and sensors first.";
+    if (c === "ai_failed") return "The AI gave no usable answer. The reason is in the Home Assistant log.";
     if (c === "unauthorized") return "This view can't save changes. Nothing was saved.";
     if (c === "conflict") return "This was changed in the meantime. Look at it and save again.";
     if (c === "quota_exceeded") return "The collection is full. Nothing was saved.";
@@ -3377,7 +3502,7 @@ html, body { margin: 0; }
   try { if (!localStorage.getItem("bw-lang")) state.lang = /^de/.test(host.lang || "") ? "de" : "en"; } catch (err) {}
   db = host.db; host.onStates(onStates); footRender();
   host.info().then(function (r) {
-      state.canWrite = !!r.can_write; footRender();
+      state.canWrite = !!r.can_write; footRender(); if (state.phase === "ready") render();
       db.collection("settings").onSnapshot(function (snap) {
         snap.docs.forEach(function (d) { if (d.id === "words") state.words = obj(d.data()); });
         if (state.phase === "ready") render();

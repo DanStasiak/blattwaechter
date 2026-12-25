@@ -5,7 +5,9 @@
 
 🇬🇧 [English version](README.md)
 
-Ein Pflanzentagebuch in der Seitenleiste von Home Assistant: deine Samentüten, jede Pflanzung von Tag 1 bis zur Ernte, Fotos, Pflegelog und Diagramme aus deinen eigenen Sensoren. Deutsch und Englisch, hell und dunkel, für Handy und Desktop. Ohne Cloud und ohne Konto.
+**Dein KI-Mitgärtner für Home Assistant.** Eine KI sieht sich deine Pflanze jeden Tag an, liest deine Sensoren und sagt dir, wie es ihr geht und was als Nächstes zu tun ist. Dazu kommt alles, was ein Anbau braucht: Samen, Pflanzungen von Tag 1 bis zur Ernte, Pflegelog, Fotos, Live-Werte und Diagramme.
+
+Deutsch und Englisch, hell und dunkel, für Handy und Desktop. Die KI wählst du: ein Cloud-Dienst oder ein Modell bei dir zu Hause.
 
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/phone-dark-de.webp" width="300" alt="Blattwächter auf dem Handy"></p>
 
@@ -15,6 +17,16 @@ Ein Pflanzentagebuch in der Seitenleiste von Home Assistant: deine Samentüten, 
 3. Einstellungen → Geräte & Dienste → Integration hinzufügen → **Blattwächter**.
 
 Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `config/custom_components` und starte neu.
+
+## Der KI-Mitgärtner
+1. **Er schaut hin.** Einmal am Tag oder wenn du auf **KI fragen** tippst, sieht die KI ein frisches Bild der Pflanzenkamera.
+2. **Er kennt die Pflanze.** Dazu bekommt sie Tageszahl, Temperatur, Luftfeuchte, Boden und Licht, die letzten Wasser- und Düngergaben, deine neuesten Notizen und ihr eigenes letztes Urteil.
+3. **Er sagt es dir.** Gesund, im Auge behalten oder braucht Hilfe, mit dem Grund in einfachen Worten und einem kleinen nächsten Schritt.
+4. **Der Wächter zeigt es.** Sein Gesicht ändert sich mit dem Urteil. Ein Blick genügt.
+
+**Einschalten:** Richte eine KI-Integration ein, die einen [AI Task](https://www.home-assistant.io/integrations/ai_task/) anbietet und Bilder lesen kann, und mache sie in Home Assistant zum Standard für KI-Aufgaben. Öffne dann in Blattwächter eine Pflanzung → **Einstellungen und Sensoren**, wähle die Kamera und setze den Haken bei der täglichen Prüfung.
+
+**Gut zu wissen:** Die KI berät nur. Sie schaltet kein Gerät, gießt nicht und düngt nicht. Sie kann sich irren, also sieh dir die Pflanze an, bevor du handelst. Bild und Messwerte gehen an den KI-Dienst, den du gewählt hast, und der kann dafür Geld verlangen. Ohne KI funktioniert alles andere genauso.
 
 ## Was es kann
 - **Ein Wächter mit Launen:** Er lächelt, wenn alles gut ist, wird aufmerksam, wenn heute gedüngt werden muss, und lässt die Blätter hängen, wenn dich eine Pflanze braucht.
@@ -29,14 +41,23 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 ## Auf dem Desktop
 Wähle unten auf der Seite **In eigenem Fenster öffnen**. Das Tagebuch füllt dann ein eigenes Fenster, ohne die Seitenleiste von Home Assistant.
 
+## Umzug in ein anderes Home Assistant
+1. Öffne im alten unten auf der Seite **Deine Daten: Export und Import** und wähle **Alles exportieren**.
+2. Wähle im neuen **Aus einem anderen Blattwächter importieren** und nimm diese Datei.
+3. Heißen Sensoren oder Kameras dort anders, zeigt Blattwächter sie an und du wählst die neuen.
+
+Die Datei enthält alles: Sorten, Pflanzungen, Logs, Fotos, Ausrüstung, Sensorauswahl und Einstellungen. Sie ist nicht verschlüsselt, behandle sie also vertraulich.
+
 ## Automationen
-Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care` und `blattwaechter.add_entry` schreiben ins Tagebuch. Die Kennung einer Pflanzung steht auf ihrer Seite.
+Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechter.add_entry` und `blattwaechter.set_health` schreiben ins Tagebuch. Die Kennung einer Pflanzung steht auf ihrer Seite.
+
+`blattwaechter.ai_check` fragt die KI und gibt das Urteil zurück, zum Beispiel für eine Nachricht, wenn eine Pflanze Hilfe braucht. Ein Beispiel steht in der [englischen Anleitung](README.md#automations).
 
 ## Gut zu wissen
 - Alle im Haus können das Tagebuch lesen, ändern können es nur Administratoren. Eine Option beschränkt es ganz auf Administratoren.
 - Diagramme brauchen Sensoren mit Langzeitstatistik (`state_class`).
 - Fotos werden ohne Anmeldung unter einer zufälligen 128-Bit-Adresse ausgeliefert, wie hochgeladene Bilder in Home Assistant selbst. Wer die genaue Adresse hat, kann das Foto öffnen.
-- Das Tagebuch ist Teil deiner Home-Assistant-Backups. Unten auf der Seite kannst du es auch in eine Datei sichern und wiederherstellen.
+- Das Tagebuch ist Teil deiner Home-Assistant-Backups.
 
 ## Aus demselben Haus
 [Luftwächter für Home Assistant](https://github.com/DanStasiak/luftwaechter-ha) achtet auf die Luft in deinen Räumen, dazu gibt es ein [Windows-Widget](https://github.com/DanStasiak/airguard-widget).

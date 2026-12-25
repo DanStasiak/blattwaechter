@@ -8,6 +8,12 @@
     },
     "take_photo": {
       "service": "mdi:camera"
+    },
+    "set_health": {
+      "service": "mdi:heart-pulse"
+    },
+    "ai_check": {
+      "service": "mdi:robot-happy"
     }
   }
 }

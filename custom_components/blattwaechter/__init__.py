@@ -1,4 +1,4 @@
-"""Blattwächter: a plant journal inside Home Assistant."""
+"""Blattwächter: the AI co-grower for Home Assistant."""
 
 from __future__ import annotations
 
@@ -11,17 +11,26 @@ from homeassistant.components.camera import async_get_image
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import (
+    async_track_time_change,
+    async_track_time_interval,
+)
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from . import ai
 from . import journal as actions
 from .api import async_register
-from .const import CONF_ADMIN_ONLY, DOMAIN, URL_STATIC, VERSION
+from .const import AI_CHECK_AT, CONF_ADMIN_ONLY, DOMAIN, URL_STATIC, VERSION
 from .store import Journal, JournalError
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -51,6 +60,16 @@ SCHEMA_CARE = vol.Schema(
         vol.Optional("note"): cv.string,
     }
 )
+SCHEMA_HEALTH = vol.Schema(
+    {
+        **_BASE,
+        vol.Required("level"): vol.In(actions.HEALTH),
+        vol.Optional("text", default=""): cv.string,
+        vol.Optional("tip", default=""): cv.string,
+        vol.Optional("judged_by", default="ai"): vol.In(("ai", "person")),
+    }
+)
+SCHEMA_AI = vol.Schema({vol.Required("planting"): cv.string})
 SCHEMA_PHOTO = vol.Schema(
     {
         **_BASE,
@@ -107,6 +126,27 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         except JournalError as err:
             raise ServiceValidationError(str(err)) from err
 
+    async def set_health(call: ServiceCall) -> None:
+        try:
+            actions.set_health(
+                loaded(),
+                call.data["planting"],
+                date=day(call),
+                level=call.data["level"],
+                text=call.data["text"],
+                tip=call.data["tip"],
+                by="AI" if call.data["judged_by"] == "ai" else "me",
+            )
+        except JournalError as err:
+            raise ServiceValidationError(str(err)) from err
+
+    async def ai_check(call: ServiceCall) -> ServiceResponse:
+        try:
+            verdict = await ai.async_check(hass, loaded(), call.data["planting"])
+        except JournalError as err:
+            raise HomeAssistantError(str(err)) from err
+        return verdict if call.return_response else None
+
     async def take_photo(call: ServiceCall) -> None:
         journal = loaded()
         try:
@@ -128,6 +168,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async_register_admin_service(hass, DOMAIN, "add_entry", add_entry, SCHEMA_ENTRY)
     async_register_admin_service(hass, DOMAIN, "add_care", add_care, SCHEMA_CARE)
+    async_register_admin_service(hass, DOMAIN, "set_health", set_health, SCHEMA_HEALTH)
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        "ai_check",
+        ai_check,
+        SCHEMA_AI,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     async_register_admin_service(hass, DOMAIN, "take_photo", take_photo, SCHEMA_PHOTO)
     return True
 
@@ -163,6 +212,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             journal.async_clean_photos,
             timedelta(days=1),
             cancel_on_shutdown=True,
+        )
+    )
+
+    async def daily_check(_now: object) -> None:
+        await ai.async_daily(hass, journal)
+
+    entry.async_on_unload(
+        async_track_time_change(
+            hass, daily_check, hour=AI_CHECK_AT[0], minute=AI_CHECK_AT[1], second=0
         )
     )
     entry.async_on_unload(entry.add_update_listener(_options_changed))

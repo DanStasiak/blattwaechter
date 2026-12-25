@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 
 DOMAIN = "blattwaechter"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+AI_CHECK_AT = (12, 5)
 STORAGE_VERSION = 1
 COLLECTIONS = ("plants", "equipment", "sensors", "settings")
 CONF_ADMIN_ONLY = "admin_only"

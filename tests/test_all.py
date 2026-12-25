@@ -13,12 +13,14 @@ import pytest
 from homeassistant.components.camera import Image
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
+from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
+from custom_components.blattwaechter.ai import async_daily
 from custom_components.blattwaechter.series import build, vpd_kpa
 from custom_components.blattwaechter.store import JournalError
 
@@ -141,9 +143,28 @@ async def test_export_and_import(hass, entry, hass_client):
     journal.delete("plants", "tomato")
     (journal.blob_dir / photo).unlink()
     answer = await client.post("/api/blattwaechter/import", data=saved)
-    assert await answer.json() == {"plants": 1, "photos": 1}
+    assert await answer.json() == {
+        "plants": 1,
+        "plantings": 1,
+        "equipment": 0,
+        "photos": 1,
+    }
     assert journal.get("plants", "tomato")["data"] == before
     assert journal.blob_path(photo)
+
+    with zipfile.ZipFile(io.BytesIO(saved)) as archive:
+        content = json.loads(archive.read("journal.json"))
+    assert content["options"] == {"admin_only": False}
+    box = io.BytesIO()
+    with zipfile.ZipFile(box, "w") as archive:
+        archive.writestr(
+            "journal.json", json.dumps({**content, "options": {"admin_only": True}})
+        )
+    await client.post("/api/blattwaechter/import", data=box.getvalue())
+    await hass.async_block_till_done()
+    assert entry.options["admin_only"] is True
+    assert hass.data[DOMAIN].admin_only is True
+    assert hass.data[DOMAIN].get("plants", "tomato")["data"]["name"] == "Tomato"
 
     assert (await client.post("/api/blattwaechter/import", data=b"junk")).status == 400
     box = io.BytesIO()
@@ -184,8 +205,15 @@ async def test_actions(hass, entry):
         return_value=Image("image/jpeg", JPEG),
     ):
         await do("take_photo", camera="camera.balcony", caption="Noon")
+    await do("set_health", level="fair", text="Pale leaves", date="2027-06-03")
     plant = hass.data[DOMAIN].get("plants", "tomato")["data"]
     planting = plant["grows"][0]
+    assert planting["health"] == {
+        "level": "fair",
+        "date": "2027-06-03",
+        "by": "AI",
+        "text": "Pale leaves",
+    }
     assert planting["stages"]["grow"]["entries"] == [
         {"date": "2027-06-01", "text": "First flower"}
     ]
@@ -204,6 +232,59 @@ async def test_actions(hass, entry):
         await hass.services.async_call(
             DOMAIN, "add_entry", {"planting": "tomato.zz", "text": "x"}, blocking=True
         )
+
+
+async def test_ai_check(hass, entry, hass_ws_client):
+    ws = await hass_ws_client(hass)
+    asked = []
+
+    async def ask():
+        await ws.send_json_auto_id(
+            {"type": "blattwaechter/ai_check", "planting": "tomato.g1"}
+        )
+        return await ws.receive_json()
+
+    def health():
+        return hass.data[DOMAIN].get("plants", "tomato")["data"]["grows"][0].get("health")
+
+    def plant(**more):
+        hass.data[DOMAIN].write(
+            "plants",
+            "tomato",
+            {"name": "Tomato", "grows": [{"gid": "g1", "title": "Balcony", **more}]},
+        )
+
+    assert (await ask())["error"]["code"] == "no_camera"
+    plant(entities={"camera": "camera.balcony", "temp": "sensor.air"}, aiDaily=True)
+    assert (await ask())["error"]["code"] == "no_ai"
+
+    answers = [
+        {"level": "fair", "reason": "Pale leaves.", "tip": "Look again tomorrow."},
+        {"level": "splendid", "reason": "x"},
+        {"level": "good", "reason": "Better."},
+    ]
+
+    async def fake(call):
+        asked.append(call.data)
+        return {"data": answers.pop(0)}
+
+    hass.services.async_register(
+        "ai_task", "generate_data", fake, supports_response=SupportsResponse.ONLY
+    )
+    hass.states.async_set("sensor.air", "21.5", {"unit_of_measurement": "°C"})
+    assert (await ask())["result"]["level"] == "fair"
+    assert health()["tip"] == "Look again tomorrow."
+    assert health()["by"] == "AI"
+    assert "Air temperature: 21.5 °C" in asked[0]["instructions"]
+    assert asked[0]["attachments"][0]["media_content_id"].endswith("camera.balcony")
+    assert (await ask())["error"]["code"] == "ai_failed"
+    assert health()["level"] == "fair"
+    await async_daily(hass, hass.data[DOMAIN])
+    assert health()["level"] == "good"
+    assert "Last verdict" in asked[2]["instructions"]
+    plant(entities={"camera": "camera.balcony"}, aiDaily=True, status="Harvested")
+    await async_daily(hass, hass.data[DOMAIN])
+    assert len(asked) == 3
 
 
 async def test_series(hass, entry, hass_ws_client):

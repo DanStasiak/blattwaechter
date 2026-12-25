@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Blattwächter",
-        "description": "Adds the plant journal to the sidebar. Everything stays in your Home Assistant.",
+        "description": "Your AI co-grower, in the sidebar. Your data stays in your Home Assistant. The AI you set up there gets a picture and readings only when you ask for a check or switch the daily check on.",
         "data": {
           "admin_only": "Only administrators may open it"
         },
@@ -39,6 +39,20 @@
       "options": {
         "water": "Watering",
         "feed": "Feeding"
+      }
+    },
+    "level": {
+      "options": {
+        "good": "Healthy",
+        "fair": "Keep an eye on it",
+        "poor": "Needs help",
+        "unknown": "Not judged yet"
+      }
+    },
+    "judged_by": {
+      "options": {
+        "ai": "AI",
+        "person": "A person"
       }
     }
   },
@@ -126,6 +140,46 @@
         "stage": {
           "name": "Stage",
           "description": "The stage it belongs to."
+        }
+      }
+    },
+    "set_health": {
+      "name": "Set health",
+      "description": "Records how a planting is doing. The guardian shows it with his face.",
+      "fields": {
+        "planting": {
+          "name": "Planting",
+          "description": "The id shown at the bottom of the planting's page, for example tomato-roma.g1."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today if left out."
+        },
+        "level": {
+          "name": "Level",
+          "description": "Healthy, keep an eye on it, needs help or not judged."
+        },
+        "text": {
+          "name": "Reason",
+          "description": "One or two sentences."
+        },
+        "judged_by": {
+          "name": "Judged by",
+          "description": "Shown next to the verdict."
+        },
+        "tip": {
+          "name": "Tip",
+          "description": "One small next step."
+        }
+      }
+    },
+    "ai_check": {
+      "name": "Ask the AI",
+      "description": "The AI Task of your Home Assistant looks at the camera picture and the readings, and the guardian shows its verdict.",
+      "fields": {
+        "planting": {
+          "name": "Planting",
+          "description": "The id shown at the bottom of the planting's page, for example tomato-roma.g1."
         }
       }
     }

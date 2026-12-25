@@ -8,6 +8,7 @@ from typing import Any
 from .store import Journal, JournalError
 
 STAGES = ("grow", "dry", "cure", "quality")
+HEALTH = ("good", "fair", "poor", "unknown")
 
 
 def find_planting(journal: Journal, key: str) -> tuple[str, dict[str, Any], int]:
@@ -51,6 +52,29 @@ def add_care(journal: Journal, key: str, row: dict[str, Any]) -> None:
         plant_id,
         {"grows": plant["grows"], "updatedAt": row["date"]},
         merge=True,
+    )
+
+
+def set_health(
+    journal: Journal,
+    key: str,
+    *,
+    date: str,
+    level: str,
+    text: str,
+    by: str,
+    tip: str = "",
+) -> None:
+    """Store how a planting is doing."""
+    if level not in HEALTH:
+        raise JournalError("invalid_argument", "Unknown level")
+    plant_id, plant, index = find_planting(journal, key)
+    health = {"level": level, "date": date, "by": by, "text": text[:500]}
+    if tip:
+        health["tip"] = tip[:300]
+    plant["grows"][index]["health"] = health
+    journal.write(
+        "plants", plant_id, {"grows": plant["grows"], "updatedAt": date}, merge=True
     )
 
 

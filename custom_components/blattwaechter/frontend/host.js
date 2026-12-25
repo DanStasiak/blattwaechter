@@ -19,6 +19,7 @@
     states: function () { return bridge.states(); },
     onStates: function (cb) { bridge.onStates = cb; },
     info: function () { return bridge.ws({ type: "blattwaechter/info" }); },
+    askAi: function (key) { return bridge.ws({ type: "blattwaechter/ai_check", planting: key }).catch(fail); },
     series: function (key) { return bridge.ws({ type: "blattwaechter/series", planting: key }); },
     upload: function (blob) { return http("POST", "photo", blob).then(function (r) { return r.json(); }).then(function (r) { return r.id; }); },
     exportAll: function () { return http("GET", "export").then(function (r) { return r.blob(); }); },

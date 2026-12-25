@@ -17,8 +17,10 @@ from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistant
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
+from . import ai
 from .const import (
     COLLECTIONS,
+    CONF_ADMIN_ONLY,
     DOMAIN,
     MAX_IMPORT_BYTES,
     MAX_PHOTO_BYTES,
@@ -78,7 +80,12 @@ def _command(write: bool):
 def ws_info(hass, journal, connection, msg):
     """What this user may do."""
     connection.send_result(
-        msg["id"], {"version": VERSION, "can_write": connection.user.is_admin}
+        msg["id"],
+        {
+            "version": VERSION,
+            "can_write": connection.user.is_admin,
+            "ai": ai.available(hass),
+        },
     )
 
 
@@ -168,6 +175,24 @@ async def ws_series(hass, connection, msg):
         connection.send_error(msg["id"], err.code, str(err))
         return
     connection.send_result(msg["id"], await async_series(hass, plant["grows"][index]))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "blattwaechter/ai_check", vol.Required("planting"): str}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_ai_check(hass, connection, msg):
+    """The AI looks at the plant now."""
+    if (journal := journal_of(hass)) is None:
+        connection.send_error(msg["id"], "not_ready", "Not set up")
+        return
+    try:
+        verdict = await ai.async_check(hass, journal, msg["planting"])
+    except JournalError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"], verdict)
 
 
 class _View(HomeAssistantView):
@@ -269,7 +294,13 @@ class BackupView(_View):
             c: {i: r["data"] for i, r in journal.all(c).items()} for c in COLLECTIONS
         }
         text = json.dumps(
-            {"app": DOMAIN, "format": 1, "version": VERSION, "docs": docs},
+            {
+                "app": DOMAIN,
+                "format": 1,
+                "version": VERSION,
+                "options": {CONF_ADMIN_ONLY: journal.admin_only},
+                "docs": docs,
+            },
             ensure_ascii=False,
         )
 
@@ -307,7 +338,7 @@ class BackupView(_View):
         with tempfile.TemporaryFile() as file:
             await _receive(request, file, MAX_IMPORT_BYTES)
             try:
-                docs, photos = await hass.async_add_executor_job(
+                docs, photos, private = await hass.async_add_executor_job(
                     _unpack, journal, file
                 )
                 for collection, items in docs.items():
@@ -315,12 +346,24 @@ class BackupView(_View):
                         journal.write(collection, doc_id, data)
             except JournalError as err:
                 return self.json_message(str(err), 400)
+        if private and not journal.admin_only:
+            # A journal that was for administrators only stays that way.
+            entry = hass.config_entries.async_entries(DOMAIN)[0]
+            hass.config_entries.async_update_entry(
+                entry, options={**entry.options, CONF_ADMIN_ONLY: True}
+            )
+        plants = docs.get("plants", {})
         return self.json(
-            {"plants": len(docs.get("plants", {})), "photos": photos}
+            {
+                "plants": len(plants),
+                "plantings": sum(len(p.get("grows") or []) for p in plants.values()),
+                "equipment": len(docs.get("equipment", {})),
+                "photos": photos,
+            }
         )
 
 
-def _unpack(journal: Journal, file: Any) -> tuple[dict[str, dict[str, Any]], int]:
+def _unpack(journal: Journal, file: Any) -> tuple[dict[str, dict[str, Any]], int, bool]:
     """Check the whole file first, then store its photos. Runs in the executor."""
     bad = JournalError("invalid_argument", "This is not a saved Blattwächter journal")
     try:
@@ -348,7 +391,9 @@ def _unpack(journal: Journal, file: Any) -> tuple[dict[str, dict[str, Any]], int
                     count += 1
     except (zipfile.BadZipFile, KeyError, ValueError) as err:
         raise bad from err
-    return docs, count
+    options = content.get("options")
+    private = isinstance(options, dict) and options.get(CONF_ADMIN_ONLY) is True
+    return docs, count, private
 
 
 @callback
@@ -361,6 +406,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_write,
         ws_delete,
         ws_series,
+        ws_ai_check,
     ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)

@@ -11,7 +11,9 @@
 
 🇩🇪 [Deutsche Version](README.de.md)
 
-A plant journal in your Home Assistant sidebar: your seed packs, every planting from day 1 to harvest, photos, care log and charts from your own sensors. English and German, light and dark, phone and desktop. No cloud and no account.
+**Your AI co-grower for Home Assistant.** An AI looks at your plant every day, reads your sensors and tells you how it is doing and what to do next. Around it sits everything a grow needs: seeds, plantings from day 1 to harvest, care log, photos, live values and charts.
+
+English and German, light and dark, phone and desktop. You choose the AI: a cloud service or a model that runs at home.
 
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/overview.webp" width="720" alt="Overview with a planting on day 49"></p>
 
@@ -23,6 +25,18 @@ A plant journal in your Home Assistant sidebar: your seed packs, every planting 
 3. Settings → Devices & services → Add integration → **Blattwächter**.
 
 Without the Marketplace: copy `custom_components/blattwaechter` into your `config/custom_components` folder and restart.
+
+## The AI co-grower
+1. **It looks.** Once a day, or when you tap **Ask the AI**, the AI sees a fresh picture from the plant's camera.
+2. **It knows the plant.** It also gets the day count, temperature, humidity, soil and light, the last waterings and feedings, your newest notes and its own last verdict.
+3. **It tells you.** Healthy, keep an eye on it, or needs help, with the reason in plain words and one small next step.
+4. **The guardian shows it.** His face changes with the verdict, so one glance at the page is enough.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/ai.webp" width="720" alt="A planting with the verdict of the AI"></p>
+
+**Switch it on:** set up any AI integration that offers an [AI Task](https://www.home-assistant.io/integrations/ai_task/) and can read pictures, and make it the default for AI tasks in Home Assistant. In Blattwächter open a planting → **Settings and sensors**, pick the camera and tick the daily check.
+
+**Good to know:** the AI only advises. It never switches a device and never waters or feeds by itself. It can be wrong, so look at the plant before you act. The picture and the readings above go to the AI service you chose, and that service may charge for it. Without an AI everything else works the same.
 
 ## What it does
 - **A guardian with moods:** he smiles when all is well, looks alert when feeding is due today, and lets his leaves hang when a plant needs you.
@@ -41,8 +55,15 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 ## On the desktop
 At the bottom of the page choose **Open in its own window**. The journal then fills a window of its own, without the Home Assistant sidebar.
 
+## Move to another Home Assistant
+1. In the old one, open **Your data: export and import** at the bottom of the page and choose **Export everything**.
+2. In the new one, choose **Import from another Blattwächter** and pick that file.
+3. If sensors or cameras have other names there, Blattwächter lists them and you pick the new ones.
+
+The file holds everything: varieties, plantings, logs, photos, equipment, sensor choices and settings. It is not encrypted, so treat it as private.
+
 ## Automations
-Three actions write into the journal. The id of a planting is shown on its page.
+Five actions work with the journal. The id of a planting is shown on its page.
 
 ```yaml
 triggers:
@@ -58,11 +79,29 @@ actions:
 
 `blattwaechter.add_care` records water or fertiliser, `blattwaechter.add_entry` writes a log entry.
 
+`blattwaechter.ai_check` asks the AI and returns its verdict, for example to send yourself a message when a plant needs help. `blattwaechter.set_health` takes a verdict from anywhere else.
+
+```yaml
+triggers:
+  - trigger: time
+    at: "18:00:00"
+actions:
+  - action: blattwaechter.ai_check
+    data:
+      planting: tomato-red-cherry.g1
+    response_variable: check
+  - if: "{{ check.level == 'poor' }}"
+    then:
+      - action: notify.notify
+        data:
+          message: "{{ check.text }} {{ check.tip }}"
+```
+
 ## Good to know
 - Everyone in the house can read the journal; only administrators can change it. An option limits it to administrators altogether.
 - Charts need sensors with long-term statistics (a `state_class`). Temperatures are shown in °C.
 - Photos are served without a login under a random 128-bit address, like pictures you upload to Home Assistant itself. Anyone who has the exact address can open the photo.
-- The journal is part of your Home Assistant backups. You can also save it to a file and restore it at the bottom of the page.
+- The journal is part of your Home Assistant backups.
 - Removing the integration leaves your journal on disk: `.storage/blattwaechter.*` and the folder `blattwaechter`.
 
 ## From the same house

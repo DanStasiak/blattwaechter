@@ -46,6 +46,32 @@ add_care:
       selector:
         text:
     date: *date
+ai_check:
+  fields:
+    planting: *planting
+set_health:
+  fields:
+    planting: *planting
+    level:
+      required: true
+      selector:
+        select:
+          translation_key: level
+          options: [good, fair, poor, unknown]
+    text:
+      selector:
+        text:
+          multiline: true
+    tip:
+      selector:
+        text:
+    judged_by:
+      default: ai
+      selector:
+        select:
+          translation_key: judged_by
+          options: [ai, person]
+    date: *date
 take_photo:
   fields:
     planting: *planting

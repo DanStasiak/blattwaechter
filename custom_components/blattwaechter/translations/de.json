@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Blattwächter",
-        "description": "Fügt das Pflanzentagebuch zur Seitenleiste hinzu. Alles bleibt in deinem Home Assistant.",
+        "description": "Dein KI-Mitgärtner in der Seitenleiste. Deine Daten bleiben in deinem Home Assistant. Die KI, die du dort eingerichtet hast, bekommt Bild und Messwerte nur, wenn du eine Prüfung startest oder die tägliche Prüfung einschaltest.",
         "data": {
           "admin_only": "Nur Administratoren dürfen es öffnen"
         },
@@ -39,6 +39,20 @@
       "options": {
         "water": "Gießen",
         "feed": "Düngen"
+      }
+    },
+    "level": {
+      "options": {
+        "good": "Gesund",
+        "fair": "Im Auge behalten",
+        "poor": "Braucht Hilfe",
+        "unknown": "Noch nicht beurteilt"
+      }
+    },
+    "judged_by": {
+      "options": {
+        "ai": "KI",
+        "person": "Ein Mensch"
       }
     }
   },
@@ -126,6 +140,46 @@
         "stage": {
           "name": "Phase",
           "description": "Die Phase, zu der es gehört."
+        }
+      }
+    },
+    "set_health": {
+      "name": "Zustand setzen",
+      "description": "Hält fest, wie es einer Pflanzung geht. Der Wächter zeigt es mit seinem Gesicht.",
+      "fields": {
+        "planting": {
+          "name": "Pflanzung",
+          "description": "Die Kennung unten auf der Seite der Pflanzung, zum Beispiel tomato-roma.g1."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Heute, wenn leer."
+        },
+        "level": {
+          "name": "Stufe",
+          "description": "Gesund, im Auge behalten, braucht Hilfe oder nicht beurteilt."
+        },
+        "text": {
+          "name": "Grund",
+          "description": "Ein oder zwei Sätze."
+        },
+        "judged_by": {
+          "name": "Beurteilt von",
+          "description": "Steht neben dem Urteil."
+        },
+        "tip": {
+          "name": "Tipp",
+          "description": "Ein kleiner nächster Schritt."
+        }
+      }
+    },
+    "ai_check": {
+      "name": "KI fragen",
+      "description": "Der AI Task deines Home Assistant sieht sich Kamerabild und Messwerte an, und der Wächter zeigt das Urteil.",
+      "fields": {
+        "planting": {
+          "name": "Pflanzung",
+          "description": "Die Kennung unten auf der Seite der Pflanzung, zum Beispiel tomato-roma.g1."
         }
       }
     }
