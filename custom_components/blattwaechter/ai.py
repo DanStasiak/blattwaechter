@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from datetime import date
 from typing import Any
 
@@ -12,11 +11,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .journal import find_planting, set_health
+from .status import active
 from .store import Journal, JournalError
 
 _LOGGER = logging.getLogger(__name__)
 
-RE_OVER = re.compile(r"finish|fail|unknown|cured|frozen|done|harvested", re.IGNORECASE)
 LEVELS = ("good", "fair", "poor")
 READINGS = {
     "temp": "Air temperature",
@@ -158,12 +157,7 @@ async def async_check(
 async def async_daily(hass: HomeAssistant, journal: Journal) -> None:
     """Check every growing plant whose owner switched the daily check on."""
     keys = [
-        f"{plant_id}.{planting['gid']}"
-        for plant_id, record in journal.all("plants").items()
-        for planting in _rows(record["data"], "grows")
-        if planting.get("aiDaily")
-        and planting.get("gid")
-        and not RE_OVER.search(str(planting.get("status") or ""))
+        key for key, (_, planting) in active(journal).items() if planting.get("aiDaily")
     ]
     for key in keys:
         try:

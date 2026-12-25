@@ -1,0 +1,42 @@
+blueprint:
+  name: Blattwächter - daily plant report
+  description: >
+    Once a day, runs your actions with one short text about all chosen plants.
+    In your actions you can use the variable `report`.
+  domain: automation
+  author: Dan Stasiak
+  source_url: https://github.com/DanStasiak/blattwaechter/blob/main/blueprints/automation/blattwaechter/daily_report.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    health:
+      name: Health entities
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: blattwaechter
+              domain: sensor
+              device_class: enum
+    at:
+      name: Time
+      description: The daily AI check runs at 12:05, so a little later is a good choice.
+      default: "12:30:00"
+      selector:
+        time:
+    actions:
+      name: Actions
+      description: "What to do, for example a notification with the text: {{ report }}"
+      selector:
+        action:
+mode: single
+triggers:
+  - trigger: time
+    at: !input at
+variables:
+  plants: !input health
+  report: >-
+    {% set words = {'good': 'healthy', 'fair': 'keep an eye on it', 'poor': 'needs help'} %}
+    {% for e in plants %}{{ device_name(e) }}: {{ words.get(states(e), 'no fresh verdict') }}.
+    {{ state_attr(e, 'reason') or '' }}{{ ' ' if not loop.last }}{% endfor %}
+actions: !input actions

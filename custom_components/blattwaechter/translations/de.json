@@ -183,5 +183,33 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "health": {
+        "name": "Zustand",
+        "state": {
+          "good": "Gesund",
+          "fair": "Im Auge behalten",
+          "poor": "Braucht Hilfe"
+        }
+      },
+      "day": {
+        "name": "Tag"
+      }
+    },
+    "binary_sensor": {
+      "attention": {
+        "name": "Aufmerksamkeit"
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "version": "Version",
+      "ai_task": "AI Task vorhanden",
+      "varieties": "Sorten",
+      "running_plantings": "Laufende Pflanzungen"
+    }
   }
 }

@@ -1,0 +1,45 @@
+blueprint:
+  name: Blattwächter - health changed
+  description: >
+    Runs your actions when the verdict on a planting changes to a level you choose.
+    In your actions you can use the variables `plant`, `level`, `reason` and `next_step`.
+  domain: automation
+  author: Dan Stasiak
+  source_url: https://github.com/DanStasiak/blattwaechter/blob/main/blueprints/automation/blattwaechter/health_changed.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    health:
+      name: Health entities
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: blattwaechter
+              domain: sensor
+              device_class: enum
+    levels:
+      name: Levels
+      description: Run when the health changes to one of these.
+      default: [fair, poor]
+      selector:
+        select:
+          multiple: true
+          options: [good, fair, poor]
+    actions:
+      name: Actions
+      description: "What to do, for example a notification with the text: {{ plant }}: {{ reason }}"
+      selector:
+        action:
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: !input health
+    to: !input levels
+    not_from: [unavailable]
+variables:
+  plant: "{{ device_name(trigger.entity_id) }}"
+  level: "{{ trigger.to_state.state }}"
+  reason: "{{ trigger.to_state.attributes.reason or '' }}"
+  next_step: "{{ trigger.to_state.attributes.next_step or '' }}"
+actions: !input actions

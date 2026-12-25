@@ -65,6 +65,10 @@ class BlattwaechterPanel extends HTMLElement {
       },
       fetch: (path, options) => hass().fetchWithAuth(path, options),
       states: () => hass().states,
+      moreInfo: (entityId) =>
+        this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } })),
+      reload: () => location.reload(),
+      call: (domain, service, data) => hass().callService(domain, service, data),
       openWindow: () => window.open(`${location.pathname}?window`, "blattwaechter", "popup,width=1280,height=900"),
     };
     this._frame = document.createElement("iframe");

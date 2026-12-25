@@ -6,16 +6,20 @@ import os
 import time
 import zipfile
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
+from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
+from homeassistant.components.blueprint import Blueprint
 from homeassistant.components.camera import Image
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
+from homeassistant.util import yaml as yaml_util
 from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
@@ -357,3 +361,97 @@ def test_build_over_clock_change():
 def test_vpd():
     assert vpd_kpa(25, 60) == pytest.approx(1.267, abs=0.01)
     assert vpd_kpa(25, 100) == 0
+
+
+async def test_entities(hass, entry, hass_client):
+    journal = hass.data[DOMAIN]
+    today = dt_util.now().date()
+
+    async def plant(**more):
+        journal.write(
+            "plants",
+            "tomato",
+            {"name": "Tomato", "grows": [{"gid": "g1", "title": "Balcony", **more}]},
+        )
+        await hass.async_block_till_done()
+
+    hass.states.async_set("sensor.air", "31", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.soil", "12")
+    await plant(
+        clock={"day1": (today - timedelta(days=4)).isoformat()},
+        entities={"temp": "sensor.air", "moist": "sensor.soil", "waterLine": 20},
+        ranges={"temp": {"lo": 20, "hi": 28}},
+        carePlan={"everyDays": 7},
+        care=[{"kind": "feed", "date": (today - timedelta(days=9)).isoformat()}],
+        health={"level": "fair", "date": today.isoformat(), "by": "AI", "text": "Pale."},
+    )
+    health = hass.states.get("sensor.tomato_balcony_health")
+    assert health.state == "fair"
+    assert health.attributes["reason"] == "Pale."
+    assert hass.states.get("sensor.tomato_balcony_day").state == "5"
+    attention = hass.states.get("binary_sensor.tomato_balcony_attention")
+    assert attention.state == "on"
+    assert attention.attributes["reasons"] == ["temp_high", "soil_dry", "feed_overdue"]
+
+    client = await hass_client()
+    page = await client.get(f"/api/diagnostics/config_entry/{entry.entry_id}")
+    if page.status == 200:
+        assert "Pale" not in await page.text()
+
+    old = (today - timedelta(days=5)).isoformat()
+    await plant(health={"level": "poor", "date": old, "by": "AI", "text": ""})
+    assert hass.states.get("sensor.tomato_balcony_health").state == "unknown"
+    assert hass.states.get("binary_sensor.tomato_balcony_attention").state == "off"
+
+    journal.write(
+        "plants",
+        "basil",
+        {"name": "Basil", "grows": [{"gid": "g1", "title": "Pot"}]},
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.basil_pot_health")
+    await plant(status="Harvested")
+    assert hass.states.get("sensor.tomato_balcony_health") is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_diagnostics(hass, entry):
+    from custom_components.blattwaechter.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["varieties"] == 1
+    assert data["running"][0]["attention"] == []
+    assert "Tomato" not in json.dumps(data)
+
+
+def test_translations_match():
+    root = Path(__file__).parents[1] / "custom_components" / DOMAIN
+
+    def keys(node, path=""):
+        if not isinstance(node, dict):
+            return {path}
+        return {k for name, sub in node.items() for k in keys(sub, f"{path}.{name}")}
+
+    english = json.loads((root / "strings.json").read_text())
+    for language in ("en", "de"):
+        other = json.loads((root / "translations" / f"{language}.json").read_text())
+        assert keys(other) == keys(english)
+    version = json.loads((root / "manifest.json").read_text())["version"]
+    changelog = (root.parents[1] / "CHANGELOG.md").read_text()
+    assert f"## {version}\n" in changelog
+
+
+async def test_blueprints(hass):
+    folder = Path(__file__).parents[1] / "blueprints/automation" / DOMAIN
+    files = sorted(folder.glob("*.yaml"))
+    assert len(files) == 3
+    for file in files:
+        blueprint = Blueprint(
+            yaml_util.load_yaml(str(file)),
+            expected_domain="automation",
+            schema=AUTOMATION_BLUEPRINT_SCHEMA,
+        )
+        assert blueprint.metadata["source_url"].endswith(file.name)
+        assert blueprint.validate() is None

@@ -1,0 +1,20 @@
+name: Something does not work
+description: Tell me what went wrong. Please leave out private data.
+labels: [bug]
+body:
+  - type: input
+    id: versions
+    attributes: {label: Versions, placeholder: "Blattwächter 0.3.0, Home Assistant 2026.12.3"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, and what did you expect?}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to see it again}
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: "Settings → Devices & services → Blattwächter → ⋮ → Download diagnostics. The file holds numbers only, no names, notes or photos."

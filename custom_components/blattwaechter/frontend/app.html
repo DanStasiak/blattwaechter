@@ -498,6 +498,11 @@ html, body { margin: 0; }
 @media (max-width: 860px) { .top > div:first-child { padding-left: 78px; } #mascot { width: 64px; height: 84px; } }
 .askai { align-self: flex-start; }
 .health .tip b { font: 700 .95rem/1.3 var(--body, inherit); }
+button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer; min-height: 34px; text-align: left; } button.schip:hover { box-shadow: inset 0 0 0 1.5px var(--moss); } .schip .goal { color: var(--muted); font-size: .78rem; }
+.helpb { align-self: center; margin-right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font: 700 1rem var(--display); cursor: pointer; }
+.update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #D4F07A; color: #10281B; border-radius: 14px; padding: 10px 16px; margin: 0 170px 14px 0; font-weight: 600; } .update[hidden] { display: none; } .update a { color: inherit; } .update .btn { background: #10281B; color: #fff; }
+.help { display: flex; flex-direction: column; gap: 10px; } .help .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: .82rem; } .help .faces > span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .help details { border-top: 1px solid var(--line); padding-top: 10px; } .help summary { font-weight: 700; cursor: pointer; } .help p { margin: 6px 0; font-size: .95rem; } .help .links { display: flex; flex-wrap: wrap; gap: 14px; }
+@media (max-width: 640px) { .update { margin-right: 0; margin-top: 44px; } }
 </style>
 <script src="host.js"></script>
 </head>
@@ -506,9 +511,11 @@ html, body { margin: 0; }
 <div class="wrap">
   <div class="band">
   <div class="lang" role="group" aria-label="Language" data-ta="Language" id="lang">
+    <button class="helpb" id="helpb" type="button" aria-label="Help" data-ta="Help" title="Help">?</button>
     <button class="flag" type="button" data-v="en" lang="en" aria-label="English" title="English" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#B22234"/><path d="M0 2.31h30M0 5.38h30M0 8.46h30M0 11.54h30M0 14.62h30M0 17.69h30" stroke="#FFFFFF" stroke-width="1.54"/><rect width="13" height="10.77" fill="#3C3B6E"/><g fill="#FFFFFF"><circle cx="1.9" cy="1.8" r="0.6"/><circle cx="4.2" cy="1.8" r="0.6"/><circle cx="6.5" cy="1.8" r="0.6"/><circle cx="8.8" cy="1.8" r="0.6"/><circle cx="11.1" cy="1.8" r="0.6"/><circle cx="1.9" cy="4.2" r="0.6"/><circle cx="4.2" cy="4.2" r="0.6"/><circle cx="6.5" cy="4.2" r="0.6"/><circle cx="8.8" cy="4.2" r="0.6"/><circle cx="11.1" cy="4.2" r="0.6"/><circle cx="1.9" cy="6.6" r="0.6"/><circle cx="4.2" cy="6.6" r="0.6"/><circle cx="6.5" cy="6.6" r="0.6"/><circle cx="8.8" cy="6.6" r="0.6"/><circle cx="11.1" cy="6.6" r="0.6"/><circle cx="1.9" cy="9" r="0.6"/><circle cx="4.2" cy="9" r="0.6"/><circle cx="6.5" cy="9" r="0.6"/><circle cx="8.8" cy="9" r="0.6"/><circle cx="11.1" cy="9" r="0.6"/></g></svg></button>
     <button class="flag" type="button" data-v="de" lang="de" aria-label="Deutsch" title="Deutsch" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg></button>
   </div>
+  <div class="update" id="update" role="status" hidden></div>
   <div class="top">
     <div>
       <img id="mascot" src="mascot/neutral.svg" width="84" height="110" alt="">
@@ -1071,7 +1078,6 @@ html, body { margin: 0; }
     "No long-term statistics yet for {a}.": "Noch keine Langzeitstatistik für {a}.",
     "This was changed in the meantime. Look at it and save again.": "Das wurde inzwischen geändert. Sieh es dir an und speichere noch einmal.",
     "Id for automations: {a}": "Kennung für Automationen: {a}",
-    "Live from Home Assistant.": "Live aus Home Assistant.",
     "Hourly values from Home Assistant's long-term statistics.": "Stundenwerte aus der Langzeitstatistik von Home Assistant.",
     "VPD is worked out from air temperature and humidity when no sensor is chosen.": "VPD wird aus Lufttemperatur und Luftfeuchte berechnet, wenn kein Sensor gewählt ist.",
     "More": "Mehr",
@@ -1114,6 +1120,48 @@ html, body { margin: 0; }
     "No verdict": "Kein Urteil",
     "Why (one sentence)": "Warum (ein Satz)",
     "Judged by AI": "Von der KI beurteilt",
+    "Help": "Hilfe",
+    "from": "von",
+    "to": "bis",
+    "Target ranges": "Zielbereiche",
+    "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on.": "Außerhalb des Bereichs wird ein Wert markiert, der Wächter wird aufmerksam und die Entität Aufmerksamkeit geht an.",
+    "Refill the tank below (%)": "Tank nachfüllen unter (%)",
+    "goal {a}": "Ziel {a}",
+    "CO2": "CO2",
+    "Drying: air temperature": "Trocknung: Lufttemperatur",
+    "Drying: air humidity": "Trocknung: Luftfeuchte",
+    "Water tank level (%)": "Füllstand Wassertank (%)",
+    "Live from Home Assistant. Tap a value for its history, or to switch a lamp, fan or humidifier.": "Live aus Home Assistant. Tippe auf einen Wert für den Verlauf oder um Lampe, Lüfter oder Befeuchter zu schalten.",
+    "That did not work. Open Settings in Home Assistant and update there.": "Das hat nicht geklappt. Öffne die Einstellungen von Home Assistant und aktualisiere dort.",
+    "Updating…": "Wird aktualisiert…",
+    "Blattwächter {a} is ready.": "Blattwächter {a} ist da.",
+    "Blattwächter {a} is installed. Restart Home Assistant to use it.": "Blattwächter {a} ist installiert. Starte Home Assistant neu, um es zu nutzen.",
+    "Blattwächter {a} is running. Reload this page.": "Blattwächter {a} läuft. Lade diese Seite neu.",
+    "What is new": "Was ist neu",
+    "Update now": "Jetzt aktualisieren",
+    "Tap again: restart Home Assistant": "Noch einmal tippen: Home Assistant neu starten",
+    "Restart Home Assistant": "Home Assistant neu starten",
+    "Reload": "Neu laden",
+    "The guardian": "Der Wächter",
+    "His face shows the worst thing on the page: he smiles when all is well, looks alert when something needs watching, and lets his leaves hang when a plant needs you now.": "Sein Gesicht zeigt das Schlimmste auf der Seite: Er lächelt, wenn alles gut ist, wird aufmerksam, wenn etwas im Auge zu behalten ist, und lässt die Blätter hängen, wenn dich eine Pflanze jetzt braucht.",
+    "What makes him worry: dry soil, an overdue feeding, a value outside your target range, or a verdict of the AI.": "Was ihm Sorgen macht: trockener Boden, überfälliger Dünger, ein Wert außerhalb deines Zielbereichs oder ein Urteil der KI.",
+    "First steps": "Erste Schritte",
+    "Add a variety, open it and start a planting.": "Füge eine Sorte hinzu, öffne sie und beginne eine Pflanzung.",
+    "Open the planting, then Settings and sensors: pick your sensors and the camera, set day 1 and your target ranges.": "Öffne die Pflanzung, dann Einstellungen und Sensoren: Wähle Sensoren und Kamera, setze Tag 1 und deine Zielbereiche.",
+    "Ask the AI looks at the camera picture and the readings and answers with a verdict, the reason and one next step. The daily check does the same at 12:05.": "KI fragen sieht sich Kamerabild und Messwerte an und antwortet mit Urteil, Grund und einem nächsten Schritt. Die tägliche Prüfung macht dasselbe um 12:05.",
+    "It uses the AI Task that is the default in your Home Assistant. It only advises: it never switches, waters or feeds anything, and it can be wrong.": "Sie nutzt den AI Task, der in deinem Home Assistant Standard ist. Sie berät nur: Sie schaltet, gießt und düngt nie, und sie kann sich irren.",
+    "Live values": "Live-Werte",
+    "A check mark means inside your range, an exclamation mark means outside.": "Ein Haken heißt im Zielbereich, ein Ausrufezeichen heißt außerhalb.",
+    "Tap a value to see its history. For a lamp, a fan or a humidifier the same tap opens the controls of Home Assistant.": "Tippe auf einen Wert für den Verlauf. Bei Lampe, Lüfter oder Befeuchter öffnet derselbe Tipp die Bedienung von Home Assistant.",
+    "Automations": "Automationen",
+    "Each running planting is a device with three entities: health, day and attention. Use them on dashboards and in automations. Ready-made blueprints are on the project page.": "Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: Zustand, Tag und Aufmerksamkeit. Nutze sie in Dashboards und Automationen. Fertige Blueprints gibt es auf der Projektseite.",
+    "Your data": "Deine Daten",
+    "Everything stays in your Home Assistant and is part of its backups. Export and import are at the bottom of the page.": "Alles bleibt in deinem Home Assistant und ist Teil seiner Backups. Export und Import findest du unten auf der Seite.",
+    "All is well": "Alles gut",
+    "Needs you now": "Braucht dich jetzt",
+    "No fresh verdict": "Kein frisches Urteil",
+    "Full guide": "Ganze Anleitung",
+    "Report a problem": "Problem melden",
     "Hung {a} ({b})": "Aufgehängt {a} ({b})",
     "Save": "Speichern"
   };
@@ -2126,7 +2174,11 @@ html, body { margin: 0; }
     var st = host.states();
     return h("datalist", { id: id }, Object.keys(st).filter(function (k) { return test(k, obj(st[k].attributes)); }).sort().map(function (k) { return h("option", { value: k, raw: String(obj(st[k].attributes).friendly_name || k) }); }));
   }
-  var ENT = [["temp", "Air temperature", "temperature"], ["hum", "Air humidity", "humidity"], ["vpd", "VPD (worked out if left empty)", "pressure"], ["moist", "Soil moisture sensor", "moisture"], ["soil", "Soil temperature sensor", "temperature"], ["light", "Light sensor (lux)", "illuminance"], ["ec", "Soil conductivity (EC)", "conductivity"], ["camera", "Camera", "camera"]];
+  var ENT = [["temp", "Air temperature", "temperature"], ["hum", "Air humidity", "humidity"], ["vpd", "VPD (worked out if left empty)", "pressure"], ["moist", "Soil moisture sensor", "moisture"], ["soil", "Soil temperature sensor", "temperature"], ["light", "Light sensor (lux)", "illuminance"], ["ec", "Soil conductivity (EC)", "conductivity"], ["co2", "CO2", "carbon_dioxide"], ["dtemp", "Drying: air temperature", "temperature"], ["dhum", "Drying: air humidity", "humidity"], ["tank", "Water tank level (%)", "level"], ["camera", "Camera", "camera"]];
+  var GOALS = [["temp", "Air temperature"], ["hum", "Air humidity"], ["vpd", "VPD"]];
+  function goalOf(g, k) { var r = obj(obj(g.ranges)[k]), f = function (v) { return typeof v === "number" && isFinite(v) ? v : null; }; return { lo: f(r.lo), hi: f(r.hi) }; }
+  function goalText(q) { return q.lo != null && q.hi != null ? fmtNum(q.lo, q.lo % 1 ? 1 : 0) + "–" + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : q.lo != null ? "≥ " + fmtNum(q.lo, q.lo % 1 ? 1 : 0) : q.hi != null ? "≤ " + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : ""; }
+  function offGoal(q, s) { var v = s && s.state !== "" ? Number(s.state) : NaN; return isFinite(v) && (q.lo != null && v < q.lo || q.hi != null && v > q.hi); }
   function setupDlg(x) {
     var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities), hq = healthOf(g);
     var stat = ["Growing", "Harvested", "Drying", "Storage", "Finished", "Failed"];
@@ -2144,13 +2196,16 @@ html, body { margin: 0; }
         { head: "Sensors from your Home Assistant" }, { note: "Start typing to pick an entity. Charts need a sensor with long-term statistics." }]
         .concat(ENT.map(function (e) { return { id: "e-" + e[0], label: e[1], value: en[e[0]], list: "dl-" + e[2] }; }),
           [{ id: "e-waterLine", label: "Needs water below (%)", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null },
+            { head: "Target ranges" }, { note: "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on." }]
+            .concat(GOALS.reduce(function (l, k) { var q = goalOf(g, k[0]); return l.concat([{ id: "r-" + k[0] + "-lo", label: tx(k[1]) + " " + tx("from"), type: "number", step: "0.1", value: q.lo }, { id: "r-" + k[0] + "-hi", label: tx(k[1]) + " " + tx("to"), type: "number", step: "0.1", value: q.hi }]); }, []),
+              [{ id: "r-tank-lo", label: "Refill the tank below (%)", type: "number", min: "0", max: "100", step: "1", value: goalOf(g, "tank").lo }], [
             { id: "e-more", label: "More to show live, separated by commas", value: arr(en.more).join(", ") },
             { head: "AI co-grower" }, { note: "Once a day the AI in your Home Assistant looks at the camera picture and the readings. It needs a camera above and an AI Task in Home Assistant." },
-            { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily }]),
+            { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily }])),
       ready: function () {
         var f = $("dlg").firstChild;
-        ["temperature", "humidity", "pressure", "moisture", "illuminance", "conductivity"].forEach(function (cl) {
-          f.append(entityList("dl-" + cl, function (k, a) { return /^sensor\./.test(k) && (a.device_class === cl || (cl === "moisture" && (a.device_class === "humidity" || a.unit_of_measurement === "%"))); }));
+        ["temperature", "humidity", "pressure", "moisture", "illuminance", "conductivity", "carbon_dioxide", "level"].forEach(function (cl) {
+          f.append(entityList("dl-" + cl, function (k, a) { return /^sensor\./.test(k) && (a.device_class === cl || ((cl === "moisture" || cl === "level") && (a.device_class === "humidity" || a.unit_of_measurement === "%"))); }));
         });
         f.append(entityList("dl-camera", function (k) { return /^camera\./.test(k); }));
       },
@@ -2170,8 +2225,12 @@ html, body { margin: 0; }
           var cp = Object.assign({}, obj(q.carePlan)); set(cp, "everyDays", v.every); set(cp, "note", v.plan); q.carePlan = cp;
           var es = {}; ENT.forEach(function (e) { var id = v["e-" + e[0]]; if (ids.test(id)) es[e[0]] = id; });
           set(es, "waterLine", v["e-waterLine"]);
+          var rg = {};
+          GOALS.concat([["tank"]]).forEach(function (k) { var lo = v["r-" + k[0] + "-lo"], hi = v["r-" + k[0] + "-hi"], o = {}; if (lo != null) o.lo = lo; if (hi != null) o.hi = hi; if (lo != null && hi != null && lo > hi) { o.lo = hi; o.hi = lo; } if (lo != null || hi != null) rg[k[0]] = o; });
+          if (Object.keys(rg).length) q.ranges = rg; else delete q.ranges;
           var more = v["e-more"].split(",").map(function (z) { return z.trim(); }).filter(function (z) { return ids.test(z); }).slice(0, 20); if (more.length) es.more = more;
           ["soilBand", "humBand", "vpdBand"].forEach(function (k) { if (obj(q.entities)[k]) es[k] = q.entities[k]; });
+          [["hum", "humBand"], ["vpd", "vpdBand"]].forEach(function (k) { var r = rg[k[0]]; if (r && r.lo != null && r.hi != null) es[k[1]] = [r.lo, r.hi]; });
           if (Object.keys(es).length) q.entities = es; else delete q.entities;
           delete series[x.s.id + "." + x.gid];
           return { grows: now.grows };
@@ -2306,9 +2365,23 @@ html, body { margin: 0; }
   function paintLive() {
     var box = $("live-body"), en = box && box.entities; if (!box) return;
     var st = host.states(), list = $("live-list"), kids = [];
-    ENT.forEach(function (e) { if (e[0] !== "camera" && st[en[e[0]]]) kids.push([tx(e[1]).replace(/ \(.*$/, ""), st[en[e[0]]], e[0] === "moist" && num(en.waterLine) && Number(st[en.moist].state) < en.waterLine]); });
-    arr(en.more).forEach(function (id) { if (st[id]) kids.push([String(obj(st[id].attributes).friendly_name || id), st[id], false]); });
-    list.replaceChildren.apply(list, kids.map(function (k) { var bad = k[2] || k[1].state === "unavailable"; return h("li", { class: "schip" + (bad ? " warn" : "") }, h("span", { class: "ic", "aria-hidden": "true", raw: bad ? "!" : "•" }), h("span", { raw: k[0] + " " }), h("b", { raw: liveValue(k[1]) })); }));
+    ENT.forEach(function (e) {
+      var s = st[en[e[0]]]; if (e[0] === "camera" || !s) return;
+      var q = goalOf(box.planting, e[0]), dry = e[0] === "moist" && num(en.waterLine) && Number(s.state) < en.waterLine;
+      kids.push([tx(e[1]).replace(/ \(.*$/, ""), s, dry || offGoal(q, s), goalText(q), en[e[0]]]);
+    });
+    arr(en.more).forEach(function (id) { if (st[id]) kids.push([String(obj(st[id].attributes).friendly_name || id), st[id], false, "", id]); });
+    var key = kids.map(function (k) { return [k[0], k[2], k[3], k[1].state].join("|"); }).join("~");
+    if (list.dataset.key !== key) {
+      var had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.e : null;
+      list.dataset.key = key;
+      list.replaceChildren.apply(list, kids.map(function (k) {
+        var bad = k[2] || k[1].state === "unavailable";
+        return h("li", null, h("button", { class: "schip" + (bad ? " warn" : k[3] ? " good" : ""), type: "button", "data-e": k[4], onclick: function () { host.moreInfo(k[4]); } },
+          h("span", { class: "ic", "aria-hidden": "true", raw: bad ? "!" : k[3] ? "✓" : "•" }), h("span", { raw: k[0] + " " }), h("b", { raw: liveValue(k[1]) }), k[3] ? h("span", { class: "goal", raw: t("goal {a}", k[3]) }) : null));
+      }));
+      if (had) { var again = list.querySelector('[data-e="' + had + '"]'); if (again) again.focus(); }
+    }
     var im = $("live-img"), cs = st[en.camera];
     if (im && cs) {
       if (cam.id !== en.camera || Date.now() - cam.at > 60000) { cam.id = en.camera; cam.at = Date.now(); }
@@ -2321,13 +2394,13 @@ html, body { margin: 0; }
     if (!isActive(x.g) || !ENT.some(function (e) { return en[e[0]]; }) && !arr(en.more).length) return null;
     var body = h("div", { id: "live-body" }, h("ul", { class: "schips", id: "live-list" }),
       en.camera ? h("button", { class: "photo livecam", type: "button", "aria-label": "Camera now", onclick: function () { showPhoto($("live-img").src, tx("Camera now") + ", " + fmtClock(cam.at)); } }, h("img", { id: "live-img", alt: "" }), h("span", { id: "live-cap" })) : null,
-      h("p", { class: "small", text: "Live from Home Assistant." }));
-    body.entities = en;
+      h("p", { class: "small", text: "Live from Home Assistant. Tap a value for its history, or to switch a lamp, fan or humidifier." }));
+    body.entities = en; body.planting = x.g;
     setTimeout(paintLive, 0);
     return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("h3", { text: "Climate now" }), body);
   }
   var liveTimer = null;
-  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; paintLive(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
+  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; updateRender(); paintLive(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
 
   /* ---- foot of the page: backup, own window, links ---- */
   function footRender() {
@@ -2341,7 +2414,47 @@ html, body { margin: 0; }
       h("p", { class: "small", text: "The journal is also part of every Home Assistant backup." }),
       h("p", { class: "status", role: "status", raw: state.footMsg || "" })),
     h("p", { class: "small links" }, host.ownWindow || mq.matches ? null : h("button", { class: "linkbtn", type: "button", text: "Open in its own window", onclick: function () { host.openWindow(); } }),
-      link("https://github.com/DanStasiak/blattwaechter", "Source code"), link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), h("span", { raw: "Blattwächter " + host.version })));
+      h("button", { class: "linkbtn", type: "button", text: "Help", onclick: helpDlg }), link("https://github.com/DanStasiak/blattwaechter", "Source code"), link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), h("span", { raw: "Blattwächter " + host.version })));
+  }
+  /* ---- update ---- */
+  function newer(a, b) { var p = function (v) { return String(v || "").replace(/^v/, "").split(".").map(Number); }, q = p(a), w = p(b); for (var i = 0; i < 3; i++) if ((q[i] || 0) !== (w[i] || 0)) return (q[i] || 0) > (w[i] || 0); return false; }
+  function updateState() {
+    var st = host.states(), id = Object.keys(st).filter(function (k) { return /^update\./.test(k) && /blattw(ä|ae|a)chter/i.test(k + " " + obj(st[k].attributes).title + " " + obj(st[k].attributes).friendly_name); })[0];
+    if (state.server && newer(state.server, host.version)) return { kind: "reload", v: state.server };
+    if (!id) return null;
+    var a = obj(st[id].attributes);
+    if (newer(a.installed_version, state.server || host.version)) return { kind: "restart", v: a.installed_version };
+    if (st[id].state === "on" && newer(a.latest_version, host.version)) return { kind: "update", v: a.latest_version, id: id, busy: a.in_progress === true || typeof a.in_progress === "number", url: a.release_url };
+    return null;
+  }
+  function updateRender() {
+    var box = $("update"), u = state.canWrite && !state.share ? updateState() : null, key = u ? [u.kind, u.v, u.busy, state.upd, state.lang].join() : "";
+    if (box.dataset.key === key) return; box.dataset.key = key; box.hidden = !u; box.replaceChildren(); if (!u) return;
+    var v = String(u.v).replace(/^v/, ""), go = function (label, job) { return h("button", { class: "btn", type: "button", text: label, onclick: function () { job(); } }); };
+    var fail = function () { state.upd = "failed"; updateRender(); };
+    box.append(h("span", { raw: state.upd === "failed" ? tx("That did not work. Open Settings in Home Assistant and update there.") : u.kind === "update" ? (u.busy || state.upd === "busy" ? tx("Updating…") : t("Blattwächter {a} is ready.", v)) : u.kind === "restart" ? t("Blattwächter {a} is installed. Restart Home Assistant to use it.", v) : t("Blattwächter {a} is running. Reload this page.", v) }));
+    if (u.kind === "update" && !u.busy && state.upd !== "busy") {
+      if (/^https:\/\/github\.com\//.test(String(u.url || ""))) box.append(h("a", { href: u.url, target: "_blank", rel: "noopener noreferrer", text: "What is new" }));
+      box.append(go("Update now", function () { state.upd = "busy"; updateRender(); host.install(u.id).then(function () { state.upd = ""; updateRender(); }, fail); }));
+    } else if (u.kind === "restart") box.append(go(state.upd === "sure" ? "Tap again: restart Home Assistant" : "Restart Home Assistant", function () { if (state.upd !== "sure") { state.upd = "sure"; updateRender(); return; } state.upd = ""; host.restart().catch(function () {}); }));
+    else if (u.kind === "reload") box.append(go("Reload", function () { host.reload(); }));
+  }
+  /* ---- help ---- */
+  var HELP = [
+    ["The guardian", ["His face shows the worst thing on the page: he smiles when all is well, looks alert when something needs watching, and lets his leaves hang when a plant needs you now.", "What makes him worry: dry soil, an overdue feeding, a value outside your target range, or a verdict of the AI."]],
+    ["First steps", ["Add a variety, open it and start a planting.", "Open the planting, then Settings and sensors: pick your sensors and the camera, set day 1 and your target ranges."]],
+    ["AI co-grower", ["Ask the AI looks at the camera picture and the readings and answers with a verdict, the reason and one next step. The daily check does the same at 12:05.", "It uses the AI Task that is the default in your Home Assistant. It only advises: it never switches, waters or feeds anything, and it can be wrong."]],
+    ["Live values", ["A check mark means inside your range, an exclamation mark means outside.", "Tap a value to see its history. For a lamp, a fan or a humidifier the same tap opens the controls of Home Assistant."]],
+    ["Automations", ["Each running planting is a device with three entities: health, day and attention. Use them on dashboards and in automations. Ready-made blueprints are on the project page."]],
+    ["Your data", ["Everything stays in your Home Assistant and is part of its backups. Export and import are at the bottom of the page."]]];
+  function helpDlg() {
+    var d = $("dlg"), link = function (u, l) { return h("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: l }); }, G = "https://github.com/DanStasiak/blattwaechter";
+    d.replaceChildren(h("div", { class: "help" }, h("h3", { class: "dt", text: "Help" }),
+      h("div", { class: "faces" }, [["good", "All is well"], ["fair", "Keep an eye on it"], ["poor", "Needs you now"], ["unknown", "No fresh verdict"]].map(function (f) { return h("span", null, h("img", { src: MOOD[f[0]], width: "46", height: "60", alt: "" }), h("span", { text: f[1] })); })),
+      HELP.map(function (s, i) { return h("details", { open: i === 0 ? true : null }, h("summary", { text: s[0] }), s[1].map(function (p) { return h("p", { text: p }); })); }),
+      h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem")),
+      h("div", { class: "quick" }, h("button", { class: "btn", type: "button", text: "Close", onclick: function () { d.close(); } }))));
+    d.showModal(); d.scrollTop = 0;
   }
   function footSay(m) { state.footMsg = m; var d = $("foot").querySelector("details"), o = d && d.open; footRender(); $("foot").querySelector("details").open = o; }
   function saveAll() {
@@ -3245,6 +3358,7 @@ html, body { margin: 0; }
       if (q && (a == null || a <= 3) && rank[q.level]) up(q.level);
       if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
       if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && Number(soil.state) < en.waterLine) up("poor");
+      ["temp", "hum", "vpd", "tank"].forEach(function (k) { if (offGoal(goalOf(x.g, k), st[en[k]])) up("fair"); });
     });
     mood(state.phase === "ready" ? lv : state.phase === "loading" ? "neutral" : "unknown");
   }
@@ -3502,7 +3616,7 @@ html, body { margin: 0; }
   try { if (!localStorage.getItem("bw-lang")) state.lang = /^de/.test(host.lang || "") ? "de" : "en"; } catch (err) {}
   db = host.db; host.onStates(onStates); footRender();
   host.info().then(function (r) {
-      state.canWrite = !!r.can_write; footRender(); if (state.phase === "ready") render();
+      state.canWrite = !!r.can_write; state.server = r.version; $("helpb").onclick = helpDlg; updateRender(); footRender(); if (state.phase === "ready") render();
       db.collection("settings").onSnapshot(function (snap) {
         snap.docs.forEach(function (d) { if (d.id === "words") state.words = obj(d.data()); });
         if (state.phase === "ready") render();

@@ -10,7 +10,7 @@ from homeassistant.components import frontend, panel_custom
 from homeassistant.components.camera import async_get_image
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
+from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE, Platform
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -34,6 +34,8 @@ from .const import AI_CHECK_AT, CONF_ADMIN_ONLY, DOMAIN, URL_STATIC, VERSION
 from .store import Journal, JournalError
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 _BASE = {
     vol.Required("planting"): cv.string,
@@ -224,6 +226,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
     )
     entry.async_on_unload(entry.add_update_listener(_options_changed))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
@@ -233,6 +236,8 @@ async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Take the panel away. The journal stays on disk."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     frontend.async_remove_panel(hass, DOMAIN)
     if journal := hass.data.pop(DOMAIN, None):
         await journal.async_flush()

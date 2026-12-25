@@ -32,8 +32,10 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 - **Ein Wächter mit Launen:** Er lächelt, wenn alles gut ist, wird aufmerksam, wenn heute gedüngt werden muss, und lässt die Blätter hängen, wenn dich eine Pflanze braucht.
 - **Sorten:** Samentüten mit Restbestand, Shop, Angaben, Merkmalen, Notizen und Wunschliste.
 - **Pflanzungen:** je eine Seite mit Tageszähler, Erntefenster, Wachstum, Trocknung, Lagerung und Ergebnis.
+- **Zielbereiche:** für Temperatur, Luftfeuchte, VPD und Wassertank. Werte außerhalb werden markiert, und der Wächter wird aufmerksam.
+- **Bedienen am selben Ort:** Tippe auf einen Live-Wert für den Verlauf oder um Lampe, Lüfter oder Befeuchter mit der Bedienung von Home Assistant zu schalten.
 - **Pflegelog:** Wasser und Dünger mit Dosis und pH-Wert, dazu ein Hinweis auf der Seite, wann die nächste Düngung fällig ist.
-- **Deine Sensoren:** Wähle je Pflanzung Temperatur, Luftfeuchte, Boden, Licht und Kamera. Du siehst Live-Werte und Diagramme der ganzen Pflanzung. Das VPD wird berechnet.
+- **Deine Sensoren:** Wähle je Pflanzung Temperatur, Luftfeuchte, CO2, Boden, Licht, Wassertank, die Sensoren beim Trocknen und eine Kamera. Du siehst Live-Werte und Diagramme der ganzen Pflanzung. Das VPD wird berechnet.
 - **Fotos:** hochladen oder mit der Kamera aufnehmen. Orts- und Kameradaten werden vorher entfernt.
 - **Ausrüstung:** was du hast und welche Pflanzung es nutzt.
 - **Sichere Kopie:** eine kleine Datei über eine Pflanzung zum Weitergeben, ohne Orte, Preise oder Sensoren.
@@ -47,6 +49,12 @@ Wähle unten auf der Seite **In eigenem Fenster öffnen**. Das Tagebuch füllt d
 3. Heißen Sensoren oder Kameras dort anders, zeigt Blattwächter sie an und du wählst die neuen.
 
 Die Datei enthält alles: Sorten, Pflanzungen, Logs, Fotos, Ausrüstung, Sensorauswahl und Einstellungen. Sie ist nicht verschlüsselt, behandle sie also vertraulich.
+
+## Aktualisieren
+Neue Versionen erscheinen als Leiste auf der Seite (für Administratoren): **Jetzt aktualisieren**, dann **Home Assistant neu starten**. Der übliche Weg über Einstellungen → Updates geht auch.
+
+## Entitäten und Blueprints
+Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: **Zustand** (gesund, im Auge behalten, braucht Hilfe), **Tag** und **Aufmerksamkeit** (an, wenn dich etwas braucht, mit den Gründen als Attribut). Fertige Blueprints: [Pflanze braucht Aufmerksamkeit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fattention.yaml), [Zustand geändert](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fhealth_changed.yaml), [täglicher Pflanzenbericht](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fdaily_report.yaml).
 
 ## Automationen
 Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechter.add_entry` und `blattwaechter.set_health` schreiben ins Tagebuch. Die Kennung einer Pflanzung steht auf ihrer Seite.

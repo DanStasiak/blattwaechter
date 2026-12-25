@@ -1,0 +1,48 @@
+blueprint:
+  name: Blattwächter - a plant needs attention
+  description: >
+    Runs your actions when a planting needs attention for a while: a value outside
+    its target range, dry soil, an overdue feeding or a poor verdict. In your actions
+    you can use the variables `plant` and `why`.
+  domain: automation
+  author: Dan Stasiak
+  source_url: https://github.com/DanStasiak/blattwaechter/blob/main/blueprints/automation/blattwaechter/attention.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    attention:
+      name: Attention entities
+      description: One or more attention entities of Blattwächter.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: blattwaechter
+              domain: binary_sensor
+    wait:
+      name: Wait
+      description: Only when it lasts at least this long, so short swings stay quiet.
+      default:
+        minutes: 15
+      selector:
+        duration:
+    actions:
+      name: Actions
+      description: "What to do, for example a notification with the text: {{ plant }}: {{ why }}"
+      selector:
+        action:
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: !input attention
+    to: "on"
+    for: !input wait
+variables:
+  plant: "{{ device_name(trigger.entity_id) }}"
+  why: >-
+    {% set words = {'temp_low': 'too cold', 'temp_high': 'too warm', 'hum_low': 'air too dry',
+    'hum_high': 'air too humid', 'vpd_low': 'VPD too low', 'vpd_high': 'VPD too high',
+    'tank_low': 'refill the water tank', 'soil_dry': 'soil is dry', 'feed_overdue': 'feeding is overdue',
+    'health_poor': 'needs help'} %}
+    {{ state_attr(trigger.entity_id, 'reasons') | default([], true) | map('extract', words) | join(', ') }}
+actions: !input actions

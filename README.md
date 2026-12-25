@@ -42,8 +42,10 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 - **A guardian with moods:** he smiles when all is well, looks alert when feeding is due today, and lets his leaves hang when a plant needs you.
 - **Varieties:** seed packs with what is left in them, shop, facts, tags, notes and a wishlist.
 - **Plantings:** one page each, with a day counter, harvest window, growing, drying, storage and result.
+- **Target ranges:** set them for temperature, humidity, VPD and the water tank. Values outside are marked and the guardian looks alert.
+- **Control from the same place:** tap a live value for its history, or to switch a lamp, fan or humidifier with the controls of Home Assistant.
 - **Care log:** water and fertiliser with dose and pH, and a reminder on the page when the next feed is due.
-- **Your sensors:** pick temperature, humidity, soil, light and a camera per planting. See live values and charts of the whole planting. VPD is worked out for you.
+- **Your sensors:** pick temperature, humidity, CO2, soil, light, water tank, the drying sensors and a camera per planting. See live values and charts of the whole planting. VPD is worked out for you.
 - **Photos:** upload them or take one with your camera. Place and camera data are removed first.
 - **Equipment:** what you own and which planting uses it.
 - **Safe copy:** a small file about one planting to give away, without places, prices or sensors.
@@ -61,6 +63,25 @@ At the bottom of the page choose **Open in its own window**. The journal then fi
 3. If sensors or cameras have other names there, Blattwächter lists them and you pick the new ones.
 
 The file holds everything: varieties, plantings, logs, photos, equipment, sensor choices and settings. It is not encrypted, so treat it as private.
+
+## Update
+New versions show up as a bar on the page (for administrators): **Update now**, then **Restart Home Assistant**. The usual way through Settings → Updates works as well.
+
+## Entities
+Each running planting is a device with three entities. They disappear when the planting is finished.
+
+| Entity | State | Attributes |
+|---|---|---|
+| Health | good, fair, poor, or unknown when the verdict is older than three days | reason, next_step, judged_by, judged_on |
+| Day | days since day 1 | |
+| Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, feed_overdue, health_poor |
+
+## Blueprints
+| Blueprint | What it does |
+|---|---|
+| [Plant needs attention](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fattention.yaml) | Runs your actions when a planting needs attention for a while |
+| [Health changed](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fhealth_changed.yaml) | Runs your actions when the verdict changes to a level you choose |
+| [Daily plant report](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fdaily_report.yaml) | One short text about your plants, once a day |
 
 ## Automations
 Five actions work with the journal. The id of a planting is shown on its page.
@@ -98,6 +119,7 @@ actions:
 ```
 
 ## Good to know
+- Questions? Tap the question mark on the page or see [SUPPORT.md](SUPPORT.md).
 - Everyone in the house can read the journal; only administrators can change it. An option limits it to administrators altogether.
 - Charts need sensors with long-term statistics (a `state_class`). Temperatures are shown in °C.
 - Photos are served without a login under a random 128-bit address, like pictures you upload to Home Assistant itself. Anyone who has the exact address can open the photo.

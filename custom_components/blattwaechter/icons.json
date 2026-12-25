@@ -15,5 +15,19 @@
     "ai_check": {
       "service": "mdi:robot-happy"
     }
+  },
+  "entity": {
+    "sensor": {
+      "health": {
+        "default": "mdi:sprout",
+        "state": {
+          "poor": "mdi:flower-tulip-outline",
+          "fair": "mdi:eye"
+        }
+      },
+      "day": {
+        "default": "mdi:calendar-today"
+      }
+    }
   }
 }
