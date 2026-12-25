@@ -1,4 +1,5 @@
-<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/custom_components/blattwaechter/brand/icon@2x.png" width="110" alt="Blattwächter"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/custom_components/blattwaechter/brand/icon@2x.png" width="130" alt="Blattwächter"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/mascot-faces.png" width="360" alt="The Blattwächter guardian in five moods"></p>
 
 # Blattwächter for Home Assistant
 
@@ -24,6 +25,7 @@ A plant journal in your Home Assistant sidebar: your seed packs, every planting 
 Without the Marketplace: copy `custom_components/blattwaechter` into your `config/custom_components` folder and restart.
 
 ## What it does
+- **A guardian with moods:** he smiles when all is well, looks alert when feeding is due today, and lets his leaves hang when a plant needs you.
 - **Varieties:** seed packs with what is left in them, shop, facts, tags, notes and a wishlist.
 - **Plantings:** one page each, with a day counter, harvest window, growing, drying, storage and result.
 - **Care log:** water and fertiliser with dose and pH, and a reminder on the page when the next feed is due.
@@ -62,6 +64,9 @@ actions:
 - Photos are served without a login under a random 128-bit address, like pictures you upload to Home Assistant itself. Anyone who has the exact address can open the photo.
 - The journal is part of your Home Assistant backups. You can also save it to a file and restore it at the bottom of the page.
 - Removing the integration leaves your journal on disk: `.storage/blattwaechter.*` and the folder `blattwaechter`.
+
+## From the same house
+[Luftwächter for Home Assistant](https://github.com/DanStasiak/luftwaechter-ha) looks after the air in your rooms, and there is a [Windows widget](https://github.com/DanStasiak/airguard-widget) too.
 
 ## Support
 Found a problem? [Open an issue](https://github.com/DanStasiak/blattwaechter/issues). If you like it, you can [buy me a coffee](https://buymeacoffee.com/dstasiak).

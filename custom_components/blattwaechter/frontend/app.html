@@ -488,6 +488,9 @@ html, body { margin: 0; }
 #foot .links { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; } #foot a { color: inherit; }
 .t-woody { --tc: var(--amber); }
 [hidden] { display: none !important; }
+.top > div:first-child { position: relative; padding-left: 104px; } #mascot { position: absolute; left: 0; top: -4px; width: 84px; height: 110px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+.band.slim .top > div:first-child { padding-left: 78px; } .band.slim #mascot { width: 62px; height: 82px; top: -8px; }
+@media (max-width: 860px) { .top > div:first-child { padding-left: 78px; } #mascot { width: 64px; height: 84px; } }
 </style>
 <script src="host.js"></script>
 </head>
@@ -501,6 +504,7 @@ html, body { margin: 0; }
   </div>
   <div class="top">
     <div>
+      <img id="mascot" src="mascot/neutral.svg" width="84" height="110" alt="">
       <h1>Blattwächter</h1>
       <p class="tagl" data-t="Your seeds, plantings and equipment in one place">Your seeds, plantings and equipment in one place</p>
       <p class="sub" id="checked">Every seed pack, what is left in it, and what you know about the variety.</p>
@@ -2275,7 +2279,7 @@ html, body { margin: 0; }
     return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("h3", { text: "Climate now" }), body);
   }
   var liveTimer = null;
-  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; paintLive(); }, 1000); }
+  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; paintLive(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
 
   /* ---- foot of the page: backup, own window, links ---- */
   function footRender() {
@@ -2990,7 +2994,7 @@ html, body { margin: 0; }
     document.querySelector(".band").classList.toggle("slim", state.view !== "seeds");
     list.replaceChildren();
     side.replaceChildren();
-    try { nowRender(ready ? all : []); } catch (e) { $("now").hidden = true; }
+    try { nowRender(ready ? all : []); if (window.host) mascotRender(ready ? all : []); } catch (e) { $("now").hidden = true; }
     $("shelf").hidden = true; $("gear").hidden = true; document.querySelector(".layout").hidden = false;
     if (!ready || !all.length) {
       var em = state.phase === "loading" ? ["Opening your collection", "Your varieties will appear here in a moment."]
@@ -3112,6 +3116,17 @@ html, body { margin: 0; }
     var a = Math.round((hf - now) / 86400000), b = Math.round((ht - now) / 86400000);
     return a > 0 ? t("Harvest in {a} days", a === b ? a : a + "–" + b) : b >= 0 ? t("Harvest window now, {a} days left", b) : t("{a} days past the harvest window", -b);
   }
+  /* The guardian's mood: overdue feeding or dry soil worries him, something due today makes him alert. */
+  function mascotRender(all) {
+    var lv = "neutral", rank = { neutral: 0, good: 1, fair: 2, poor: 3 }, up = function (v) { if (rank[v] > rank[lv]) lv = v; }, st = host.states();
+    activeGrows(all).forEach(function (x) {
+      var due = feedDue(x.g), en = obj(x.g.entities), soil = st[en.moist]; up("good");
+      if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
+      if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && Number(soil.state) < en.waterLine) up("poor");
+    });
+    mood(state.phase === "ready" ? lv : state.phase === "loading" ? "neutral" : "unknown");
+  }
+  function mood(lv) { var m = $("mascot"), u = "mascot/" + lv + ".svg"; if (m.getAttribute("src") !== u) m.src = u; }
   function nowRender(all) {
     var box = $("now"), nl = $("now-list"), xs = activeGrows(all);
     box.hidden = !xs.length; nl.replaceChildren();

@@ -43,7 +43,7 @@ class BlattwaechterPanel extends HTMLElement {
       :host(.narrow:not(.own)) header { display: flex; }
       button { width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
       iframe { flex: 1; border: 0; width: 100%; }
-    </style><header><button type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button><span>Blattwächter</span></header>`;
+    </style><header><button type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button><img src="/blattwaechter_static/mascot/neutral.svg" width="26" height="34" alt=""><span>Blattwächter</span></header>`;
     root.querySelector("button").addEventListener("click", () =>
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
     this.classList.toggle("own", own);

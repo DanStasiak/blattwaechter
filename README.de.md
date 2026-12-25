@@ -1,4 +1,5 @@
-<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/custom_components/blattwaechter/brand/icon@2x.png" width="110" alt="Blattwächter"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/custom_components/blattwaechter/brand/icon@2x.png" width="130" alt="Blattwächter"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/mascot-faces.png" width="360" alt="The Blattwächter guardian in five moods"></p>
 
 # Blattwächter für Home Assistant
 
@@ -16,6 +17,7 @@ Ein Pflanzentagebuch in der Seitenleiste von Home Assistant: deine Samentüten, 
 Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `config/custom_components` und starte neu.
 
 ## Was es kann
+- **Ein Wächter mit Launen:** Er lächelt, wenn alles gut ist, wird aufmerksam, wenn heute gedüngt werden muss, und lässt die Blätter hängen, wenn dich eine Pflanze braucht.
 - **Sorten:** Samentüten mit Restbestand, Shop, Angaben, Merkmalen, Notizen und Wunschliste.
 - **Pflanzungen:** je eine Seite mit Tageszähler, Erntefenster, Wachstum, Trocknung, Lagerung und Ergebnis.
 - **Pflegelog:** Wasser und Dünger mit Dosis und pH-Wert, dazu ein Hinweis auf der Seite, wann die nächste Düngung fällig ist.
@@ -35,6 +37,9 @@ Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care` und `blattwaec
 - Diagramme brauchen Sensoren mit Langzeitstatistik (`state_class`).
 - Fotos werden ohne Anmeldung unter einer zufälligen 128-Bit-Adresse ausgeliefert, wie hochgeladene Bilder in Home Assistant selbst. Wer die genaue Adresse hat, kann das Foto öffnen.
 - Das Tagebuch ist Teil deiner Home-Assistant-Backups. Unten auf der Seite kannst du es auch in eine Datei sichern und wiederherstellen.
+
+## Aus demselben Haus
+[Luftwächter für Home Assistant](https://github.com/DanStasiak/luftwaechter-ha) achtet auf die Luft in deinen Räumen, dazu gibt es ein [Windows-Widget](https://github.com/DanStasiak/airguard-widget).
 
 ## Unterstützen
 Problem gefunden? [Issue eröffnen](https://github.com/DanStasiak/blattwaechter/issues). Wenn es dir gefällt, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/dstasiak).
