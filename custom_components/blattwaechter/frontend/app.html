@@ -503,6 +503,14 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
 .update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #D4F07A; color: #10281B; border-radius: 14px; padding: 10px 16px; margin: 0 170px 14px 0; font-weight: 600; } .update[hidden] { display: none; } .update a { color: inherit; } .update .btn { background: #10281B; color: #fff; }
 .help { display: flex; flex-direction: column; gap: 10px; } .help .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: .82rem; } .help .faces > span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .help details { border-top: 1px solid var(--line); padding-top: 10px; } .help summary { font-weight: 700; cursor: pointer; } .help p { margin: 6px 0; font-size: .95rem; } .help .links { display: flex; flex-wrap: wrap; gap: 14px; }
 @media (max-width: 640px) { .update { margin-right: 0; margin-top: 44px; } }
+.sect { border-top: 1px solid var(--line); padding-top: 10px; } .sect > summary { cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 6px 0; font-size: 1.08rem; list-style: none; } .sect > summary::before { content: "›"; font: 700 1.2rem var(--display); transition: transform .15s; } .sect[open] > summary::before { transform: rotate(90deg); } .sect > summary::-webkit-details-marker { display: none; } .sect > summary .small { margin-left: auto; } .sect > :not(summary) { margin-top: 12px; }
+.hint { display: block; font-size: .85rem; color: var(--muted); font-weight: 400; } .efield { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 14px; background: var(--tint); } .efield b { color: var(--ink); font-size: .98rem; }
+.erow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .enow { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; } .enow.ok { color: var(--moss); } .enow.none { color: var(--muted); font-weight: 400; } .enow.bad { color: var(--crit); } .echips { display: flex; flex-wrap: wrap; gap: 6px; } .echips .schip { background: var(--surface); }
+.hrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .slimb { min-height: 36px; padding: 6px 14px; font-size: .9rem; } .help ol { margin: 6px 0 10px; padding-left: 20px; display: grid; gap: 5px; font-size: .95rem; }
+.record { container-type: inline-size; } @container (max-width: 520px) { .today { grid-template-columns: minmax(0, 1fr); } .today .photo img { aspect-ratio: 16 / 10; } } @container (max-width: 380px) { .health:not(.sm) img { width: 52px; height: 68px; } }
+.hhead { position: sticky; top: -20px; z-index: 2; display: flex; align-items: center; justify-content: space-between; background: var(--surface); margin: -20px -20px 0; padding: 16px 20px 8px; } .hhead .dt { margin: 0; } .hx-close { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--tint); color: var(--ink); font-size: 1.05rem; cursor: pointer; }
+.help h4 { margin: 12px 0 0; font: 700 1.12rem/1.2 var(--display); } .mean { border-top: 1px solid var(--line); padding-top: 10px; } .mean h5 { margin: 0; font-size: 1rem; } .mean h5 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+.dlg .savebar { position: sticky; bottom: -20px; z-index: 2; background: var(--surface); margin: 0 -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 </style>
 <script src="host.js"></script>
 </head>
@@ -878,7 +886,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Bed and space": "Beet und Platz",
     "Air and climate": "Luft und Klima",
     "Watering": "Gießen",
-    "Feeding": "Düngung",
+    "Feeding": "Düngen",
     "Control and sensors": "Steuerung und Sensoren",
     "Pots": "Töpfe",
     "Drying and storage": "Trocknen und Lagern",
@@ -1041,9 +1049,6 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Light sensor (lux)": "Lichtsensor (Lux)",
     "Soil conductivity (EC)": "Leitfähigkeit im Boden (EC)",
     "Needs water below (%)": "Braucht Wasser unter (%)",
-    "More to show live, separated by commas": "Weitere Anzeigen, durch Kommas getrennt",
-    "Sensors from your Home Assistant": "Sensoren aus deinem Home Assistant",
-    "Start typing to pick an entity. Charts need a sensor with long-term statistics.": "Tippe los, um eine Entität zu wählen. Diagramme brauchen einen Sensor mit Langzeitstatistik.",
     "Settings saved.": "Einstellungen gespeichert.",
     "Add photos": "Fotos hinzufügen",
     "Photos": "Fotos",
@@ -1086,7 +1091,6 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "The AI is looking at your plant…": "Die KI sieht sich deine Pflanze an…",
     "The AI has looked at your plant.": "Die KI hat sich deine Pflanze angesehen.",
     "Next step": "Nächster Schritt",
-    "Once a day the AI in your Home Assistant looks at the camera picture and the readings. It needs a camera above and an AI Task in Home Assistant.": "Einmal am Tag sieht sich die KI in deinem Home Assistant das Kamerabild und die Messwerte an. Dafür braucht es oben eine Kamera und einen AI Task in Home Assistant.",
     "Let the AI check this plant every day at 12:05": "Die KI prüft diese Pflanze jeden Tag um 12:05",
     "Home Assistant has no AI Task yet. Add an AI service in its settings, then ask again.": "Home Assistant hat noch keinen AI Task. Füge in den Einstellungen einen KI-Dienst hinzu und frage dann noch einmal.",
     "Pick a camera under Settings and sensors first.": "Wähle zuerst unter Einstellungen und Sensoren eine Kamera.",
@@ -1110,6 +1114,102 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Sensors matched.": "Sensoren zugeordnet.",
     "Importing your journal…": "Dein Tagebuch wird importiert…",
     "This can take a few minutes with many photos.": "Mit vielen Fotos kann das ein paar Minuten dauern.",
+    "Type a part of its name": "Tippe einen Teil des Namens",
+    "Not set": "Nicht gewählt",
+    "Home Assistant has nothing named {a}": "Home Assistant kennt nichts mit dem Namen {a}",
+    "Change": "Ändern",
+    "Choose": "Wählen",
+    "Remove": "Entfernen",
+    "A thermometer close to the leaves.": "Ein Thermometer nahe an den Blättern.",
+    "Usually the same device as the thermometer.": "Meist dasselbe Gerät wie das Thermometer.",
+    "The probe in this pot or bed.": "Der Fühler in diesem Topf oder Beet.",
+    "The AI looks through it, and you can take photos with it.": "Die KI schaut hindurch, und du kannst damit Fotos machen.",
+    "Shows how bright and how long the day is.": "Zeigt, wie hell und wie lang der Tag ist.",
+    "How full the tank or the humidifier is.": "Wie voll der Tank oder der Befeuchter ist.",
+    "Rises with fertiliser in the soil.": "Steigt mit Dünger im Boden.",
+    "Only if you have a sensor for it.": "Nur, wenn du einen Sensor dafür hast.",
+    "Where the harvest hangs.": "Dort, wo die Ernte hängt.",
+    "The planting": "Die Pflanzung",
+    "Sensors and devices": "Sensoren und Geräte",
+    "{a} chosen": "{a} gewählt",
+    "Choose opens the list of your Home Assistant. Pick a line and it shows the value right away, so you see if it is the right one. Nothing changes until you save.": "Wählen öffnet die Liste aus deinem Home Assistant. Nimm eine Zeile, dann siehst du sofort den Wert und ob es der richtige ist. Erst Speichern ändert etwas.",
+    "Lamps, fans and other devices": "Lampen, Lüfter und andere Geräte",
+    "They appear under Climate now. A tap there opens their switches.": "Sie erscheinen unter Klima jetzt. Ein Tipp dort öffnet ihre Schalter.",
+    "Limits and warnings": "Grenzen und Warnungen",
+    "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on. Leave a field empty for no warning.": "Außerhalb des Bereichs wird ein Wert markiert, der Wächter wird aufmerksam und die Entität Aufmerksamkeit geht an. Ein leeres Feld heißt keine Warnung.",
+    "Compared with the soil moisture sensor.": "Wird mit dem Bodenfeuchtesensor verglichen.",
+    "every {a} days": "alle {a} Tage",
+    "Counts from the last feeding you logged. Leave it empty for no reminder.": "Zählt ab der letzten eingetragenen Düngung. Leer heißt keine Erinnerung.",
+    "AI co-grower and health": "KI-Mitgärtner und Zustand",
+    "daily check on": "tägliche Prüfung an",
+    "daily check off": "tägliche Prüfung aus",
+    "Home Assistant has an AI. Blattwächter uses the one chosen there under Settings, System, General, AI suggestions, Data generation tasks.": "Home Assistant hat eine KI. Blattwächter nutzt die, die dort unter Einstellungen, System, Allgemein, KI-Vorschläge, Aufgaben zur Datengenerierung gewählt ist.",
+    "Home Assistant has no AI yet. Add one under Settings, Devices and services, for example OpenAI, Anthropic, Google or Ollama, and choose it under Settings, System, General, AI suggestions.": "Home Assistant hat noch keine KI. Füge eine unter Einstellungen, Geräte und Dienste hinzu, zum Beispiel OpenAI, Anthropic, Google oder Ollama, und wähle sie unter Einstellungen, System, Allgemein, KI-Vorschläge.",
+    "It needs a camera under Sensors and devices. Each check may cost a little, depending on your AI.": "Dafür braucht es eine Kamera unter Sensoren und Geräte. Jede Prüfung kann je nach KI etwas kosten.",
+    "Change sensors": "Sensoren ändern",
+    "Choose sensors": "Sensoren wählen",
+    "No sensors yet. Choose the thermometer, the soil probe and the camera that belong to this plant.": "Noch keine Sensoren. Wähle Thermometer, Bodenfühler und Kamera, die zu dieser Pflanze gehören.",
+    "Check every day": "Täglich prüfen",
+    "Settings": "Einstellungen",
+    "Set up the AI co-grower": "KI-Mitgärtner einrichten",
+    "How do I …": "Wie geht das …",
+    "Good to know": "Gut zu wissen",
+    "Take me there: {a}": "Bring mich hin: {a}",
+    "Change which sensor is used": "Einen anderen Sensor nehmen",
+    "Open the plant and tap Change sensors next to Climate now.": "Öffne die Pflanze und tippe neben Klima jetzt auf Sensoren ändern.",
+    "Find the line, for example Air temperature. It shows the sensor used now and its value.": "Suche die Zeile, zum Beispiel Lufttemperatur. Dort steht der jetzige Sensor mit seinem Wert.",
+    "Tap Change, type a part of the name, pick the right one and save.": "Tippe auf Ändern, gib einen Teil des Namens ein, wähle den richtigen und speichere.",
+    "Add a sensor or a camera": "Einen Sensor oder eine Kamera hinzufügen",
+    "In the same list, tap Choose at the line that says Not set.": "Tippe in derselben Liste auf Wählen, dort wo Nicht gewählt steht.",
+    "Type a part of its name, for example tent or balcony. Pick it, check the value, save.": "Tippe einen Teil des Namens, zum Beispiel Zelt oder Balkon. Wähle ihn, prüfe den Wert, speichere.",
+    "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first.": "Nicht in der Liste? Dann kennt Home Assistant ihn noch nicht, oder die Einheit passt nicht. Füge das Gerät zuerst in Home Assistant hinzu.",
+    "Show and switch a lamp, fan or humidifier": "Lampe, Lüfter oder Befeuchter zeigen und schalten",
+    "Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.": "Gehe zu Lampen, Lüfter und andere Geräte, tippe den Namen und wähle ihn. Ein Tipp auf einen Namen mit Kreuz nimmt ihn wieder heraus.",
+    "After saving it appears under Climate now. Tap it there to switch it.": "Nach dem Speichern erscheint es unter Klima jetzt. Tippe dort darauf, um es zu schalten.",
+    "Get a warning": "Eine Warnung bekommen",
+    "Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.": "Setze den niedrigsten und höchsten Wert für Temperatur, Luftfeuchte und VPD und die Bodenfeuchte, unter der Wasser nötig ist.",
+    "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention.": "Außerhalb davon wird der Wert markiert und der Wächter wird aufmerksam. Für eine Nachricht aufs Handy nimm den Blueprint Pflanze braucht Aufmerksamkeit.",
+    "Switch on the daily AI check": "Die tägliche KI-Prüfung einschalten",
+    "Tick Let the AI check this plant every day. It needs a camera.": "Setze den Haken bei Die KI prüft diese Pflanze jeden Tag. Dafür braucht es eine Kamera.",
+    "To try it at once, close the settings and tap Ask the AI.": "Zum sofortigen Ausprobieren schließe die Einstellungen und tippe auf KI fragen.",
+    "Choose which AI is used": "Wählen, welche KI genutzt wird",
+    "That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.": "Das stellst du in Home Assistant ein: Einstellungen, System, Allgemein, KI-Vorschläge, Aufgaben zur Datengenerierung.",
+    "Blattwächter always uses the AI chosen there.": "Blattwächter nutzt immer die dort gewählte KI.",
+    "Be reminded of feeding": "Ans Düngen erinnert werden",
+    "Enter every how many days you feed. The counter starts with the last feeding you logged with Fed again.": "Trage ein, alle wie viele Tage du düngst. Der Zähler beginnt mit der letzten Düngung, die du eingetragen hast.",
+    "Set day 1, flowering or harvest": "Tag 1, Blüte oder Ernte setzen",
+    "The day counter and the harvest window come from these dates.": "Tageszähler und Erntefenster kommen aus diesen Daten.",
+    "Let the family see it": "Die Familie mitlesen lassen",
+    "In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.": "In Home Assistant: Einstellungen, Geräte und Dienste, Blattwächter, das Zahnrad. Schalte Nur Administratoren dürfen es öffnen aus.",
+    "Changing things stays with administrators.": "Ändern können weiterhin nur Administratoren.",
+    "Warmth sets the pace. Most plants like 18 to 28 °C by day and a little cooler nights.": "Wärme bestimmt das Tempo. Die meisten Pflanzen mögen am Tag 18 bis 28 °C und etwas kühlere Nächte.",
+    "Too warm: lamp too close, sun behind glass, too little fresh air. Too cold: open window, cold floor, heating off.": "Zu warm: Lampe zu nah, Sonne hinter Glas, zu wenig frische Luft. Zu kalt: offenes Fenster, kalter Boden, Heizung aus.",
+    "More air or more distance to the lamp, some shade, or a warm spot for the pot.": "Mehr Luft oder mehr Abstand zur Lampe, etwas Schatten oder ein warmer Platz für den Topf.",
+    "Seedlings like moist air. Flowering plants and a drying harvest want it drier. Very moist air for days invites mould.": "Sämlinge mögen feuchte Luft. Blühende Pflanzen und eine trocknende Ernte wollen es trockener. Tagelang sehr feuchte Luft begünstigt Schimmel.",
+    "Too high: wet soil, many plants, little air exchange. Too low: heating, a strong fan, winter air.": "Zu hoch: nasser Boden, viele Pflanzen, wenig Luftwechsel. Zu niedrig: Heizung, starker Lüfter, Winterluft.",
+    "Too high: more exhaust air, water in the morning. Too low: a humidifier, or place plants together.": "Zu hoch: mehr Abluft, morgens gießen. Zu niedrig: Befeuchter oder Pflanzen zusammenstellen.",
+    "How wet the soil is at the probe. Every probe counts differently, so your own two values matter: freshly watered, and just before the leaves look dull.": "Wie nass der Boden am Fühler ist. Jeder Fühler zählt anders. Wichtig sind deine zwei Werte: frisch gegossen und kurz bevor die Blätter matt werden.",
+    "Falls fast: small pot, warm air, big plant. Stays high: too much water, no drainage, cold soil.": "Fällt schnell: kleiner Topf, warme Luft, große Pflanze. Bleibt hoch: zu viel Wasser, kein Abfluss, kalter Boden.",
+    "Set Needs water below between your two values. Water slowly, empty the saucer, and let the top dry a little.": "Setze Braucht Wasser unter zwischen deine zwei Werte. Gieße langsam, leere den Untersetzer und lass die Oberfläche etwas abtrocknen.",
+    "How strongly the air pulls water out of the leaves, from temperature and humidity together. Often used: 0.4 to 0.8 kPa for young plants, 0.8 to 1.2 while growing, up to 1.6 in flower.": "Wie stark die Luft Wasser aus den Blättern zieht, aus Temperatur und Feuchte zusammen. Oft genutzt: 0,4 bis 0,8 kPa für junge Pflanzen, 0,8 bis 1,2 im Wachstum, bis 1,6 in der Blüte.",
+    "Too high: warm and dry air. Too low: cool and moist air.": "Zu hoch: warme, trockene Luft. Zu niedrig: kühle, feuchte Luft.",
+    "Change the humidity first, then the temperature.": "Ändere zuerst die Feuchte, dann die Temperatur.",
+    "Plants use it in the light. Outdoor air has a bit more than 400 ppm.": "Pflanzen brauchen es im Licht. Außenluft hat etwas mehr als 400 ppm.",
+    "Lower than outside: a closed tent with the lamp on. High: people in the room, no fresh air.": "Niedriger als draußen: geschlossenes Zelt bei Licht. Hoch: Menschen im Raum, keine frische Luft.",
+    "Fresh air is enough for most plants.": "Für die meisten Pflanzen genügt frische Luft.",
+    "Shows how much fertiliser is dissolved in the soil. It also rises and falls with the water in it.": "Zeigt, wie viel Dünger im Boden gelöst ist. Der Wert schwankt auch mit dem Wasser darin.",
+    "High: fed often, soil dried out. Low: only water for a long time.": "Hoch: oft gedüngt, Boden ausgetrocknet. Niedrig: lange nur Wasser.",
+    "High: only water next time. Low and pale leaves: feed as the label says.": "Hoch: nächstes Mal nur Wasser. Niedrig und blasse Blätter: nach Etikett düngen.",
+    "Good for comparing days and places. Lux is made for the human eye, so it is only a rough measure for plants.": "Gut zum Vergleichen von Tagen und Plätzen. Lux ist für das Auge gemacht und für Pflanzen nur ein grobes Maß.",
+    "Low: short winter day, dusty lamp, a place far from the window.": "Niedrig: kurzer Wintertag, staubige Lampe, Platz weit weg vom Fenster.",
+    "Move the plant, clean the lamp, or add hours of light.": "Pflanze umstellen, Lampe reinigen oder länger beleuchten.",
+    "What is left in the tank or the humidifier.": "Was noch im Tank oder im Befeuchter ist.",
+    "Drops faster than usual: warm days, a leak, or a valve that stays open.": "Sinkt schneller als sonst: warme Tage, ein Leck oder ein Ventil, das offen bleibt.",
+    "Refill it, and set Refill the tank below to be reminded in time.": "Nachfüllen und Tank nachfüllen unter setzen, dann wirst du rechtzeitig erinnert.",
+    "What do the readings mean?": "Was bedeuten die Werte?",
+    "Possible causes:": "Mögliche Ursachen:",
+    "What helps:": "Was hilft:",
+    "now {a}": "jetzt {a}",
     "Healthy": "Gesund",
     "Keep an eye on it": "Im Auge behalten",
     "Needs help": "Braucht Hilfe",
@@ -1123,8 +1223,6 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Help": "Hilfe",
     "from": "von",
     "to": "bis",
-    "Target ranges": "Zielbereiche",
-    "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on.": "Außerhalb des Bereichs wird ein Wert markiert, der Wächter wird aufmerksam und die Entität Aufmerksamkeit geht an.",
     "Refill the tank below (%)": "Tank nachfüllen unter (%)",
     "goal {a}": "Ziel {a}",
     "CO2": "CO2",
@@ -2070,9 +2168,9 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
 
   /* ---- dialogs: one form at a time, kept outside the page that is redrawn ---- */
   function openDlg(o) {
-    var d = $("dlg"), msg = h("p", { class: "status", role: "status" }), busy = false, armed = false;
+    var d = $("dlg"), msg = h("p", { class: "status", role: "status" }), busy = false, armed = false, lists = {};
     var say = function (m) { msg.textContent = tx(m || ""); };
-    var get = function () { var v = {}; o.fields.forEach(function (f) { if (!f.id) return; var e = $("x-" + f.id); v[f.id] = f.type === "checkbox" ? e.checked : f.type === "file" ? e.files : f.type === "number" ? (e.value === "" ? null : Number(e.value)) : String(e.value || "").trim(); }); return v; };
+    var get = function () { var v = {}; o.fields.forEach(function (f) { if (!f.id) return; if (f.type === "list") { v[f.id] = lists[f.id].slice(); return; } var e = $("x-" + f.id); v[f.id] = f.type === "checkbox" ? e.checked : f.type === "file" ? e.files : f.type === "number" ? (e.value === "" ? null : Number(e.value)) : String(e.value || "").trim(); }); return v; };
     var run = function (job) {
       if (busy) return; busy = true; say("Saving…");
       Promise.resolve().then(job).then(function (r) { busy = false; if (typeof r === "string") say(r); else d.close(); }, function (e) { busy = false; say(explain(e)); });
@@ -2081,23 +2179,62 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       if (f.head) return h("h4", { text: f.head });
       if (f.note) return h("p", { class: "small", text: f.note });
       var id = "x-" + f.id, e;
+      if (f.type === "list") return listField(f, id, lists);
+      if (f.entity) return entityField(f, id);
       if (f.type === "select") e = h("select", { id: id }, f.options.map(function (p) { return h("option", { value: p[0], text: p[1], selected: String(p[0]) === String(f.value == null ? "" : f.value) ? true : null }); }));
       else if (f.type === "textarea") { e = h("textarea", { id: id, rows: f.rows || "4" }); e.value = f.value == null ? "" : String(f.value); }
       else if (f.type === "checkbox") return h("label", { class: "check", for: id }, h("input", { id: id, type: "checkbox", checked: f.value ? true : null }), f.label);
       else e = h("input", { id: id, type: f.type || "text", value: f.value == null ? null : String(f.value), step: f.step, min: f.min, max: f.max, list: f.list, accept: f.accept, multiple: f.multiple, maxlength: f.type ? null : "500", autocomplete: "off" });
       if (f.onchange) e.addEventListener("change", f.onchange);
-      return h("label", { for: id }, f.label, e);
+      return h("label", { for: id }, f.label, f.hint ? h("span", { class: "hint", text: f.hint }) : null, e);
     };
+    var groups = [], cur = groups;
+    o.fields.forEach(function (f) {
+      if (f.sec) { cur = []; groups.push(h("details", { class: "sect", id: "set-" + f.key, open: (o.open || o.fields[0].key) === f.key ? true : null }, h("summary", null, h("b", { text: f.sec }), f.sum ? h("span", { class: "small", raw: f.sum }) : null), cur)); groups[groups.length - 1].body = cur; }
+      else cur.push(field(f));
+    });
+    groups.forEach(function (n) { if (n && n.body) n.body.forEach(function (c) { n.append(c); }); });
     var del = o.remove ? h("button", { class: "btn danger", type: "button", text: o.removeText, onclick: function () {
       if (!armed) { armed = true; del.textContent = tx("Tap again to delete for good"); return; }
       run(o.remove);
     } }) : null;
     d.replaceChildren(h("form", { class: "edit", onsubmit: function (e) { e.preventDefault(); run(function () { return o.save(get()); }); } },
-      h("h3", { class: "dt", text: o.title }), o.fields.map(field), msg,
-      h("div", { class: "quick" }, h("button", { class: "btn", type: "submit", text: o.saveText || "Save entry" }), o.extra ? h("button", { class: "btn alt", type: "button", text: o.extra[0], onclick: function () { run(function () { return o.extra[1](get()); }); } }) : null,
-        h("button", { class: "btn alt", type: "button", text: "Cancel", onclick: function () { d.close(); } }), del)));
+      h("h3", { class: "dt", text: o.title }), groups, del ? h("div", { class: "quick" }, del) : null, msg,
+      h("div", { class: "quick savebar" }, h("button", { class: "btn", type: "submit", text: o.saveText || "Save entry" }), o.extra ? h("button", { class: "btn alt", type: "button", text: o.extra[0], onclick: function () { run(function () { return o.extra[1](get()); }); } }) : null,
+        h("button", { class: "btn alt", type: "button", text: "Cancel", onclick: function () { d.close(); } }))));
     d.showModal();
     if (o.ready) o.ready();
+    d.scrollTop = 0; var at = o.open && $("set-" + o.open); if (at) { at.scrollIntoView({ block: "start" }); at.querySelector("summary").focus({ preventScroll: true }); }
+  }
+  function nameOf(id) { var s = host.states()[id]; return s ? String(obj(s.attributes).friendly_name || id) : id; }
+  /* One sensor: what it is for, what is picked now with its live value, and buttons to change or remove it. */
+  function entityField(f, id) {
+    var e = h("input", { id: id, type: "text", value: f.value || null, list: f.list, autocomplete: "off", maxlength: "255", placeholder: tx("Type a part of its name") });
+    var now = h("span", { class: "enow" }), old = "", gone = false;
+    var show = function () {
+      var v = e.value.trim(), s = host.states()[v];
+      now.className = "enow" + (!v ? " none" : s ? " ok" : " bad");
+      now.textContent = !v ? tx("Not set") : s ? "✓ " + nameOf(v) + (/^camera\./.test(v) ? "" : ": " + liveValue(s)) : t("Home Assistant has nothing named {a}", v);
+      ch.textContent = tx(v ? "Change" : "Choose"); rm.hidden = !v;
+    };
+    var ch = h("button", { class: "linkbtn", type: "button", onclick: function () { old = e.value; gone = false; e.value = ""; e.focus(); try { e.showPicker(); } catch (err) {} show(); } });
+    var rm = h("button", { class: "linkbtn", type: "button", text: "Remove", onclick: function () { gone = true; old = ""; e.value = ""; show(); } });
+    ch.setAttribute("aria-label", tx(f.label) + ": " + tx("Change")); rm.setAttribute("aria-label", tx(f.label) + ": " + tx("Remove"));
+    e.addEventListener("input", show);
+    e.addEventListener("blur", function () { if (!e.value.trim() && old && !gone) e.value = old; old = ""; show(); });
+    show();
+    return h("div", { class: "efield" }, h("label", { for: id }, h("b", { text: f.label }), f.hint ? h("span", { class: "hint", text: f.hint }) : null), h("div", { class: "erow" }, now, ch, rm), e);
+  }
+  /* Several entities: chips with a cross, and a field to add one more. */
+  function listField(f, id, lists) {
+    var vals = lists[f.id] = arr(f.value).slice(), chips = h("div", { class: "echips" });
+    var e = h("input", { id: id, type: "text", list: f.list, autocomplete: "off", maxlength: "255", placeholder: tx("Type a part of its name") });
+    var draw = function () { chips.replaceChildren.apply(chips, vals.map(function (v) { return h("button", { class: "schip", type: "button", "aria-label": tx("Remove") + ": " + nameOf(v), onclick: function () { vals.splice(vals.indexOf(v), 1); draw(); } }, h("span", { raw: nameOf(v) }), h("span", { "aria-hidden": "true", raw: "✕" })); })); };
+    var add = function () { var v = e.value.trim(); if (host.states()[v] && vals.indexOf(v) < 0 && vals.length < 20) { vals.push(v); e.value = ""; draw(); } };
+    e.addEventListener("change", add); e.addEventListener("input", add);
+    e.addEventListener("keydown", function (k) { if (k.key === "Enter") { k.preventDefault(); add(); } });
+    draw();
+    return h("div", { class: "efield" }, h("label", { for: id }, h("b", { text: f.label }), f.hint ? h("span", { class: "hint", text: f.hint }) : null), chips, e);
   }
   /* Read the record again, change it, write it back. A change by someone else in between is refused by the server. */
   function change(sid, make, ok) {
@@ -2174,39 +2311,52 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var st = host.states();
     return h("datalist", { id: id }, Object.keys(st).filter(function (k) { return test(k, obj(st[k].attributes)); }).sort().map(function (k) { return h("option", { value: k, raw: String(obj(st[k].attributes).friendly_name || k) }); }));
   }
-  var ENT = [["temp", "Air temperature", "temperature"], ["hum", "Air humidity", "humidity"], ["vpd", "VPD (worked out if left empty)", "pressure"], ["moist", "Soil moisture sensor", "moisture"], ["soil", "Soil temperature sensor", "temperature"], ["light", "Light sensor (lux)", "illuminance"], ["ec", "Soil conductivity (EC)", "conductivity"], ["co2", "CO2", "carbon_dioxide"], ["dtemp", "Drying: air temperature", "temperature"], ["dhum", "Drying: air humidity", "humidity"], ["tank", "Water tank level (%)", "level"], ["camera", "Camera", "camera"]];
+  var ENT = [["temp", "Air temperature", "temperature", "A thermometer close to the leaves."], ["hum", "Air humidity", "humidity", "Usually the same device as the thermometer."],
+    ["moist", "Soil moisture sensor", "moisture", "The probe in this pot or bed."], ["camera", "Camera", "camera", "The AI looks through it, and you can take photos with it."],
+    ["light", "Light sensor (lux)", "illuminance", "Shows how bright and how long the day is."], ["co2", "CO2", "carbon_dioxide", ""], ["tank", "Water tank level (%)", "level", "How full the tank or the humidifier is."],
+    ["soil", "Soil temperature sensor", "temperature", ""], ["ec", "Soil conductivity (EC)", "conductivity", "Rises with fertiliser in the soil."], ["vpd", "VPD (worked out if left empty)", "pressure", "Only if you have a sensor for it."],
+    ["dtemp", "Drying: air temperature", "temperature", "Where the harvest hangs."], ["dhum", "Drying: air humidity", "humidity", "Where the harvest hangs."]];
   var GOALS = [["temp", "Air temperature"], ["hum", "Air humidity"], ["vpd", "VPD"]];
   function goalOf(g, k) { var r = obj(obj(g.ranges)[k]), f = function (v) { return typeof v === "number" && isFinite(v) ? v : null; }; return { lo: f(r.lo), hi: f(r.hi) }; }
   function goalText(q) { return q.lo != null && q.hi != null ? fmtNum(q.lo, q.lo % 1 ? 1 : 0) + "–" + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : q.lo != null ? "≥ " + fmtNum(q.lo, q.lo % 1 ? 1 : 0) : q.hi != null ? "≤ " + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : ""; }
   function offGoal(q, s) { var v = s && s.state !== "" ? Number(s.state) : NaN; return isFinite(v) && (q.lo != null && v < q.lo || q.hi != null && v > q.hi); }
-  function setupDlg(x) {
+  function aiThere() { return Object.keys(host.states()).some(function (k) { return /^ai_task\./.test(k); }); }
+  function setupDlg(x, open) {
     var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities), hq = healthOf(g);
     var stat = ["Growing", "Harvested", "Drying", "Storage", "Finished", "Failed"];
     if (g.status && stat.indexOf(g.status) < 0) stat.unshift(g.status);
     openDlg({
-      title: "Settings and sensors", saveText: "Save",
-      fields: [{ id: "title", label: "Name of the planting", value: g.title }, { id: "status", label: "Status", type: "select", value: g.status, options: stat.map(function (v) { return [v, v]; }) },
-        { id: "health", label: "How is it doing?", type: "select", value: hq ? hq.level : "", options: [["", "No verdict"]].concat(["good", "fair", "poor"].map(function (k) { return [k, HEALTH[k]]; }), hq && hq.level === "unknown" ? [["unknown", HEALTH.unknown]] : []) },
-        { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" },
+      title: "Settings and sensors", saveText: "Save", open: open,
+      fields: [
+        { sec: "The planting", key: "plant", sum: growLabel(g) },
+        { id: "title", label: "Name of the planting", value: g.title }, { id: "status", label: "Status", type: "select", value: g.status, options: stat.map(function (v) { return [v, v]; }) },
         { id: "where", label: "Where (raised bed, pot, greenhouse)", value: g.where },
         { id: "day1", label: "Day 1", type: "date", value: c.day1 }, { id: "approx", label: "Day 1 is an estimate", type: "checkbox", value: c.approx },
         { id: "flower", label: "Flowering since", type: "date", value: c.flower },
         { id: "hfrom", label: "Harvest from", type: "date", value: hv.from }, { id: "hto", label: "Harvest until", type: "date", value: hv.to },
-        { id: "every", label: "Feed every (days)", type: "number", min: "0", max: "365", step: "1", value: pl.everyDays || null }, { id: "plan", label: "Care plan", type: "textarea", rows: "2", value: pl.note },
-        { head: "Sensors from your Home Assistant" }, { note: "Start typing to pick an entity. Charts need a sensor with long-term statistics." }]
-        .concat(ENT.map(function (e) { return { id: "e-" + e[0], label: e[1], value: en[e[0]], list: "dl-" + e[2] }; }),
-          [{ id: "e-waterLine", label: "Needs water below (%)", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null },
-            { head: "Target ranges" }, { note: "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on." }]
-            .concat(GOALS.reduce(function (l, k) { var q = goalOf(g, k[0]); return l.concat([{ id: "r-" + k[0] + "-lo", label: tx(k[1]) + " " + tx("from"), type: "number", step: "0.1", value: q.lo }, { id: "r-" + k[0] + "-hi", label: tx(k[1]) + " " + tx("to"), type: "number", step: "0.1", value: q.hi }]); }, []),
-              [{ id: "r-tank-lo", label: "Refill the tank below (%)", type: "number", min: "0", max: "100", step: "1", value: goalOf(g, "tank").lo }], [
-            { id: "e-more", label: "More to show live, separated by commas", value: arr(en.more).join(", ") },
-            { head: "AI co-grower" }, { note: "Once a day the AI in your Home Assistant looks at the camera picture and the readings. It needs a camera above and an AI Task in Home Assistant." },
-            { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily }])),
+        { sec: "Sensors and devices", key: "sensors", sum: t("{a} chosen", ENT.filter(function (e) { return en[e[0]]; }).length + arr(en.more).length) },
+        { note: "Choose opens the list of your Home Assistant. Pick a line and it shows the value right away, so you see if it is the right one. Nothing changes until you save." }]
+        .concat(ENT.map(function (e) { return { id: "e-" + e[0], label: e[1], hint: e[3], value: en[e[0]], list: "dl-" + e[2], entity: true }; }),
+          [{ id: "e-more", type: "list", label: "Lamps, fans and other devices", hint: "They appear under Climate now. A tap there opens their switches.", value: arr(en.more), list: "dl-more" },
+            { sec: "Limits and warnings", key: "goals", sum: GOALS.concat([["tank"]]).some(function (k) { return goalText(goalOf(g, k[0])); }) || en.waterLine ? tx("on") : tx("off") },
+            { note: "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on. Leave a field empty for no warning." },
+            { id: "e-waterLine", label: "Needs water below (%)", hint: "Compared with the soil moisture sensor.", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null }],
+          GOALS.reduce(function (l, k) { var q = goalOf(g, k[0]); return l.concat([{ id: "r-" + k[0] + "-lo", label: tx(k[1]) + " " + tx("from"), type: "number", step: "0.1", value: q.lo }, { id: "r-" + k[0] + "-hi", label: tx(k[1]) + " " + tx("to"), type: "number", step: "0.1", value: q.hi }]); }, []),
+          [{ id: "r-tank-lo", label: "Refill the tank below (%)", type: "number", min: "0", max: "100", step: "1", value: goalOf(g, "tank").lo },
+            { sec: "Feeding", key: "feed", sum: pl.everyDays ? t("every {a} days", pl.everyDays) : tx("off") },
+            { id: "every", label: "Feed every (days)", hint: "Counts from the last feeding you logged. Leave it empty for no reminder.", type: "number", min: "0", max: "365", step: "1", value: pl.everyDays || null }, { id: "plan", label: "Care plan", type: "textarea", rows: "2", value: pl.note },
+            { sec: "AI co-grower and health", key: "ai", sum: g.aiDaily ? tx("daily check on") : tx("daily check off") },
+            { note: aiThere() ? "Home Assistant has an AI. Blattwächter uses the one chosen there under Settings, System, General, AI suggestions, Data generation tasks." : "Home Assistant has no AI yet. Add one under Settings, Devices and services, for example OpenAI, Anthropic, Google or Ollama, and choose it under Settings, System, General, AI suggestions." },
+            { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily },
+            { note: "It needs a camera under Sensors and devices. Each check may cost a little, depending on your AI." },
+            { id: "health", label: "How is it doing?", type: "select", value: hq ? hq.level : "", options: [["", "No verdict"]].concat(["good", "fair", "poor"].map(function (k) { return [k, HEALTH[k]]; }), hq && hq.level === "unknown" ? [["unknown", HEALTH.unknown]] : []) },
+            { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" }]),
       ready: function () {
         var f = $("dlg").firstChild;
         ["temperature", "humidity", "pressure", "moisture", "illuminance", "conductivity", "carbon_dioxide", "level"].forEach(function (cl) {
           f.append(entityList("dl-" + cl, function (k, a) { return /^sensor\./.test(k) && (a.device_class === cl || ((cl === "moisture" || cl === "level") && (a.device_class === "humidity" || a.unit_of_measurement === "%"))); }));
         });
+        f.append(entityList("dl-more", function (k) { return /^(light|switch|fan|humidifier|climate|cover|valve|sensor|binary_sensor|input_boolean|input_number|number|select|automation|script)\./.test(k); }));
         f.append(entityList("dl-camera", function (k) { return /^camera\./.test(k); }));
       },
       save: function (v) {
@@ -2228,7 +2378,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           var rg = {};
           GOALS.concat([["tank"]]).forEach(function (k) { var lo = v["r-" + k[0] + "-lo"], hi = v["r-" + k[0] + "-hi"], o = {}; if (lo != null) o.lo = lo; if (hi != null) o.hi = hi; if (lo != null && hi != null && lo > hi) { o.lo = hi; o.hi = lo; } if (lo != null || hi != null) rg[k[0]] = o; });
           if (Object.keys(rg).length) q.ranges = rg; else delete q.ranges;
-          var more = v["e-more"].split(",").map(function (z) { return z.trim(); }).filter(function (z) { return ids.test(z); }).slice(0, 20); if (more.length) es.more = more;
+          var more = v["e-more"].filter(function (z) { return ids.test(z); }).slice(0, 20); if (more.length) es.more = more;
           ["soilBand", "humBand", "vpdBand"].forEach(function (k) { if (obj(q.entities)[k]) es[k] = q.entities[k]; });
           [["hum", "humBand"], ["vpd", "vpdBand"]].forEach(function (k) { var r = rg[k[0]]; if (r && r.lo != null && r.hi != null) es[k[1]] = [r.lo, r.hi]; });
           if (Object.keys(es).length) q.entities = es; else delete q.entities;
@@ -2389,15 +2539,18 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       if (im.getAttribute("src") !== u) { im.src = u; $("live-cap").textContent = tx("Camera") + " · " + fmtClock(cam.at); }
     }
   }
+  function mayEdit() { return state.canWrite && !state.share; }
+  function setBtn(x, label, sec) { return mayEdit() ? h("button", { class: "btn alt slimb", type: "button", text: label, onclick: function () { setupDlg(x, sec); } }) : null; }
   function liveEl(x) {
     var en = obj(x.g.entities);
-    if (!isActive(x.g) || !ENT.some(function (e) { return en[e[0]]; }) && !arr(en.more).length) return null;
+    if (!isActive(x.g)) return null;
+    if (!ENT.some(function (e) { return en[e[0]]; }) && !arr(en.more).length) return mayEdit() ? h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("h3", { text: "Climate now" }), h("p", { text: "No sensors yet. Choose the thermometer, the soil probe and the camera that belong to this plant." }), h("div", { class: "quick" }, setBtn(x, "Choose sensors", "sensors"))) : null;
     var body = h("div", { id: "live-body" }, h("ul", { class: "schips", id: "live-list" }),
       en.camera ? h("button", { class: "photo livecam", type: "button", "aria-label": "Camera now", onclick: function () { showPhoto($("live-img").src, tx("Camera now") + ", " + fmtClock(cam.at)); } }, h("img", { id: "live-img", alt: "" }), h("span", { id: "live-cap" })) : null,
       h("p", { class: "small", text: "Live from Home Assistant. Tap a value for its history, or to switch a lamp, fan or humidifier." }));
     body.entities = en; body.planting = x.g;
     setTimeout(paintLive, 0);
-    return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("h3", { text: "Climate now" }), body);
+    return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("div", { class: "hrow" }, h("h3", { text: "Climate now" }), setBtn(x, "Change sensors", "sensors")), body);
   }
   var liveTimer = null;
   function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; updateRender(); paintLive(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
@@ -2440,6 +2593,20 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     else if (u.kind === "reload") box.append(go("Reload", function () { host.reload(); }));
   }
   /* ---- help ---- */
+  /* What each reading means, built like the help of Luftwächter: meaning, possible causes, what helps. */
+  var MEAN = [["temp", "Air temperature", "Warmth sets the pace. Most plants like 18 to 28 °C by day and a little cooler nights.", "Too warm: lamp too close, sun behind glass, too little fresh air. Too cold: open window, cold floor, heating off.", "More air or more distance to the lamp, some shade, or a warm spot for the pot."], ["hum", "Air humidity", "Seedlings like moist air. Flowering plants and a drying harvest want it drier. Very moist air for days invites mould.", "Too high: wet soil, many plants, little air exchange. Too low: heating, a strong fan, winter air.", "Too high: more exhaust air, water in the morning. Too low: a humidifier, or place plants together."], ["moist", "Soil moisture sensor", "How wet the soil is at the probe. Every probe counts differently, so your own two values matter: freshly watered, and just before the leaves look dull.", "Falls fast: small pot, warm air, big plant. Stays high: too much water, no drainage, cold soil.", "Set Needs water below between your two values. Water slowly, empty the saucer, and let the top dry a little."], ["vpd", "VPD", "How strongly the air pulls water out of the leaves, from temperature and humidity together. Often used: 0.4 to 0.8 kPa for young plants, 0.8 to 1.2 while growing, up to 1.6 in flower.", "Too high: warm and dry air. Too low: cool and moist air.", "Change the humidity first, then the temperature."], ["co2", "CO2", "Plants use it in the light. Outdoor air has a bit more than 400 ppm.", "Lower than outside: a closed tent with the lamp on. High: people in the room, no fresh air.", "Fresh air is enough for most plants."], ["ec", "Soil conductivity (EC)", "Shows how much fertiliser is dissolved in the soil. It also rises and falls with the water in it.", "High: fed often, soil dried out. Low: only water for a long time.", "High: only water next time. Low and pale leaves: feed as the label says."], ["light", "Light sensor (lux)", "Good for comparing days and places. Lux is made for the human eye, so it is only a rough measure for plants.", "Low: short winter day, dusty lamp, a place far from the window.", "Move the plant, clean the lamp, or add hours of light."], ["tank", "Water tank level (%)", "What is left in the tank or the humidifier.", "Drops faster than usual: warm days, a leak, or a valve that stays open.", "Refill it, and set Refill the tank below to be reminded in time."]];
+  /* Questions with the way there. The key opens the matching part of the settings. */
+  var HOW = [
+    ["Change which sensor is used", ["Open the plant and tap Change sensors next to Climate now.", "Find the line, for example Air temperature. It shows the sensor used now and its value.", "Tap Change, type a part of the name, pick the right one and save."], "sensors"],
+    ["Add a sensor or a camera", ["In the same list, tap Choose at the line that says Not set.", "Type a part of its name, for example tent or balcony. Pick it, check the value, save.", "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first."], "sensors"],
+    ["Show and switch a lamp, fan or humidifier", ["Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.", "After saving it appears under Climate now. Tap it there to switch it."], "sensors"],
+    ["Get a warning", ["Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.", "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention."], "goals"],
+    ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "To try it at once, close the settings and tap Ask the AI."], "ai"],
+    ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],
+    ["Be reminded of feeding", ["Enter every how many days you feed. The counter starts with the last feeding you logged with Fed again."], "feed"],
+    ["Set day 1, flowering or harvest", ["The day counter and the harvest window come from these dates."], "plant"],
+    ["Let the family see it", ["In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.", "Changing things stays with administrators."], ""]];
+  function curX() { var l = activeGrows(state.plants); return l.filter(function (x) { return x.s.id === state.sel && x.gid === state.grow; })[0] || l[0] || null; }
   var HELP = [
     ["The guardian", ["His face shows the worst thing on the page: he smiles when all is well, looks alert when something needs watching, and lets his leaves hang when a plant needs you now.", "What makes him worry: dry soil, an overdue feeding, a value outside your target range, or a verdict of the AI."]],
     ["First steps", ["Add a variety, open it and start a planting.", "Open the planting, then Settings and sensors: pick your sensors and the camera, set day 1 and your target ranges."]],
@@ -2449,11 +2616,23 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Your data", ["Everything stays in your Home Assistant and is part of its backups. Export and import are at the bottom of the page."]]];
   function helpDlg() {
     var d = $("dlg"), link = function (u, l) { return h("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: l }); }, G = "https://github.com/DanStasiak/blattwaechter";
-    d.replaceChildren(h("div", { class: "help" }, h("h3", { class: "dt", text: "Help" }),
+    var hx = curX(), st = host.states();
+    d.replaceChildren(h("div", { class: "help" },
+      h("div", { class: "hhead" }, h("h3", { class: "dt", text: "Help" }), h("button", { class: "hx-close", id: "helpclose", type: "button", "aria-label": "Close", raw: "✕", onclick: function () { d.close(); } })),
       h("div", { class: "faces" }, [["good", "All is well"], ["fair", "Keep an eye on it"], ["poor", "Needs you now"], ["unknown", "No fresh verdict"]].map(function (f) { return h("span", null, h("img", { src: MOOD[f[0]], width: "46", height: "60", alt: "" }), h("span", { text: f[1] })); })),
-      HELP.map(function (s, i) { return h("details", { open: i === 0 ? true : null }, h("summary", { text: s[0] }), s[1].map(function (p) { return h("p", { text: p }); })); }),
-      h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem")),
-      h("div", { class: "quick" }, h("button", { class: "btn", type: "button", text: "Close", onclick: function () { d.close(); } }))));
+      h("p", { text: HELP[0][1][0] }), h("p", { text: HELP[0][1][1] }),
+      h("h4", { text: "How do I …" }), HOW.map(function (s) {
+        var cx = s[2] && mayEdit() ? hx : null;
+        return h("details", null, h("summary", { text: s[0] }), h("ol", null, s[1].map(function (p) { return h("li", { text: p }); })),
+          cx ? h("button", { class: "btn alt slimb", type: "button", raw: t("Take me there: {a}", String(cx.g.title || cx.s.name)), onclick: function () { d.close(); setupDlg(cx, s[2]); } }) : null);
+      }),
+      h("h4", { text: "What do the readings mean?" }), MEAN.map(function (m) {
+        var en = hx ? obj(hx.g.entities) : {}, now = st[en[m[0]]], goal = hx ? m[0] === "moist" ? (num(en.waterLine) ? "≥ " + en.waterLine : "") : goalText(goalOf(hx.g, m[0])) : "";
+        return h("section", { class: "mean" }, h("h5", null, tx(m[1]).replace(/ \(.*$/, ""), now || goal ? h("small", { raw: [now ? t("now {a}", liveValue(now)) : "", goal ? t("goal {a}", goal) : ""].filter(Boolean).join(" · ") }) : null),
+          h("p", { text: m[2] }), h("p", null, h("b", { text: "Possible causes:" }), " ", h("span", { text: m[3] })), h("p", null, h("b", { text: "What helps:" }), " ", h("span", { text: m[4] })));
+      }),
+      h("h4", { text: "Good to know" }), HELP.slice(2).map(function (s) { return h("section", { class: "mean" }, h("h5", { text: s[0] }), s[1].map(function (p) { return h("p", { text: p }); })); }),
+      h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem"), " ", link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"))));
     d.showModal(); d.scrollTop = 0;
   }
   function footSay(m) { state.footMsg = m; var d = $("foot").querySelector("details"), o = d && d.open; footRender(); $("foot").querySelector("details").open = o; }
@@ -3329,7 +3508,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   var MOOD = { good: "mascot/good.svg", fair: "mascot/fair.svg", poor: "mascot/poor.svg", unknown: "mascot/unknown.svg" };
   /* The AI co-grower: looks at the camera picture and the readings when asked. */
   function askEl(x) {
-    if (!state.canWrite || state.share || !isActive(x.g) || !obj(x.g.entities).camera) return null;
+    if (!mayEdit() || !isActive(x.g)) return null;
+    if (!obj(x.g.entities).camera) return h("div", { class: "quick" }, setBtn(x, "Set up the AI co-grower", "ai"), setBtn(x, "Settings", "plant"));
     var key = x.s.id + "." + x.gid, busy = state.asking === key;
     var b = h("button", { class: "btn askai", type: "button", text: busy ? "The AI is looking at your plant…" : "Ask the AI", onclick: function () {
       if (state.asking) return;
@@ -3337,7 +3517,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       state.asking = key; render();
       host.askAi(key).then(function () { done("The AI has looked at your plant."); }, function (e) { done(explain(e)); });
     } });
-    b.disabled = busy; return b;
+    b.disabled = busy;
+    return h("div", { class: "quick" }, b, x.g.aiDaily ? null : setBtn(x, "Check every day", "ai"), setBtn(x, "Settings", "plant"));
   }
   /* Health verdict of a grow: g.health = { level: good|fair|poor|unknown, date, text, by }. Written by the AI check or by hand. */
   var HEALTH = { good: "Healthy", fair: "Keep an eye on it", poor: "Needs help", unknown: "Not judged yet" };

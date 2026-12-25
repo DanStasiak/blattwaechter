@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+- **Settings you can read:** five sections instead of one long list. Each sensor says what it is for, which one is used now and its value, with buttons to change or remove it.
+- **Lamps, fans and other devices** are picked one by one instead of typed as a list.
+- **Help answers "How do I …"** step by step, and a button opens the right part of the settings.
+- **What do the readings mean?** The help explains every reading with your value and range, possible causes and what helps, as in Luftwächter.
+- Buttons for the sensors, the daily AI check and the settings sit where you need them.
+- Fixed: on medium screens the health text was squeezed into a narrow column.
+- DE: **Einstellungen, die man versteht:** fünf Abschnitte statt einer langen Liste. Bei jedem Sensor steht, wofür er ist, welcher gerade genutzt wird und sein Wert, mit Knöpfen zum Ändern und Entfernen.
+- DE: **Lampen, Lüfter und andere Geräte** wählst du einzeln, statt eine Liste zu tippen.
+- DE: **Die Hilfe beantwortet „Wie geht das …“** Schritt für Schritt, und ein Knopf öffnet die richtige Stelle in den Einstellungen.
+- DE: **Was bedeuten die Werte?** Die Hilfe erklärt jeden Wert mit deinem Messwert und Bereich, möglichen Ursachen und dem, was hilft, wie in Luftwächter.
+- DE: Knöpfe für Sensoren, tägliche KI-Prüfung und Einstellungen stehen dort, wo man sie braucht.
+- DE: Behoben: Auf mittelgroßen Bildschirmen war der Text zum Zustand in eine schmale Spalte gequetscht.
+
 ## 0.3.0
 - **Target ranges** for temperature, humidity, VPD and the water tank: values outside are marked, and the guardian looks alert.
 - **Tap a live value** for its history, or to control a lamp, fan or humidifier.

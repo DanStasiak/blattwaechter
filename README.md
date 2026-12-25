@@ -64,6 +64,13 @@ At the bottom of the page choose **Open in its own window**. The journal then fi
 
 The file holds everything: varieties, plantings, logs, photos, equipment, sensor choices and settings. It is not encrypted, so treat it as private.
 
+## Set up your sensors
+1. Open a planting and tap **Change sensors** next to *Climate now* (or **Settings** next to *Ask the AI*).
+2. Each line says what the sensor is for, which one is used and its value right now. Tap **Choose** or **Change**, type a part of the name and pick it.
+3. The sections **Limits and warnings**, **Feeding** and **AI co-grower and health** switch on the rest.
+
+The question mark on the page answers "How do I …" step by step, takes you to the right setting, and explains what every reading means.
+
 ## Update
 New versions show up as a bar on the page (for administrators): **Update now**, then **Restart Home Assistant**. The usual way through Settings → Updates works as well.
 

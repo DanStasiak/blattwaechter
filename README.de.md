@@ -50,6 +50,13 @@ Wähle unten auf der Seite **In eigenem Fenster öffnen**. Das Tagebuch füllt d
 
 Die Datei enthält alles: Sorten, Pflanzungen, Logs, Fotos, Ausrüstung, Sensorauswahl und Einstellungen. Sie ist nicht verschlüsselt, behandle sie also vertraulich.
 
+## Sensoren einrichten
+1. Öffne eine Pflanzung und tippe neben *Klima jetzt* auf **Sensoren ändern** (oder neben *KI fragen* auf **Einstellungen**).
+2. Jede Zeile sagt, wofür der Sensor ist, welcher genutzt wird und welchen Wert er gerade hat. Tippe auf **Wählen** oder **Ändern**, gib einen Teil des Namens ein und nimm den richtigen.
+3. Die Abschnitte **Grenzen und Warnungen**, **Düngen** und **KI-Mitgärtner und Zustand** schalten den Rest ein.
+
+Das Fragezeichen auf der Seite beantwortet „Wie geht das …“ Schritt für Schritt, bringt dich zur richtigen Einstellung und erklärt, was jeder Wert bedeutet.
+
 ## Aktualisieren
 Neue Versionen erscheinen als Leiste auf der Seite (für Administratoren): **Jetzt aktualisieren**, dann **Home Assistant neu starten**. Der übliche Weg über Einstellungen → Updates geht auch.
 
