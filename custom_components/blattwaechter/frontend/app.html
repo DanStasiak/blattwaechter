@@ -57,6 +57,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .flag[aria-pressed="true"] { opacity: 1; }
 .flag[aria-pressed="true"] svg { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--plum); }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.topacts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .topacts[hidden] { display: none; } .band .topacts .btn.alt { color: #F3FAEA; border-color: rgba(255,255,255,.55); background: transparent; } .rectop { margin: 14px 0; }
 .top .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
 .tally { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
 .tally div { display: flex; flex-direction: column; }
@@ -454,7 +455,7 @@ video.timelapse { border-radius: 18px; max-width: none; }
 @media (max-width: 600px) {
   .record > header .leaf { width: 190px; height: 190px; right: -48px; top: -14px; } .record > header > :not(svg) { max-width: 64%; } .record > header h2 { font-size: 1.75rem; }
   .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .tally { width: 100%; } .tally div { flex: 1 1 0; min-width: 0; padding: 9px 11px; } .tally dd { font-size: 1.6rem; } .tally dt { font-size: .8rem; line-height: 1.15; }
+  .topacts .btn { flex: 1 1 0; } .tally { width: 100%; } .tally div { flex: 1 1 0; min-width: 0; padding: 9px 11px; } .tally dd { font-size: 1.6rem; } .tally dt { font-size: .8rem; line-height: 1.15; }
   .ncard { grid-template-columns: minmax(0, 1fr); } .ncard img, .ncard .noimg { grid-column: 1; grid-row: 1; height: 230px; min-height: 0; } .ncard .nb { grid-row: 2; }
   .controls { gap: 10px; } .controls input[type="search"] { flex: 1 1 100%; max-width: none; } .controls .chip#share { margin-left: auto; }
   .today { grid-template-columns: minmax(0, 1fr); } .today .photo img { aspect-ratio: 16 / 10; }
@@ -537,6 +538,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       <div><dd id="t-used">–</dd><dt data-t="seeds used">seeds used</dt></div>
     </dl>
   </div>
+  <div class="topacts" id="topacts" hidden><button class="btn" type="button" id="add2" data-t="Add a variety">Add a variety</button><button class="btn alt" type="button" id="toseeds" data-t="My seeds">My seeds</button></div>
 
   <section class="now" id="now" hidden aria-label="Now growing" data-ta="Now growing"><h3 data-t="Now growing">Now growing</h3><div class="nl" id="now-list"></div></section>
   </div>
@@ -1155,6 +1157,13 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "How do I …": "Wie geht das …",
     "Good to know": "Gut zu wissen",
     "Take me there: {a}": "Bring mich hin: {a}",
+    "My seeds": "Meine Samen",
+    "Add seeds or a new variety": "Samen oder eine neue Sorte hinzufügen",
+    "Tap Varieties, then Add a variety at the top. Type the name and how many seeds you have, and save.": "Tippe auf Sorten, dann oben auf Sorte hinzufügen. Trage den Namen und die Zahl der Samen ein und speichere.",
+    "More seeds of a variety you already have? Open it and tap Add a purchase. The numbers add up by themselves.": "Mehr Samen einer Sorte, die du schon hast? Öffne sie und tippe auf Kauf eintragen. Die Zahlen rechnen sich von selbst zusammen.",
+    "Change a variety or the number of seeds": "Eine Sorte oder die Zahl der Samen ändern",
+    "Tap Varieties, then My seeds, and pick the variety from the list.": "Tippe auf Sorten, dann auf Meine Samen, und wähle die Sorte aus der Liste.",
+    "At the top of its page: Edit this variety for name, shop and facts, Correct the seed count for the number.": "Oben auf ihrer Seite: Sorte bearbeiten für Name, Shop und Angaben, Samenanzahl korrigieren für die Zahl.",
     "Change which sensor is used": "Einen anderen Sensor nehmen",
     "Open the plant and tap Change sensors next to Climate now.": "Öffne die Pflanze und tippe neben Klima jetzt auf Sensoren ändern.",
     "Find the line, for example Air temperature. It shows the sensor used now and its value.": "Suche die Zeile, zum Beispiel Lufttemperatur. Dort steht der jetzige Sensor mit seinem Wert.",
@@ -1858,6 +1867,13 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
         h("div", null, h("dd", { text: String(num(s.used)) }), h("dt", { text: "used" }))));
     }
 
+    if (db && state.canWrite !== false && !state.share) {
+      rec.append(h("div", { class: "quick rectop" },
+        h("button", { class: "btn alt", type: "button", text: "Edit this variety", onclick: function () { plantDlg(s); } }),
+        st !== "wish" ? h("button", { class: "btn alt", type: "button", text: "Correct the seed count", onclick: function () { var d = $("d-count"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); $("count-inhand").focus({ preventScroll: true }); } } }) : null,
+        h("button", { class: "btn alt", type: "button", text: "Add a purchase", onclick: function () { buyDlg(s); } })));
+    }
+
     var pf = (s.profile && typeof s.profile === "object") ? s.profile : null;
     if (pf) {
       var mt = metersEl(s, pf);
@@ -1961,7 +1977,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
               h("input", { id: "count-inhand", type: "number", min: "0", max: "500", step: "1", value: String(num(s.inHand)) })),
             h("p", { class: "small", text: "Seeds bought stays the same; seeds used is worked out from it. Pack rows are not changed." }),
             h("button", { class: "btn", type: "submit", disabled: dis, text: "Save count" }))) : null,
-        moreEl([["Edit this variety", function () { plantDlg(s); }], ["Add photos", function () { photoDlg(s, null); }], ["Add a purchase", function () { buyDlg(s); }]])]));
+        moreEl([["Add photos", function () { photoDlg(s, null); }]])]));
     }
     return rec;
   }
@@ -2597,6 +2613,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   var MEAN = [["temp", "Air temperature", "Warmth sets the pace. Most plants like 18 to 28 °C by day and a little cooler nights.", "Too warm: lamp too close, sun behind glass, too little fresh air. Too cold: open window, cold floor, heating off.", "More air or more distance to the lamp, some shade, or a warm spot for the pot."], ["hum", "Air humidity", "Seedlings like moist air. Flowering plants and a drying harvest want it drier. Very moist air for days invites mould.", "Too high: wet soil, many plants, little air exchange. Too low: heating, a strong fan, winter air.", "Too high: more exhaust air, water in the morning. Too low: a humidifier, or place plants together."], ["moist", "Soil moisture sensor", "How wet the soil is at the probe. Every probe counts differently, so your own two values matter: freshly watered, and just before the leaves look dull.", "Falls fast: small pot, warm air, big plant. Stays high: too much water, no drainage, cold soil.", "Set Needs water below between your two values. Water slowly, empty the saucer, and let the top dry a little."], ["vpd", "VPD", "How strongly the air pulls water out of the leaves, from temperature and humidity together. Often used: 0.4 to 0.8 kPa for young plants, 0.8 to 1.2 while growing, up to 1.6 in flower.", "Too high: warm and dry air. Too low: cool and moist air.", "Change the humidity first, then the temperature."], ["co2", "CO2", "Plants use it in the light. Outdoor air has a bit more than 400 ppm.", "Lower than outside: a closed tent with the lamp on. High: people in the room, no fresh air.", "Fresh air is enough for most plants."], ["ec", "Soil conductivity (EC)", "Shows how much fertiliser is dissolved in the soil. It also rises and falls with the water in it.", "High: fed often, soil dried out. Low: only water for a long time.", "High: only water next time. Low and pale leaves: feed as the label says."], ["light", "Light sensor (lux)", "Good for comparing days and places. Lux is made for the human eye, so it is only a rough measure for plants.", "Low: short winter day, dusty lamp, a place far from the window.", "Move the plant, clean the lamp, or add hours of light."], ["tank", "Water tank level (%)", "What is left in the tank or the humidifier.", "Drops faster than usual: warm days, a leak, or a valve that stays open.", "Refill it, and set Refill the tank below to be reminded in time."]];
   /* Questions with the way there. The key opens the matching part of the settings. */
   var HOW = [
+    ["Add seeds or a new variety", ["Tap Varieties, then Add a variety at the top. Type the name and how many seeds you have, and save.", "More seeds of a variety you already have? Open it and tap Add a purchase. The numbers add up by themselves."], "add"],
+    ["Change a variety or the number of seeds", ["Tap Varieties, then My seeds, and pick the variety from the list.", "At the top of its page: Edit this variety for name, shop and facts, Correct the seed count for the number."], "seeds"],
     ["Change which sensor is used", ["Open the plant and tap Change sensors next to Climate now.", "Find the line, for example Air temperature. It shows the sensor used now and its value.", "Tap Change, type a part of the name, pick the right one and save."], "sensors"],
     ["Add a sensor or a camera", ["In the same list, tap Choose at the line that says Not set.", "Type a part of its name, for example tent or balcony. Pick it, check the value, save.", "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first."], "sensors"],
     ["Show and switch a lamp, fan or humidifier", ["Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.", "After saving it appears under Climate now. Tap it there to switch it."], "sensors"],
@@ -2624,7 +2642,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       h("h4", { text: "How do I …" }), HOW.map(function (s) {
         var cx = s[2] && mayEdit() ? hx : null;
         return h("details", null, h("summary", { text: s[0] }), h("ol", null, s[1].map(function (p) { return h("li", { text: p }); })),
-          cx ? h("button", { class: "btn alt slimb", type: "button", raw: t("Take me there: {a}", String(cx.g.title || cx.s.name)), onclick: function () { d.close(); setupDlg(cx, s[2]); } }) : null);
+          (s[2] === "add" || s[2] === "seeds") && mayEdit() ? h("button", { class: "btn alt slimb", type: "button", text: s[2] === "add" ? "Add a variety" : "My seeds", onclick: function () { d.close(); if (s[2] === "add") plantDlg(null); else { state.sel = null; state.grow = null; setView("seeds"); render(); setTimeout(function () { document.querySelector(".controls").scrollIntoView({ block: "start" }); }, 30); } } })
+            : cx ? h("button", { class: "btn alt slimb", type: "button", raw: t("Take me there: {a}", String(cx.g.title || cx.s.name)), onclick: function () { d.close(); setupDlg(cx, s[2]); } }) : null);
       }),
       h("h4", { text: "What do the readings mean?" }), MEAN.map(function (m) {
         var en = hx ? obj(hx.g.entities) : {}, now = st[en[m[0]]], goal = hx ? m[0] === "moist" ? (num(en.waterLine) ? "≥ " + en.waterLine : "") : goalText(goalOf(hx.g, m[0])) : "";
@@ -3376,7 +3395,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var nfl = [state.status, state.type, state.dom].filter(function (v) { return v !== "all"; }).length + (state.sort !== "seeds" ? 1 : 0);
     $("filt").textContent = nfl ? t("Filters ({a})", nfl) : tx("Filters"); $("fclear").hidden = grows || state.view === "gear"; $("fclear").classList.toggle("on", nfl > 0);
     $("q").placeholder = tx(grows ? "Search plantings and their logs" : "Search variety, shop or notes");
-    $("share").setAttribute("aria-pressed", String(state.share)); $("sharenote").hidden = !state.share; $("add").hidden = !ready || !state.canWrite || state.share || state.view === "gear";
+    $("share").setAttribute("aria-pressed", String(state.share)); $("sharenote").hidden = !state.share; $("add").hidden = !ready || !state.canWrite || state.share || state.view === "gear"; $("topacts").hidden = $("add").hidden || state.view !== "seeds" || !all.length;
     filtersRender(all); $("tally").hidden = state.share;
 
     document.querySelector(".band").classList.toggle("slim", state.view !== "seeds");
@@ -3593,7 +3612,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     render(); remember(); toDetail(sid);
   }
   function setView(v) {
-    if (mq.matches) setTimeout(function () { if (v === "seeds") window.scrollTo(0, 0); else document.querySelector(".controls").scrollIntoView({ block: "start" }); }, 0);
+    var again = v === state.view;
+    if (mq.matches) setTimeout(function () { if (v === "seeds" && !again) window.scrollTo(0, 0); else document.querySelector(".controls").scrollIntoView({ block: "start" }); }, 0);
     if (v === state.view) return;
     state.view = v; state.msg = "";
     if (v === "grows" && !state.grow) state.sel = null;
@@ -3758,6 +3778,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   try { if (localStorage.getItem("bw-gmode") === "diary") state.gmode = "diary"; } catch (err) {}
   try { if (localStorage.getItem("bw-share") === "1") state.share = true; } catch (err) {}
   $("add").addEventListener("click", function () { plantDlg(null); });
+  $("add2").addEventListener("click", function () { plantDlg(null); });
+  $("toseeds").addEventListener("click", function () { document.querySelector(".controls").scrollIntoView({ block: "start" }); });
   $("share").addEventListener("click", function () { state.share = !state.share; try { localStorage.setItem("bw-share", state.share ? "1" : "0"); } catch (err) {} render(); });
   $("viewer-close").addEventListener("click", function () { var d = $("viewer"); if (d.close) d.close(); else d.removeAttribute("open"); });
   $("viewer").addEventListener("click", function (e) { if (e.target === this && this.close) this.close(); });

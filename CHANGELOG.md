@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+- **Seeds are easy to find on the phone:** Add a variety and My seeds sit at the top of the first page.
+- **On the page of a variety** Edit this variety, Correct the seed count and Add a purchase are now at the top.
+- Help: how to add seeds and how to change a variety.
+- DE: **Samen findet man am Handy sofort:** Sorte hinzufügen und Meine Samen stehen ganz oben auf der ersten Seite.
+- DE: **Auf der Seite einer Sorte** stehen Sorte bearbeiten, Samenanzahl korrigieren und Kauf eintragen jetzt oben.
+- DE: Hilfe: wie man Samen hinzufügt und eine Sorte ändert.
+
 ## 0.4.0
 - **Settings you can read:** five sections instead of one long list. Each sensor says what it is for, which one is used now and its value, with buttons to change or remove it.
 - **Lamps, fans and other devices** are picked one by one instead of typed as a list.
