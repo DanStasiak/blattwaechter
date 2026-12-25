@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [custom_components/blattwaechter/manifest.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('custom_components/blattwaechter/manifest.json'))['version'])")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v exists"; exit 0; fi
+          awk -v v="$v" '$0=="## " v {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "::error::CHANGELOG.md has no '## $v' section, so no release is published"; exit 1; fi
+          grep -q '^- DE: ' notes.md || { echo "::error::The '## $v' section of CHANGELOG.md has no '- DE:' lines"; exit 1; }
+          init=$(grep -oP '^VERSION = "\K[^"]+' custom_components/blattwaechter/const.py)
+          if [ "$init" != "$v" ]; then echo "::error::const.py VERSION ($init) differs from manifest ($v)"; exit 1; fi
+          (cd custom_components/blattwaechter && zip -qr "$GITHUB_WORKSPACE/blattwaechter.zip" .)
+          gh release create "v$v" --target "$GITHUB_SHA" --title "v$v" --notes-file notes.md blattwaechter.zip
