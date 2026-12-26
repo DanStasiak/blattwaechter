@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/DanStasiak/blattwaechter)](https://github.com/DanStasiak/blattwaechter/releases)
 ![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41BDF5.svg)
 [![License: MIT](https://img.shields.io/github/license/DanStasiak/blattwaechter)](LICENSE)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dstasiak)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dstasiak) [![Support via PayPal](https://img.shields.io/badge/PayPal-Support-0070BA?logo=paypal&logoColor=white)](https://paypal.biz/DanStasiak)
 
 🇩🇪 [Deutsche Version](README.de.md)
 
@@ -137,6 +137,6 @@ actions:
 [Luftwächter for Home Assistant](https://github.com/DanStasiak/luftwaechter-ha) looks after the air in your rooms, and there is a [Windows widget](https://github.com/DanStasiak/airguard-widget) too.
 
 ## Support
-Found a problem? [Open an issue](https://github.com/DanStasiak/blattwaechter/issues). If you like it, you can [buy me a coffee](https://buymeacoffee.com/dstasiak).
+Found a problem? [Open an issue](https://github.com/DanStasiak/blattwaechter/issues). If you like it, you can [buy me a coffee](https://buymeacoffee.com/dstasiak) or [use PayPal](https://paypal.biz/DanStasiak).
 
 MIT License. The fonts Figtree and Gabarito are included under the SIL Open Font License.

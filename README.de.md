@@ -78,4 +78,4 @@ Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechte
 [Luftwächter für Home Assistant](https://github.com/DanStasiak/luftwaechter-ha) achtet auf die Luft in deinen Räumen, dazu gibt es ein [Windows-Widget](https://github.com/DanStasiak/airguard-widget).
 
 ## Unterstützen
-Problem gefunden? [Issue eröffnen](https://github.com/DanStasiak/blattwaechter/issues). Wenn es dir gefällt, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/dstasiak).
+Problem gefunden? [Issue eröffnen](https://github.com/DanStasiak/blattwaechter/issues). Wenn es dir gefällt, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/dstasiak) oder [PayPal nutzen](https://paypal.biz/DanStasiak).

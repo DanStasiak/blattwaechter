@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+- If you like the app, you can now also support it via PayPal, next to the coffee link.
+- DE: Wenn dir die App gefällt, kannst du sie jetzt auch per PayPal unterstützen, neben dem Kaffee-Link.
+
 ## 0.4.1
 - **Seeds are easy to find on the phone:** Add a variety and My seeds sit at the top of the first page.
 - **On the page of a variety** Edit this variety, Correct the seed count and Add a purchase are now at the top.

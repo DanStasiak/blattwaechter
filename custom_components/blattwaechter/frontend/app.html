@@ -1079,6 +1079,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Order": "Bestellung",
     "The journal is also part of every Home Assistant backup.": "Das Tagebuch ist auch in jedem Home-Assistant-Backup enthalten.",
     "Open in its own window": "In eigenem Fenster öffnen",
+    "Support via PayPal": "Mit PayPal unterstützen",
     "Buy me a coffee": "Spendier mir einen Kaffee",
     "Source code": "Quellcode",
     "Reading the charts from Home Assistant…": "Diagramme werden aus Home Assistant gelesen…",
@@ -2583,7 +2584,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       h("p", { class: "small", text: "The journal is also part of every Home Assistant backup." }),
       h("p", { class: "status", role: "status", raw: state.footMsg || "" })),
     h("p", { class: "small links" }, host.ownWindow || mq.matches ? null : h("button", { class: "linkbtn", type: "button", text: "Open in its own window", onclick: function () { host.openWindow(); } }),
-      h("button", { class: "linkbtn", type: "button", text: "Help", onclick: helpDlg }), link("https://github.com/DanStasiak/blattwaechter", "Source code"), link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), h("span", { raw: "Blattwächter " + host.version })));
+      h("button", { class: "linkbtn", type: "button", text: "Help", onclick: helpDlg }), link("https://github.com/DanStasiak/blattwaechter", "Source code"), link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), " ", link("https://paypal.biz/DanStasiak", "Support via PayPal"), h("span", { raw: "Blattwächter " + host.version })));
   }
   /* ---- update ---- */
   function newer(a, b) { var p = function (v) { return String(v || "").replace(/^v/, "").split(".").map(Number); }, q = p(a), w = p(b); for (var i = 0; i < 3; i++) if ((q[i] || 0) !== (w[i] || 0)) return (q[i] || 0) > (w[i] || 0); return false; }
@@ -2651,7 +2652,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           h("p", { text: m[2] }), h("p", null, h("b", { text: "Possible causes:" }), " ", h("span", { text: m[3] })), h("p", null, h("b", { text: "What helps:" }), " ", h("span", { text: m[4] })));
       }),
       h("h4", { text: "Good to know" }), HELP.slice(2).map(function (s) { return h("section", { class: "mean" }, h("h5", { text: s[0] }), s[1].map(function (p) { return h("p", { text: p }); })); }),
-      h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem"), " ", link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"))));
+      h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem"), " ", link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), " ", link("https://paypal.biz/DanStasiak", "Support via PayPal"))));
     d.showModal(); d.scrollTop = 0;
   }
   function footSay(m) { state.footMsg = m; var d = $("foot").querySelector("details"), o = d && d.open; footRender(); $("foot").querySelector("details").open = o; }
