@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 DOMAIN = "blattwaechter"
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 EVENT_PHASE = f"{DOMAIN}_phase_changed"
 AI_CHECK_AT = (12, 5)
 STORAGE_VERSION = 1

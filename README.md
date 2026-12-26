@@ -85,7 +85,7 @@ Each running planting is a device with three entities. They disappear when the p
 
 ## With the other guardians
 Each app works alone. Together they do more:
-- **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** choose the planting in the settings of its zone. Its warnings appear at the plant, dry soil is reported only once, every watering goes into the care log, and after the harvest the zone goes quiet. If a plant looks unwell in soil that has been wet for a day, you are told not to water.
+- **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** choose the planting in the settings of its zone. Its warnings appear at the plant, dry soil is reported only once, you see when the plant will need water, every watering goes into the care log, and after the harvest the zone goes quiet. If a plant looks unwell in soil that has been wet for a day, you are told not to water.
 - **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** while a harvest dries, its room tells Blattwächter how humid the air is and what to do about it. In cold weather it asks for short airing where plants grow.
 - **The AI** sees the last waterings and the air of the room as well.
 

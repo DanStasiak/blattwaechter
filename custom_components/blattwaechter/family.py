@@ -52,6 +52,8 @@ def zones(hass: HomeAssistant, key: str) -> list[dict[str, Any]]:
             "reasons": list(state.attributes.get("reasons") or []),
             "level": state.attributes.get("level"),
             "probe": state.attributes.get("dry_probe"),
+            "start": _finite(state.attributes.get("start")),
+            "dry_at": state.attributes.get("dry_at"),
             "wet_hours": _finite(state.attributes.get("wet_hours")) or 0,
             "last_waterings": list(state.attributes.get("last_waterings") or []),
             "resting": bool(state.attributes.get("harvested")),

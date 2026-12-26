@@ -19,6 +19,7 @@ The **attention** binary sensor of each running planting.
 | `planting` | id of the planting, for example `tomato.g1` |
 | `phase` | `growing`, `harvested`, `drying`, `storage` |
 | `room` | id of the area the planting stands or hangs in, from its sensors |
+| `water_line` | the dry limit of the plant in percent, if one is set |
 | `reasons` | what Blattwächter itself warns about |
 | `water` | what the linked zones of Wasserwächter say |
 | `drying` | `humidity`, `limit`, `room` and `advice` while a harvest dries |
@@ -36,6 +37,8 @@ The **attention** binary sensor of each zone.
 | `dry_probe` | the moisture probe this zone alerts about when it is dry; nothing while it rests |
 | `harvested` | the zone rests because its planting is harvested |
 | `room` | id of the area of a pot, from its probe or outlet; nothing for the garden |
+| `start` | the dry limit of the zone in percent |
+| `dry_at` | when the soil will reach it, learned from how it dried before; nothing while unknown |
 | `wet_hours` | how long the soil has been at or above the stop value |
 | `last_watered` | when the newest finished watering began |
 | `last_waterings` | up to five of them: `start`, `minutes`, `presses`, `litres`, `before`, `after`, `result` |

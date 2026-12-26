@@ -583,3 +583,12 @@ async def test_ai_knows_water_and_air(hass, entry):
     assert "Watering warnings: dry, tank_empty" in text
     assert "The room around the plant: humidity 48 %, CO2 900 ppm" in text
     assert "Secret" not in text
+
+
+async def test_tells_its_dry_limit(hass, entry):
+    assert (await _plant(hass, entities={"waterLine": 20})).attributes["water_line"] == 20
+    _zone(hass, start=35, dry_at="2026-12-28T10:00:00+00:00")
+    attention = await _plant(hass)
+    assert attention.attributes["water_line"] is None
+    assert attention.attributes["water"][0]["start"] == 35
+    assert attention.attributes["water"][0]["dry_at"] == "2026-12-28T10:00:00+00:00"

@@ -1292,6 +1292,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "The soil has been wet for {a} hours, and the plant does not look well": "Die Erde ist seit {a} Stunden nass, und der Pflanze geht es nicht gut",
     "Do not water. Empty the saucer, check drain and roots, and let the soil dry.": "Nicht gießen. Leere den Untersetzer, prüfe Abfluss und Wurzeln und lass die Erde abtrocknen.",
     "With a linked zone the AI also sees the last waterings and the air of the room.": "Mit einer verknüpften Zone sieht die KI auch die letzten Gießvorgänge und die Luft im Raum.",
+    "Needs water in about {a}.": "Braucht in etwa {a} Wasser.",
+    "Empty: Wasserwächter's value is used, {a} %.": "Leer: Es gilt der Wert von Wasserwächter, {a} %.",
     "Harvested: the watering guard is quiet": "Geerntet: Der Wasserwächter bleibt still",
     "Watering: no warnings": "Bewässerung: keine Warnungen",
     "Drying air: {a} %, your limit is {b} %": "Trocknungsluft: {a} %, deine Grenze ist {b} %",
@@ -2399,7 +2401,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           [{ id: "e-more", type: "list", label: "Lamps, fans and other devices", hint: "They appear under Climate now. A tap there opens their switches.", value: arr(en.more), list: "dl-more" },
             { sec: "Limits and warnings", key: "goals", sum: GOALS.concat([["tank"]]).some(function (k) { return goalText(goalOf(g, k[0])); }) || en.waterLine ? tx("on") : tx("off") },
             { note: "Outside its range a value is marked, the guardian looks alert, and the attention entity turns on. Leave a field empty for no warning." },
-            { id: "e-waterLine", label: "Needs water below (%)", hint: "Compared with the soil moisture sensor.", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null }],
+            { id: "e-waterLine", label: "Needs water below (%)", hint: num(en.waterLine) || !lineOf(x) ? "Compared with the soil moisture sensor." : t("Empty: Wasserwächter's value is used, {a} %.", lineOf(x)), type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null }],
           GOALS.reduce(function (l, k) { var q = goalOf(g, k[0]); return l.concat([{ id: "r-" + k[0] + "-lo", label: tx(k[1]) + " " + tx("from"), type: "number", step: "0.1", value: q.lo }, { id: "r-" + k[0] + "-hi", label: tx(k[1]) + " " + tx("to"), type: "number", step: "0.1", value: q.hi }]); }, []),
           [{ id: "r-tank-lo", label: "Refill the tank below (%)", type: "number", min: "0", max: "100", step: "1", value: goalOf(g, "tank").lo },
             { id: "r-dhum-hi", label: "Drying: humidity at most (%)", hint: "While the harvest dries. Empty means 65. The value comes from the drying sensor, or from the room in Luftwächter.", type: "number", min: "30", max: "95", step: "1", value: goalOf(g, "dhum").hi }]
@@ -2580,7 +2582,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var st = host.states(), list = $("live-list"), kids = [];
     ENT.forEach(function (e) {
       var s = st[en[e[0]]]; if (e[0] === "camera" || !s) return;
-      var q = goalOf(box.planting, e[0]), dry = e[0] === "moist" && isGrowing(box.planting) && num(en.waterLine) && Number(s.state) < en.waterLine;
+      var q = goalOf(box.planting, e[0]), dry = e[0] === "moist" && isGrowing(box.planting) && lineOf(box.x) && Number(s.state) < lineOf(box.x);
       if (e[0] === "dhum" && q.hi == null && /drying/i.test(String(box.planting.status || ""))) q = { lo: q.lo, hi: 65 };
       kids.push([tx(e[1]).replace(/ \(.*$/, ""), s, dry || offGoal(q, s), goalText(q), en[e[0]]]);
     });
@@ -2612,7 +2614,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var body = h("div", { id: "live-body" }, h("ul", { class: "schips", id: "live-list" }),
       en.camera ? h("button", { class: "photo livecam", type: "button", "aria-label": "Camera now", onclick: function () { showPhoto($("live-img").src, tx("Camera now") + ", " + fmtClock(cam.at)); } }, h("img", { id: "live-img", alt: "" }), h("span", { id: "live-cap" })) : null,
       h("p", { class: "small", text: "Live from Home Assistant. Tap a value for its history, or to switch a lamp, fan or humidifier." }));
-    body.entities = en; body.planting = x.g;
+    body.entities = en; body.planting = x.g; body.x = x;
     setTimeout(paintLive, 0);
     return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("div", { class: "hrow" }, h("h3", { text: "Climate now" }), setBtn(x, "Change sensors", "sensors")), body);
   }
@@ -2621,6 +2623,15 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var st = host.states(), key = x.s.id + "." + x.gid;
     for (var id in st) { var a = st[id].attributes; if (a && a.guardian === "blattwaechter" && a.planting === key && /^binary_sensor\./.test(id)) return a; }
     return {};
+  }
+  /* The dry limit: your own, else the start value of the linked zone if it uses the same probe. */
+  function lineOf(x) {
+    var en = obj(x.g.entities); if (num(en.waterLine)) return num(en.waterLine);
+    var z = arr(family(x).water).map(obj).filter(function (w) { return en.moist && w.probe === en.moist && num(w.start); })[0]; return z ? num(z.start) : 0;
+  }
+  function untilText(iso) {
+    var n = Math.max(1, Math.round((Date.parse(iso) - Date.now()) / 3600000)), d = Math.round(n / 12) / 2;
+    return n < 36 ? n + " h" : fmtNum(d, d % 1 ? 1 : 0) + (state.lang === "de" ? " Tagen" : " days");
   }
   var WATERW = {
     dry: ["Too dry for hours, and nobody watered", "poor"], no_effect: ["Watered, but nothing reached the soil", "poor"], tank_empty: ["The water tank is empty", "poor"], fault: ["The watering device reports a fault", "poor"],
@@ -2646,7 +2657,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var go = function (id, label, path) { return h("button", { class: "btn alt slimb", type: "button", "data-f": id, text: label, onclick: function () { host.open(path); } }); };
     var row = function (lv, text, more) { return h("li", null, h("span", { class: "fdot " + lv, "aria-hidden": "true", raw: lv === "ok" ? "✓" : "!" }), h("span", null, h("b", { raw: text }), more ? h("span", { class: "small", raw: more }) : null)); };
     var kids = list.map(function (i) { return row(i.lv, i.text, i.wet ? tx("Do not water. Empty the saucer, check drain and roots, and let the soil dry.") : i.zone ? (zs.length > 1 ? String(i.zone.name || "") : "") : tx("Air the room or dry the air: slow drying invites mold.") + (d.advice ? " Luftwächter" + (d.room ? ", " + d.room : "") + ": " + d.advice : "")); });
-    if (zs.length && !list.some(function (i) { return i.zone || i.wet; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings")));
+    var soon = zs.map(function (z) { return z.dry_at; }).filter(function (d) { return d && Date.parse(d) > Date.now(); }).sort()[0];
+    if (zs.length && !list.some(function (i) { return i.zone || i.wet; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings"), soon ? t("Needs water in about {a}.", untilText(soon)) : null));
     if (dry && !list.some(function (i) { return i.air; })) kids.push(row("ok", t("Drying air: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0))));
     box.replaceChildren(h("h3", { text: "From the other guardians" }), h("ul", { class: "fam" }, kids),
       h("div", { class: "quick" }, zs.map(function (z) { return go("w" + z.zone, zs.length > 1 ? "Wasserwächter: " + String(z.name || "") : "Open Wasserwächter", "/wasserwaechter#" + encodeURIComponent(String(z.zone || ""))); }), d.room ? go("l", "Open Luftwächter", "/luftwaechter") : null));
@@ -3650,7 +3662,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       var due = feedDue(x.g), en = obj(x.g.entities), soil = st[en.moist], q = healthOf(x.g), a = q && healthAge(q); up("good");
       if (q && (a == null || a <= 3) && rank[q.level]) up(q.level);
       if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
-      if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && isGrowing(x.g) && Number(soil.state) < en.waterLine) up(arr(family(x).water).some(function (z) { return obj(z).probe === en.moist; }) ? "fair" : "poor");
+      if (soil && lineOf(x) && isFinite(Number(soil.state)) && soil.state !== "" && isGrowing(x.g) && Number(soil.state) < lineOf(x)) up(arr(family(x).water).some(function (z) { return obj(z).probe === en.moist; }) ? "fair" : "poor");
       familyList(x).forEach(function (i) { up(i.lv); });
       ["temp", "hum", "vpd", "tank"].forEach(function (k) { if (offGoal(goalOf(x.g, k), st[en[k]])) up("fair"); });
     });

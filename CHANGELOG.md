@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- **When will it need water?** The page of a plant shows the forecast of its linked zone in Wasserwächter 0.5.
+- **Set the dry limit once:** leave Needs water below empty, and the start value of the linked zone is used for the marking on the page, if both use the same probe.
+- DE: **Wann braucht sie Wasser?** Die Seite einer Pflanze zeigt die Vorhersage ihrer verknüpften Zone aus Wasserwächter 0.5.
+- DE: **Trockengrenze nur einmal einstellen:** Lass Braucht Wasser unter leer, dann gilt für die Markierung auf der Seite der Startwert der verknüpften Zone, wenn beide denselben Fühler nutzen.
+
 ## 0.6.0
 - **Overwatering check:** if a plant does not look well and its soil has been wet for 24 hours, Blattwächter says: do not water, check the roots. It needs a linked zone with a stop value in Wasserwächter 0.4, and a verdict that is not older than three days.
 - **The AI co-grower knows more:** with a linked zone it also sees the last five waterings with their effect, the warnings of Wasserwächter, and the air of the room from Luftwächter 0.29. These values go to the AI you chose, without names of rooms.
