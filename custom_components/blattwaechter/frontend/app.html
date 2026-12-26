@@ -1289,6 +1289,9 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Wasserwächter wants you to look": "Wasserwächter bittet um einen Blick",
     "Too humid for drying: {a} %, your limit is {b} %": "Zu feucht zum Trocknen: {a} %, deine Grenze ist {b} %",
     "Air the room or dry the air: slow drying invites mold.": "Lüfte den Raum oder entfeuchte die Luft: Zu langsames Trocknen fördert Schimmel.",
+    "The soil has been wet for {a} hours, and the plant does not look well": "Die Erde ist seit {a} Stunden nass, und der Pflanze geht es nicht gut",
+    "Do not water. Empty the saucer, check drain and roots, and let the soil dry.": "Nicht gießen. Leere den Untersetzer, prüfe Abfluss und Wurzeln und lass die Erde abtrocknen.",
+    "With a linked zone the AI also sees the last waterings and the air of the room.": "Mit einer verknüpften Zone sieht die KI auch die letzten Gießvorgänge und die Luft im Raum.",
     "Harvested: the watering guard is quiet": "Geerntet: Der Wasserwächter bleibt still",
     "Watering: no warnings": "Bewässerung: keine Warnungen",
     "Drying air: {a} %, your limit is {b} %": "Trocknungsluft: {a} %, deine Grenze ist {b} %",
@@ -2630,19 +2633,20 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     arr(a.water).map(obj).forEach(function (z) {
       arr(z.reasons).forEach(function (r) { var w = WATERW[r] || ["Wasserwächter wants you to look", "fair"]; out.push({ lv: w[1], text: tx(w[0]), zone: z }); });
     });
+    if (arr(a.reasons).indexOf("too_wet") >= 0) out.push({ lv: "poor", wet: true, text: t("The soil has been wet for {a} hours, and the plant does not look well", fmtNum(Math.max.apply(null, arr(a.water).map(function (z) { return num(obj(z).wet_hours); })), 0)) });
     if (typeof d.humidity === "number" && d.humidity > d.limit) out.push({ lv: "fair", air: d, text: t("Too humid for drying: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0)) });
     return out;
   }
   function paintFamily() {
     var box = $("family"); if (!box) return;
     var x = box.planting, a = family(x), list = familyList(x), zs = arr(a.water).map(obj), d = obj(a.drying), dry = typeof d.humidity === "number";
-    var key = JSON.stringify([zs, d, state.lang]); if (box.dataset.key === key) return;
+    var key = JSON.stringify([zs, d, a.reasons, state.lang]); if (box.dataset.key === key) return;
     var had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
     box.dataset.key = key; box.hidden = !zs.length && !dry;
     var go = function (id, label, path) { return h("button", { class: "btn alt slimb", type: "button", "data-f": id, text: label, onclick: function () { host.open(path); } }); };
     var row = function (lv, text, more) { return h("li", null, h("span", { class: "fdot " + lv, "aria-hidden": "true", raw: lv === "ok" ? "✓" : "!" }), h("span", null, h("b", { raw: text }), more ? h("span", { class: "small", raw: more }) : null)); };
-    var kids = list.map(function (i) { return row(i.lv, i.text, i.zone ? (zs.length > 1 ? String(i.zone.name || "") : "") : tx("Air the room or dry the air: slow drying invites mold.") + (d.advice ? " Luftwächter" + (d.room ? ", " + d.room : "") + ": " + d.advice : "")); });
-    if (zs.length && !list.some(function (i) { return i.zone; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings")));
+    var kids = list.map(function (i) { return row(i.lv, i.text, i.wet ? tx("Do not water. Empty the saucer, check drain and roots, and let the soil dry.") : i.zone ? (zs.length > 1 ? String(i.zone.name || "") : "") : tx("Air the room or dry the air: slow drying invites mold.") + (d.advice ? " Luftwächter" + (d.room ? ", " + d.room : "") + ": " + d.advice : "")); });
+    if (zs.length && !list.some(function (i) { return i.zone || i.wet; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings")));
     if (dry && !list.some(function (i) { return i.air; })) kids.push(row("ok", t("Drying air: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0))));
     box.replaceChildren(h("h3", { text: "From the other guardians" }), h("ul", { class: "fam" }, kids),
       h("div", { class: "quick" }, zs.map(function (z) { return go("w" + z.zone, zs.length > 1 ? "Wasserwächter: " + String(z.name || "") : "Open Wasserwächter", "/wasserwaechter#" + encodeURIComponent(String(z.zone || ""))); }), d.room ? go("l", "Open Luftwächter", "/luftwaechter") : null));
@@ -2705,7 +2709,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Add a sensor or a camera", ["In the same list, tap Choose at the line that says Not set.", "Type a part of its name, for example tent or balcony. Pick it, check the value, save.", "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first."], "sensors"],
     ["Show and switch a lamp, fan or humidifier", ["Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.", "After saving it appears under Climate now. Tap it there to switch it."], "sensors"],
     ["Get a warning", ["Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.", "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention."], "goals"],
-    ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "To try it at once, close the settings and tap Ask the AI."], "ai"],
+    ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "To try it at once, close the settings and tap Ask the AI.", "With a linked zone the AI also sees the last waterings and the air of the room."], "ai"],
     ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],
     ["Let Wasserwächter help", ["In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.", "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.", "After the harvest the zone goes quiet by itself."], ""],
     ["Guard a drying harvest", ["Set the status of the planting to Drying.", "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you."], "goals"],

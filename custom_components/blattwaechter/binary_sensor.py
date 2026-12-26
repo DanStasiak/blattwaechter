@@ -44,7 +44,11 @@ class AttentionSensor(PlantingEntity, BinarySensorEntity):
             "planting": self.key,
             "guardian": DOMAIN,
             "phase": stage,
-            "water": family.zones(hass, self.key),
+            "room": family.room(hass, planting),
+            "water": [
+                {k: v for k, v in zone.items() if k != "last_waterings"}
+                for zone in family.zones(hass, self.key)
+            ],
             "drying": family.drying(hass, planting) if stage == "drying" else None,
         }
 

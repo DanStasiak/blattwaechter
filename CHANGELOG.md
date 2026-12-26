@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+- **Overwatering check:** if a plant does not look well and its soil has been wet for 24 hours, Blattwächter says: do not water, check the roots. It needs a linked zone with a stop value in Wasserwächter 0.4, and a verdict that is not older than three days.
+- **The AI co-grower knows more:** with a linked zone it also sees the last five waterings with their effect, the warnings of Wasserwächter, and the air of the room from Luftwächter 0.29. These values go to the AI you chose, without names of rooms.
+- For automations: the new reason `too_wet`.
+- DE: **Prüfung auf zu viel Wasser:** Geht es einer Pflanze nicht gut und ist ihre Erde seit 24 Stunden nass, sagt Blattwächter: nicht gießen, Wurzeln prüfen. Dafür braucht es eine verknüpfte Zone mit Stoppwert im Wasserwächter 0.4 und ein Urteil, das höchstens drei Tage alt ist.
+- DE: **Der KI-Mitgärtner weiß mehr:** Mit einer verknüpften Zone sieht er auch die letzten fünf Gießvorgänge mit ihrer Wirkung, die Warnungen von Wasserwächter und die Raumluft aus Luftwächter 0.29. Diese Werte gehen an die KI, die du gewählt hast, ohne Raumnamen.
+- DE: Für Automationen: der neue Grund `too_wet`.
+
 ## 0.5.0
 - **The guardians talk to each other.** Choose the planting in the zone of Wasserwächter, and its warnings appear here at the plant: empty tank, lost probe, or watered but nothing reached the soil.
 - **One alert for dry soil:** if both watch the same probe, only Wasserwächter warns, after the hours you set there. If you get your messages from Blattwächter alone, also set up the attention blueprint of Wasserwächter.

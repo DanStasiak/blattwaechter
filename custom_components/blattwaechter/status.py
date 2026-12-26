@@ -134,6 +134,11 @@ def reasons(
     ]
     if stage == "growing" and every and fed and (today - max(fed)).days > every:
         out.append("feed_overdue")
-    if (verdict := health(planting, today)) and verdict["level"] == "poor":
+    verdict = health(planting, today)
+    if verdict and verdict["level"] == "poor":
         out.append("health_poor")
+    if verdict and verdict["level"] != "good" and stage == "growing":
+        # A drooping plant in wet soil needs no water, it needs air at its roots.
+        if any(z["wet_hours"] >= family.WET_HOURS for z in family.zones(hass, key)):
+            out.append("too_wet")
     return out

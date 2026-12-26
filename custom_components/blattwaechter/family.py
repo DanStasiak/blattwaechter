@@ -7,6 +7,7 @@ the others to be installed.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -18,6 +19,8 @@ WATER = "wasserwaechter"
 AIR = "luftwaechter"
 # Above this a hanging harvest dries too slowly and mold gets its chance.
 DRYING_HUM = 65
+# Soil that stays wet this long is a reason when a plant looks unwell.
+WET_HOURS = 24
 
 
 def said(hass: HomeAssistant, domain: str, guardian: str) -> Iterator[State]:
@@ -49,6 +52,8 @@ def zones(hass: HomeAssistant, key: str) -> list[dict[str, Any]]:
             "reasons": list(state.attributes.get("reasons") or []),
             "level": state.attributes.get("level"),
             "probe": state.attributes.get("dry_probe"),
+            "wet_hours": _finite(state.attributes.get("wet_hours")) or 0,
+            "last_waterings": list(state.attributes.get("last_waterings") or []),
             "resting": bool(state.attributes.get("harvested")),
         }
         for state in said(hass, "binary_sensor", WATER)
@@ -66,22 +71,43 @@ def _area(hass: HomeAssistant, entity_id: str) -> str | None:
     return device.area_id if device else None
 
 
+def room(hass: HomeAssistant, planting: dict[str, Any]) -> str | None:
+    """The area a planting stands or hangs in, from its sensors."""
+    entities = planting.get("entities") or {}
+    hanging = re.search("drying", str(planting.get("status") or ""), re.IGNORECASE)
+    if hanging and planting.get("dryRoom"):
+        return str(planting["dryRoom"])
+    kinds = ("dhum", "dtemp") if hanging else ("temp", "hum", "moist", "soil", "camera")
+    return next(
+        (
+            area
+            for kind in kinds
+            if entities.get(kind) and (area := _area(hass, str(entities[kind])))
+        ),
+        None,
+    )
+
+
+def air(hass: HomeAssistant, area: str | None) -> dict[str, Any]:
+    """What Luftwächter says about a room, or nothing."""
+    return next(
+        (
+            dict(state.attributes)
+            for state in said(hass, "sensor", AIR)
+            if area and state.attributes.get("room") == area
+        ),
+        {},
+    )
+
+
 def drying(hass: HomeAssistant, planting: dict[str, Any]) -> dict[str, Any] | None:
     """The air around a drying harvest: from its own sensor, else from Luftwächter."""
     sensor = str((planting.get("entities") or {}).get("dhum") or "")
     own = hass.states.get(sensor) if sensor else None
     value = _finite(own.state) if own else None
-    key = planting.get("dryRoom") or (_area(hass, sensor) if sensor else None)
-    room = next(
-        (
-            state.attributes
-            for state in said(hass, "sensor", AIR)
-            if key and state.attributes.get("room") == key
-        ),
-        {},
-    )
+    around = air(hass, room(hass, planting))
     if value is None:
-        value = _finite(room.get("humidity"))
+        value = _finite(around.get("humidity"))
     if value is None:
         return None
     limits = (planting.get("ranges") or {}).get("dhum") or {}
@@ -89,6 +115,6 @@ def drying(hass: HomeAssistant, planting: dict[str, Any]) -> dict[str, Any] | No
     return {
         "humidity": round(value, 1),
         "limit": DRYING_HUM if limit is None else limit,
-        "room": room.get("room_name"),
-        "advice": room.get("headline"),
+        "room": around.get("room_name"),
+        "advice": around.get("headline"),
     }

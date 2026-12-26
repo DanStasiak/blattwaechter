@@ -43,6 +43,6 @@ variables:
     {% set words = {'temp_low': 'too cold', 'temp_high': 'too warm', 'hum_low': 'air too dry',
     'hum_high': 'air too humid', 'vpd_low': 'VPD too low', 'vpd_high': 'VPD too high',
     'tank_low': 'refill the water tank', 'soil_dry': 'soil is dry', 'feed_overdue': 'feeding is overdue',
-    'drying_humid': 'air too humid for drying', 'health_poor': 'needs help'} %}
+    'drying_humid': 'air too humid for drying', 'too_wet': 'soil too wet, do not water', 'health_poor': 'needs help'} %}
     {{ state_attr(trigger.entity_id, 'reasons') | default([], true) | map('extract', words) | join(', ') }}
 actions: !input actions

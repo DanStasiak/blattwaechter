@@ -25,7 +25,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
-from custom_components.blattwaechter.ai import async_daily
+from custom_components.blattwaechter.ai import async_daily, facts
 from custom_components.blattwaechter.series import build, vpd_kpa
 from custom_components.blattwaechter.store import JournalError
 
@@ -544,3 +544,42 @@ async def test_phase_event(hass, entry):
     hass.data[DOMAIN].delete("plants", "tomato")
     await _plant(hass)
     assert len(seen) == 3
+
+
+async def test_too_wet(hass, entry):
+    today = dt_util.now().date().isoformat()
+    ill = {"health": {"level": "fair", "date": today, "by": "me", "text": "Droops"}}
+    _zone(hass, reasons=[], wet_hours=30)
+    assert (await _plant(hass, **ill)).attributes["reasons"] == ["too_wet"]
+    good = {"health": {**ill["health"], "level": "good"}}
+    assert (await _plant(hass, **good)).attributes["reasons"] == []
+    assert (await _plant(hass, status="Drying", **ill)).attributes["reasons"] == []
+    _zone(hass, reasons=[], wet_hours=5)
+    assert (await _plant(hass, **ill)).attributes["reasons"] == []
+
+
+async def test_ai_knows_water_and_air(hass, entry):
+    from homeassistant.helpers import area_registry as ar
+    from homeassistant.helpers import entity_registry as er
+
+    office = ar.async_get(hass).async_create("Secret Office")
+    probe = er.async_get(hass).async_get_or_create("sensor", "test", "soil")
+    er.async_get(hass).async_update_entity(probe.entity_id, area_id=office.id)
+    hass.states.async_set(probe.entity_id, "40")
+    hass.states.async_set(
+        "sensor.air",
+        "good",
+        {"guardian": "luftwaechter", "room": office.id, "room_name": "Secret Office", "humidity": 48, "co2": 900},
+    )
+    row = {"start": "2026-12-25T06:00:00+00:00", "presses": 2, "minutes": 0, "litres": 0.1, "before": 20, "after": 47}
+    _zone(hass, wet_hours=3, last_waterings=[row])
+    attention = await _plant(hass, entities={"moist": probe.entity_id})
+    assert attention.attributes["room"] == office.id
+    assert "last_waterings" not in attention.attributes["water"][0]
+    plant = hass.data[DOMAIN].get("plants", "tomato")["data"]
+    text = facts(hass, "tomato.g1", plant, plant["grows"][0], dt_util.now().date())
+    assert "Watered 2026-12-25T06:00: 2 portions, 0.1 L, soil 20 -> 47 %" in text
+    assert "Soil at its wet limit for 3 hours" in text
+    assert "Watering warnings: dry, tank_empty" in text
+    assert "The room around the plant: humidity 48 %, CO2 900 ppm" in text
+    assert "Secret" not in text

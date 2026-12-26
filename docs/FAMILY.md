@@ -18,6 +18,7 @@ The **attention** binary sensor of each running planting.
 |---|---|
 | `planting` | id of the planting, for example `tomato.g1` |
 | `phase` | `growing`, `harvested`, `drying`, `storage` |
+| `room` | id of the area the planting stands or hangs in, from its sensors |
 | `reasons` | what Blattwächter itself warns about |
 | `water` | what the linked zones of Wasserwächter say |
 | `drying` | `humidity`, `limit`, `room` and `advice` while a harvest dries |
@@ -34,6 +35,10 @@ The **attention** binary sensor of each zone.
 | `reasons`, `level` | the warnings, and good, fair or poor |
 | `dry_probe` | the moisture probe this zone alerts about when it is dry; nothing while it rests |
 | `harvested` | the zone rests because its planting is harvested |
+| `room` | id of the area of a pot, from its probe or outlet; nothing for the garden |
+| `wet_hours` | how long the soil has been at or above the stop value |
+| `last_watered` | when the newest finished watering began |
+| `last_waterings` | up to five of them: `start`, `minutes`, `presses`, `litres`, `before`, `after`, `result` |
 
 Events `wasserwaechter_warning` and `wasserwaechter_watered`.
 
@@ -43,7 +48,7 @@ The sensor of each **room**.
 | Attribute | Meaning |
 |---|---|
 | `room`, `room_name` | id of the area in Home Assistant, and its name |
-| `humidity`, `temperature` | the readings of the room |
+| `humidity`, `temperature`, `co2` | the readings of the room |
 | `mold` | the humidity invites mold |
 | `action`, `headline`, `detail` | the advice for the window |
 
