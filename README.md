@@ -140,3 +140,5 @@ actions:
 Found a problem? [Open an issue](https://github.com/DanStasiak/blattwaechter/issues). If you like it, you can [buy me a coffee](https://buymeacoffee.com/dstasiak) or [use PayPal](https://paypal.biz/DanStasiak).
 
 MIT License. The fonts Figtree and Gabarito are included under the SIL Open Font License.
+
+<p align="center"><a href="https://www.stasiak.net"><img src="https://www.stasiak.net/brand/banner-github.png" width="640" alt="Dan Stasiak: Home Assistant tools, 3D prints, smart caravan"></a></p>
