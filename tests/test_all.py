@@ -20,6 +20,7 @@ from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as yaml_util
+from pytest_homeassistant_custom_component.common import async_capture_events
 from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
@@ -455,3 +456,91 @@ async def test_blueprints(hass):
         )
         assert blueprint.metadata["source_url"].endswith(file.name)
         assert blueprint.validate() is None
+
+
+async def _plant(hass, **more):
+    hass.data[DOMAIN].write(
+        "plants",
+        "tomato",
+        {"name": "Tomato", "grows": [{"gid": "g1", "title": "Balcony", **more}]},
+    )
+    await hass.async_block_till_done()
+    return hass.states.get("binary_sensor.tomato_balcony_attention")
+
+
+def _zone(hass, **more):
+    hass.states.async_set(
+        "binary_sensor.pot_attention",
+        "on",
+        {
+            "guardian": "wasserwaechter",
+            "planting": "tomato.g1",
+            "zone": "pot",
+            "zone_name": "Pot",
+            "reasons": ["dry", "tank_empty"],
+            "level": "poor",
+            "dry_probe": "sensor.soil",
+            **more,
+        },
+    )
+
+
+async def test_one_alert_for_dry_soil(hass, entry):
+    hass.states.async_set("sensor.soil", "12")
+    use = {"entities": {"moist": "sensor.soil", "waterLine": 20}}
+    assert (await _plant(hass, **use)).attributes["reasons"] == ["soil_dry"]
+    _zone(hass)
+    attention = await _plant(hass, **use)
+    assert attention.state == "off"
+    assert attention.attributes["water"][0]["reasons"] == ["dry", "tank_empty"]
+    # Another probe, another plant, or Wasserwächter is gone: warn as before.
+    _zone(hass, dry_probe="sensor.other")
+    assert (await _plant(hass, **use)).state == "on"
+    _zone(hass, planting="basil.g1")
+    assert (await _plant(hass, **use)).state == "on"
+    _zone(hass)
+    hass.states.async_set("binary_sensor.pot_attention", "unavailable")
+    attention = await _plant(hass, **use)
+    assert attention.state == "on"
+    assert attention.attributes["water"] == []
+
+
+async def test_drying_guard(hass, entry):
+    hass.states.async_set("sensor.hang", "68")
+    hass.states.async_set("sensor.soil", "3")
+    use = {"entities": {"dhum": "sensor.hang", "moist": "sensor.soil", "waterLine": 20}}
+    assert (await _plant(hass, **use)).attributes["reasons"] == ["soil_dry"]
+    attention = await _plant(hass, status="Drying", **use)
+    assert attention.attributes["reasons"] == ["drying_humid"]
+    assert attention.attributes["drying"]["limit"] == 65
+    attention = await _plant(hass, status="Drying", ranges={"dhum": {"hi": 70}}, **use)
+    assert attention.state == "off"
+    # Without a sensor of its own the room of Luftwächter helps.
+    hass.states.async_set(
+        "sensor.cellar_air",
+        "good",
+        {
+            "guardian": "luftwaechter",
+            "room": "cellar",
+            "room_name": "Cellar",
+            "humidity": 72,
+            "headline": "Open the window",
+        },
+    )
+    attention = await _plant(hass, status="Drying", dryRoom="cellar")
+    assert attention.attributes["reasons"] == ["drying_humid"]
+    assert attention.attributes["drying"]["advice"] == "Open the window"
+    assert (await _plant(hass, status="Drying")).attributes["drying"] is None
+
+
+async def test_phase_event(hass, entry):
+    seen = async_capture_events(hass, "blattwaechter_phase_changed")
+    assert (await _plant(hass, status="Growing")).attributes["phase"] == "growing"
+    await _plant(hass, status="Harvested")
+    await _plant(hass, status="Drying")
+    await _plant(hass, status="Finished")
+    assert [e.data["to"] for e in seen] == ["harvested", "drying", "finished"]
+    assert seen[0].data == {"planting": "tomato.g1", "from": "growing", "to": "harvested"}
+    hass.data[DOMAIN].delete("plants", "tomato")
+    await _plant(hass)
+    assert len(seen) == 3

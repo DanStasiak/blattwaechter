@@ -10,7 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from . import ai
 from .const import DOMAIN, VERSION
-from .status import active, day_count, health, reasons
+from .status import active, day_count, health, phase, reasons
 
 
 async def async_get_config_entry_diagnostics(
@@ -35,11 +35,12 @@ async def async_get_config_entry_diagnostics(
                     for kind, entity in (planting.get("entities") or {}).items()
                     if isinstance(entity, str)
                 },
+                "phase": phase(planting),
                 "ranges": planting.get("ranges"),
                 "daily_ai_check": bool(planting.get("aiDaily")),
                 "health": (health(planting, today) or {}).get("level"),
-                "attention": reasons(hass, planting, today),
+                "attention": reasons(hass, key, planting, today),
             }
-            for _, planting in active(journal).values()
+            for key, (_, planting) in active(journal).items()
         ],
     }

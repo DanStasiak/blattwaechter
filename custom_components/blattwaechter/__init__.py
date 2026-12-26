@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from homeassistant.core import (
     ServiceCall,
     ServiceResponse,
     SupportsResponse,
+    callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
@@ -30,7 +32,15 @@ from homeassistant.util import dt as dt_util
 from . import ai
 from . import journal as actions
 from .api import async_register
-from .const import AI_CHECK_AT, CONF_ADMIN_ONLY, DOMAIN, URL_STATIC, VERSION
+from .const import (
+    AI_CHECK_AT,
+    CONF_ADMIN_ONLY,
+    DOMAIN,
+    EVENT_PHASE,
+    URL_STATIC,
+    VERSION,
+)
+from .status import phases
 from .store import Journal, JournalError
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -225,9 +235,38 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass, daily_check, hour=AI_CHECK_AT[0], minute=AI_CHECK_AT[1], second=0
         )
     )
+    entry.async_on_unload(_announce_phases(hass, journal))
     entry.async_on_unload(entry.add_update_listener(_options_changed))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+@callback
+def _announce_phases(hass: HomeAssistant, journal: Journal) -> Callable[[], None]:
+    """Fire an event when a planting is harvested, dries, is stored or ends."""
+    known = {
+        key: stage
+        for plant_id in journal.all("plants")
+        for key, stage in phases(journal, plant_id).items()
+    }
+
+    @callback
+    def changed(collection: str, doc_id: str, _record: object) -> None:
+        if collection != "plants":
+            return
+        now = phases(journal, doc_id)
+        for key in [k for k in known if k.partition(".")[0] == doc_id]:
+            if key not in now:
+                del known[key]
+        for key, stage in now.items():
+            old = known.get(key)
+            known[key] = stage
+            if old is not None and old != stage:
+                hass.bus.async_fire(
+                    EVENT_PHASE, {"planting": key, "from": old, "to": stage}
+                )
+
+    return journal.listen(changed)
 
 
 async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:

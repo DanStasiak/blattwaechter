@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+- **The guardians talk to each other.** Choose the planting in the zone of Wasserwächter, and its warnings appear here at the plant: empty tank, lost probe, or watered but nothing reached the soil.
+- **One alert for dry soil:** if both watch the same probe, only Wasserwächter warns, after the hours you set there. If you get your messages from Blattwächter alone, also set up the attention blueprint of Wasserwächter.
+- **Drying guard:** while a harvest dries, Blattwächter warns when the air is too humid (above 65 %, or your own limit). It uses the drying sensor, or the room in Luftwächter, and shows its advice.
+- After the harvest there are no more alerts for dry soil and feeding.
+- For automations: the event `blattwaechter_phase_changed`, and the new reason `drying_humid`.
+- DE: **Die Wächter reden miteinander.** Wähle im Wasserwächter in der Zone die Pflanzung, dann stehen seine Warnungen hier an der Pflanze: Tank leer, Fühler weg oder gegossen, aber in der Erde kam nichts an.
+- DE: **Nur eine Meldung bei trockener Erde:** Nutzen beide denselben Fühler, warnt nur noch Wasserwächter, und zwar nach den dort eingestellten Stunden. Wer Nachrichten nur von Blattwächter bekommt, richtet auch den Blueprint von Wasserwächter ein.
+- DE: **Trocknungswächter:** Solange eine Ernte trocknet, warnt Blattwächter bei zu feuchter Luft (über 65 % oder deiner eigenen Grenze). Er nutzt den Trocknungssensor oder den Raum im Luftwächter und zeigt dessen Rat.
+- DE: Nach der Ernte gibt es keine Meldungen mehr zu trockener Erde und Dünger.
+- DE: Für Automationen: das Ereignis `blattwaechter_phase_changed` und der neue Grund `drying_humid`.
+
 ## 0.4.2
 - If you like the app, you can now also support it via PayPal, next to the coffee link.
 - DE: Wenn dir die App gefällt, kannst du sie jetzt auch per PayPal unterstützen, neben dem Kaffee-Link.

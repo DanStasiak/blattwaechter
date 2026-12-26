@@ -18,6 +18,7 @@
     openWindow: function () { bridge.openWindow(); },
     states: function () { return bridge.states(); },
     moreInfo: function (id) { bridge.moreInfo(id); },
+    open: function (path) { bridge.open(path); },
     reload: function () { bridge.reload(); },
     install: function (id) { return bridge.call("update", "install", { entity_id: id }); },
     restart: function () { return bridge.call("homeassistant", "restart", {}); },

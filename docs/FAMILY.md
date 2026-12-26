@@ -1,0 +1,50 @@
+# How the guardians talk to each other
+
+[Blattwächter](https://github.com/DanStasiak/blattwaechter) (plants), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) (water) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) (air) work alone. If more than one is installed, they read each other through normal Home Assistant entities and events. There is nothing to switch on, no cloud, and none of them needs the others.
+
+This page is the common language, version 1. Any other integration or template may use it too.
+
+## Rules
+- An entity that others may read has the attribute `guardian` with the domain of its integration. Look for that attribute, never for an entity id: people rename entities.
+- An entity that is missing, `unavailable` or without the attribute means: this guardian has nothing to say. Work as if it were not installed.
+- Only one guardian alerts about one thing. The others may show it.
+- Guardians advise. A message from another guardian never switches a device.
+- New attributes may be added. The ones below keep their meaning.
+
+## Plants: `guardian: blattwaechter`
+The **attention** binary sensor of each running planting.
+
+| Attribute | Meaning |
+|---|---|
+| `planting` | id of the planting, for example `tomato.g1` |
+| `phase` | `growing`, `harvested`, `drying`, `storage` |
+| `reasons` | what Blattwächter itself warns about |
+| `water` | what the linked zones of Wasserwächter say |
+| `drying` | `humidity`, `limit`, `room` and `advice` while a harvest dries |
+
+Event `blattwaechter_phase_changed` with `planting`, `from` and `to`. Here `to` can also be `finished` or `failed`; the entities of such a planting are gone.
+
+## Water: `guardian: wasserwaechter`
+The **attention** binary sensor of each zone.
+
+| Attribute | Meaning |
+|---|---|
+| `zone`, `zone_name` | id and name of the zone |
+| `planting` | the linked planting of Blattwächter, or nothing |
+| `reasons`, `level` | the warnings, and good, fair or poor |
+| `dry_probe` | the moisture probe this zone alerts about when it is dry; nothing while it rests |
+| `harvested` | the zone rests because its planting is harvested |
+
+Events `wasserwaechter_warning` and `wasserwaechter_watered`.
+
+## Air: `guardian: luftwaechter`
+The sensor of each **room**.
+
+| Attribute | Meaning |
+|---|---|
+| `room`, `room_name` | id of the area in Home Assistant, and its name |
+| `humidity`, `temperature` | the readings of the room |
+| `mold` | the humidity invites mold |
+| `action`, `headline`, `detail` | the advice for the window |
+
+Events `luftwaechter_level_changed` and `luftwaechter_reminder`.

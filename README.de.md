@@ -63,6 +63,13 @@ Neue Versionen erscheinen als Leiste auf der Seite (für Administratoren): **Jet
 ## Entitäten und Blueprints
 Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: **Zustand** (gesund, im Auge behalten, braucht Hilfe), **Tag** und **Aufmerksamkeit** (an, wenn dich etwas braucht, mit den Gründen als Attribut). Fertige Blueprints: [Pflanze braucht Aufmerksamkeit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fattention.yaml), [Zustand geändert](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fhealth_changed.yaml), [täglicher Pflanzenbericht](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fdaily_report.yaml).
 
+## Mit den anderen Wächtern
+Jede App läuft allein. Zusammen können sie mehr:
+- **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** Wähle in den Einstellungen seiner Zone die Pflanzung. Seine Warnungen stehen dann an der Pflanze, trockene Erde wird nur einmal gemeldet, jedes Gießen kommt ins Pflegeprotokoll, und nach der Ernte wird die Zone still.
+- **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** Solange eine Ernte trocknet, sagt sein Raum, wie feucht die Luft ist und was hilft.
+
+Für Entwickler: [die gemeinsame Sprache](docs/FAMILY.md) (englisch).
+
 ## Automationen
 Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechter.add_entry` und `blattwaechter.set_health` schreiben ins Tagebuch. Die Kennung einer Pflanzung steht auf ihrer Seite.
 

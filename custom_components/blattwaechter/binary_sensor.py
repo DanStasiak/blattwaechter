@@ -12,16 +12,22 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import family
+from .const import DOMAIN
 from .entity import PlantingEntity, follow
-from .status import reasons
+from .status import phase, reasons
 from .store import Journal
 
 PARALLEL_UPDATES = 0
 
 
 class AttentionSensor(PlantingEntity, BinarySensorEntity):
-    """On when a reading leaves its range, the soil is dry, feeding is overdue or health is poor."""
+    """On when a reading leaves its range, the soil is dry, feeding is overdue or health is poor.
 
+    What Wasserwächter says about the planting is an attribute only: it warns itself.
+    """
+
+    _unrecorded_attributes = frozenset({"water", "drying"})
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, journal: Journal, key: str) -> None:
@@ -30,9 +36,17 @@ class AttentionSensor(PlantingEntity, BinarySensorEntity):
 
     def value(self, planting: dict[str, Any]) -> None:
         """List the reasons as well."""
-        found = reasons(self.journal.hass, planting, self.today)
+        hass, stage = self.journal.hass, phase(planting)
+        found = reasons(hass, self.key, planting, self.today)
         self._attr_is_on = bool(found)
-        self._attr_extra_state_attributes = {"reasons": found, "planting": self.key}
+        self._attr_extra_state_attributes = {
+            "reasons": found,
+            "planting": self.key,
+            "guardian": DOMAIN,
+            "phase": stage,
+            "water": family.zones(hass, self.key),
+            "drying": family.drying(hass, planting) if stage == "drying" else None,
+        }
 
 
 async def async_setup_entry(

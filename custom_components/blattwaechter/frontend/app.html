@@ -191,6 +191,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .schip.warn { border-color: var(--amber); }
 .schip.warn b, .schip.warn .ic { color: var(--amber); }
 .schip.good .ic { color: var(--moss); }
+.fam { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px; } .fam li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; } .fam b { display: block; font-weight: 600; } .fam .small { display: block; }
+.fdot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--bg); background: var(--moss); } .fdot.fair { background: var(--amber); } .fdot.poor { background: var(--crit); }
 .panels { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .phead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
@@ -1271,7 +1273,40 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Full guide": "Ganze Anleitung",
     "Report a problem": "Problem melden",
     "Hung {a} ({b})": "Aufgehängt {a} ({b})",
-    "Save": "Speichern"
+    "Save": "Speichern",
+    "Too dry for hours, and nobody watered": "Seit Stunden zu trocken, und niemand hat gegossen",
+    "Watered, but nothing reached the soil": "Gegossen, aber in der Erde kam nichts an",
+    "The water tank is empty": "Der Wassertank ist leer",
+    "The watering device reports a fault": "Das Bewässerungsgerät meldet eine Störung",
+    "The pump is on but draws no power": "Die Pumpe ist an, braucht aber keinen Strom",
+    "Water runs longer than your limit": "Wasser läuft länger als deine Grenze",
+    "The valve or pump does not close": "Ventil oder Pumpe geht nicht zu",
+    "The pump runs although all valves are closed": "Die Pumpe läuft, obwohl alle Ventile zu sind",
+    "Watered more often today than you allow": "Heute öfter gegossen, als du erlaubst",
+    "The moisture probe gives no real reading": "Der Feuchtefühler liefert keinen echten Wert",
+    "The valve or button does not answer": "Ventil oder Taster antwortet nicht",
+    "No water for more days than you wanted": "Länger kein Wasser, als du wolltest",
+    "Wasserwächter wants you to look": "Wasserwächter bittet um einen Blick",
+    "Too humid for drying: {a} %, your limit is {b} %": "Zu feucht zum Trocknen: {a} %, deine Grenze ist {b} %",
+    "Air the room or dry the air: slow drying invites mold.": "Lüfte den Raum oder entfeuchte die Luft: Zu langsames Trocknen fördert Schimmel.",
+    "Harvested: the watering guard is quiet": "Geerntet: Der Wasserwächter bleibt still",
+    "Watering: no warnings": "Bewässerung: keine Warnungen",
+    "Drying air: {a} %, your limit is {b} %": "Trocknungsluft: {a} %, deine Grenze ist {b} %",
+    "From the other guardians": "Von den anderen Wächtern",
+    "Open Wasserwächter": "Wasserwächter öffnen",
+    "Open Luftwächter": "Luftwächter öffnen",
+    "Drying: humidity at most (%)": "Trocknung: Luftfeuchte höchstens (%)",
+    "While the harvest dries. Empty means 65. The value comes from the drying sensor, or from the room in Luftwächter.": "Solange die Ernte trocknet. Leer heißt 65. Der Wert kommt vom Trocknungssensor oder aus dem Raum im Luftwächter.",
+    "Drying room in Luftwächter": "Trockenraum im Luftwächter",
+    "Only needed without a drying sensor. Luftwächter knows rooms with a CO2 or fine dust sensor.": "Nur nötig ohne Trocknungssensor. Luftwächter kennt Räume mit CO2- oder Feinstaubsensor.",
+    "Find it by itself": "Selbst finden",
+    "Let Wasserwächter help": "Wasserwächter mithelfen lassen",
+    "In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.": "Öffne im Wasserwächter die Zone dieser Pflanze: Einstellungen, Mehr, Pflanzung in Blattwächter.",
+    "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.": "Seine Warnungen stehen dann hier an der Pflanze. Trockene Erde meldet nur noch Wasserwächter, wenn beide denselben Fühler nutzen.",
+    "After the harvest the zone goes quiet by itself.": "Nach der Ernte wird die Zone von selbst still.",
+    "Guard a drying harvest": "Eine trocknende Ernte bewachen",
+    "Set the status of the planting to Drying.": "Setze den Status der Pflanzung auf Trocknung.",
+    "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you.": "Wähle den Sensor Trocknung: Luftfeuchte oder den Raum im Luftwächter. Über deiner Grenze warnt dich der Wächter."
   };
   var DATA = Object.create(null);
   var STAGES = [["grow", "Growing"], ["dry", "Drying"], ["cure", "Storage"], ["quality", "Result"]];
@@ -1623,7 +1658,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   }
   function feedDue(g) {
     var f = lastFeed(g), every = num(obj(g.carePlan).everyDays);
-    if (!f || !(every > 0)) return null;
+    if (!f || !(every > 0) || !isGrowing(g)) return null;
     var n = every - Math.round((dms(today()) - dms(f.date)) / 86400000);
     return { n: n, every: every, late: n < 0, text: n > 1 ? t("Feed due in {a} days", n) : n === 1 ? tx("Feed due tomorrow") : n === 0 ? tx("Feed due today") : n === -1 ? tx("Feed overdue by 1 day") : t("Feed overdue by {a} days", -n) };
   }
@@ -2059,6 +2094,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     if (ce) rec.append(ce);
     var le = state.share ? null : liveEl(x);
     if (le) rec.append(le);
+    var fe = state.share ? null : familyEl(x);
+    if (fe) rec.append(fe);
     var ve = videoEl(g);
     if (ve) rec.append(ve);
 
@@ -2342,6 +2379,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities), hq = healthOf(g);
     var stat = ["Growing", "Harvested", "Drying", "Storage", "Finished", "Failed"];
     if (g.status && stat.indexOf(g.status) < 0) stat.unshift(g.status);
+    var sts = host.states(), rooms = Object.keys(sts).filter(function (k) { var a = obj(sts[k].attributes); return a.guardian === "luftwaechter" && a.room; }).map(function (k) { var a = sts[k].attributes; return [a.room, String(a.room_name || a.room)]; });
+    if (g.dryRoom && !rooms.some(function (r) { return r[0] === g.dryRoom; })) rooms.unshift([g.dryRoom, g.dryRoom]);
     openDlg({
       title: "Settings and sensors", saveText: "Save", open: open,
       fields: [
@@ -2360,6 +2399,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
             { id: "e-waterLine", label: "Needs water below (%)", hint: "Compared with the soil moisture sensor.", type: "number", min: "0", max: "100", step: "1", value: en.waterLine || null }],
           GOALS.reduce(function (l, k) { var q = goalOf(g, k[0]); return l.concat([{ id: "r-" + k[0] + "-lo", label: tx(k[1]) + " " + tx("from"), type: "number", step: "0.1", value: q.lo }, { id: "r-" + k[0] + "-hi", label: tx(k[1]) + " " + tx("to"), type: "number", step: "0.1", value: q.hi }]); }, []),
           [{ id: "r-tank-lo", label: "Refill the tank below (%)", type: "number", min: "0", max: "100", step: "1", value: goalOf(g, "tank").lo },
+            { id: "r-dhum-hi", label: "Drying: humidity at most (%)", hint: "While the harvest dries. Empty means 65. The value comes from the drying sensor, or from the room in Luftwächter.", type: "number", min: "30", max: "95", step: "1", value: goalOf(g, "dhum").hi }]
+          .concat(rooms.length || g.dryRoom ? [{ id: "dryroom", label: "Drying room in Luftwächter", hint: "Only needed without a drying sensor. Luftwächter knows rooms with a CO2 or fine dust sensor.", type: "select", value: g.dryRoom || "", options: [["", "Find it by itself"]].concat(rooms) }] : [], [
             { sec: "Feeding", key: "feed", sum: pl.everyDays ? t("every {a} days", pl.everyDays) : tx("off") },
             { id: "every", label: "Feed every (days)", hint: "Counts from the last feeding you logged. Leave it empty for no reminder.", type: "number", min: "0", max: "365", step: "1", value: pl.everyDays || null }, { id: "plan", label: "Care plan", type: "textarea", rows: "2", value: pl.note },
             { sec: "AI co-grower and health", key: "ai", sum: g.aiDaily ? tx("daily check on") : tx("daily check off") },
@@ -2367,7 +2408,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
             { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily },
             { note: "It needs a camera under Sensors and devices. Each check may cost a little, depending on your AI." },
             { id: "health", label: "How is it doing?", type: "select", value: hq ? hq.level : "", options: [["", "No verdict"]].concat(["good", "fair", "poor"].map(function (k) { return [k, HEALTH[k]]; }), hq && hq.level === "unknown" ? [["unknown", HEALTH.unknown]] : []) },
-            { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" }]),
+            { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" }])),
       ready: function () {
         var f = $("dlg").firstChild;
         ["temperature", "humidity", "pressure", "moisture", "illuminance", "conductivity", "carbon_dioxide", "level"].forEach(function (cl) {
@@ -2394,6 +2435,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           set(es, "waterLine", v["e-waterLine"]);
           var rg = {};
           GOALS.concat([["tank"]]).forEach(function (k) { var lo = v["r-" + k[0] + "-lo"], hi = v["r-" + k[0] + "-hi"], o = {}; if (lo != null) o.lo = lo; if (hi != null) o.hi = hi; if (lo != null && hi != null && lo > hi) { o.lo = hi; o.hi = lo; } if (lo != null || hi != null) rg[k[0]] = o; });
+          if (v["r-dhum-hi"] != null) rg.dhum = { hi: v["r-dhum-hi"] };
+          if (v.dryroom) q.dryRoom = v.dryroom; else delete q.dryRoom;
           if (Object.keys(rg).length) q.ranges = rg; else delete q.ranges;
           var more = v["e-more"].filter(function (z) { return ids.test(z); }).slice(0, 20); if (more.length) es.more = more;
           ["soilBand", "humBand", "vpdBand"].forEach(function (k) { if (obj(q.entities)[k]) es[k] = q.entities[k]; });
@@ -2534,7 +2577,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var st = host.states(), list = $("live-list"), kids = [];
     ENT.forEach(function (e) {
       var s = st[en[e[0]]]; if (e[0] === "camera" || !s) return;
-      var q = goalOf(box.planting, e[0]), dry = e[0] === "moist" && num(en.waterLine) && Number(s.state) < en.waterLine;
+      var q = goalOf(box.planting, e[0]), dry = e[0] === "moist" && isGrowing(box.planting) && num(en.waterLine) && Number(s.state) < en.waterLine;
+      if (e[0] === "dhum" && q.hi == null && /drying/i.test(String(box.planting.status || ""))) q = { lo: q.lo, hi: 65 };
       kids.push([tx(e[1]).replace(/ \(.*$/, ""), s, dry || offGoal(q, s), goalText(q), en[e[0]]]);
     });
     arr(en.more).forEach(function (id) { if (st[id]) kids.push([String(obj(st[id].attributes).friendly_name || id), st[id], false, "", id]); });
@@ -2569,8 +2613,49 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     setTimeout(paintLive, 0);
     return h("section", { class: "sec live", id: "sec-tent", "aria-label": "Climate now" }, h("div", { class: "hrow" }, h("h3", { text: "Climate now" }), setBtn(x, "Change sensors", "sensors")), body);
   }
+  /* What the other guardians say. Blattwächter gathers it on the attention entity of the planting (see docs/FAMILY.md). */
+  function family(x) {
+    var st = host.states(), key = x.s.id + "." + x.gid;
+    for (var id in st) { var a = st[id].attributes; if (a && a.guardian === "blattwaechter" && a.planting === key && /^binary_sensor\./.test(id)) return a; }
+    return {};
+  }
+  var WATERW = {
+    dry: ["Too dry for hours, and nobody watered", "poor"], no_effect: ["Watered, but nothing reached the soil", "poor"], tank_empty: ["The water tank is empty", "poor"], fault: ["The watering device reports a fault", "poor"],
+    pump_idle: ["The pump is on but draws no power", "poor"], open_long: ["Water runs longer than your limit", "poor"], stuck_open: ["The valve or pump does not close", "poor"],
+    pump_alone: ["The pump runs although all valves are closed", "fair"], too_many: ["Watered more often today than you allow", "fair"], probe_gone: ["The moisture probe gives no real reading", "fair"],
+    outlet_gone: ["The valve or button does not answer", "fair"], not_watered: ["No water for more days than you wanted", "fair"]
+  };
+  function familyList(x) {
+    var a = family(x), out = [], d = obj(a.drying);
+    arr(a.water).map(obj).forEach(function (z) {
+      arr(z.reasons).forEach(function (r) { var w = WATERW[r] || ["Wasserwächter wants you to look", "fair"]; out.push({ lv: w[1], text: tx(w[0]), zone: z }); });
+    });
+    if (typeof d.humidity === "number" && d.humidity > d.limit) out.push({ lv: "fair", air: d, text: t("Too humid for drying: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0)) });
+    return out;
+  }
+  function paintFamily() {
+    var box = $("family"); if (!box) return;
+    var x = box.planting, a = family(x), list = familyList(x), zs = arr(a.water).map(obj), d = obj(a.drying), dry = typeof d.humidity === "number";
+    var key = JSON.stringify([zs, d, state.lang]); if (box.dataset.key === key) return;
+    var had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+    box.dataset.key = key; box.hidden = !zs.length && !dry;
+    var go = function (id, label, path) { return h("button", { class: "btn alt slimb", type: "button", "data-f": id, text: label, onclick: function () { host.open(path); } }); };
+    var row = function (lv, text, more) { return h("li", null, h("span", { class: "fdot " + lv, "aria-hidden": "true", raw: lv === "ok" ? "✓" : "!" }), h("span", null, h("b", { raw: text }), more ? h("span", { class: "small", raw: more }) : null)); };
+    var kids = list.map(function (i) { return row(i.lv, i.text, i.zone ? (zs.length > 1 ? String(i.zone.name || "") : "") : tx("Air the room or dry the air: slow drying invites mold.") + (d.advice ? " Luftwächter" + (d.room ? ", " + d.room : "") + ": " + d.advice : "")); });
+    if (zs.length && !list.some(function (i) { return i.zone; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings")));
+    if (dry && !list.some(function (i) { return i.air; })) kids.push(row("ok", t("Drying air: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0))));
+    box.replaceChildren(h("h3", { text: "From the other guardians" }), h("ul", { class: "fam" }, kids),
+      h("div", { class: "quick" }, zs.map(function (z) { return go("w" + z.zone, zs.length > 1 ? "Wasserwächter: " + String(z.name || "") : "Open Wasserwächter", "/wasserwaechter#" + encodeURIComponent(String(z.zone || ""))); }), d.room ? go("l", "Open Luftwächter", "/luftwaechter") : null));
+    if (had) { var again = box.querySelector('[data-f="' + had + '"]'); if (again) again.focus(); }
+  }
+  function familyEl(x) {
+    if (!isActive(x.g)) return null;
+    var box = h("section", { class: "sec", id: "family", "aria-live": "polite", hidden: true });
+    box.planting = x; setTimeout(paintFamily, 0);
+    return box;
+  }
   var liveTimer = null;
-  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; updateRender(); paintLive(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
+  function onStates() { if (liveTimer) return; liveTimer = setTimeout(function () { liveTimer = null; updateRender(); paintLive(); paintFamily(); mascotRender(state.phase === "ready" ? state.plants : []); }, 1000); }
 
   /* ---- foot of the page: backup, own window, links ---- */
   function footRender() {
@@ -2622,6 +2707,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Get a warning", ["Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.", "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention."], "goals"],
     ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "To try it at once, close the settings and tap Ask the AI."], "ai"],
     ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],
+    ["Let Wasserwächter help", ["In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.", "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.", "After the harvest the zone goes quiet by itself."], ""],
+    ["Guard a drying harvest", ["Set the status of the planting to Drying.", "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you."], "goals"],
     ["Be reminded of feeding", ["Enter every how many days you feed. The counter starts with the last feeding you logged with Fed again."], "feed"],
     ["Set day 1, flowering or harvest", ["The day counter and the harvest window come from these dates."], "plant"],
     ["Let the family see it", ["In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.", "Changing things stays with administrators."], ""]];
@@ -3551,6 +3638,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       h("span", { class: "ht" }, h("b", { text: HEALTH[q.level] }), small ? null : q.text ? h("span", { class: "hx", text: String(q.text) }) : null, small || !q.tip || old ? null : h("span", { class: "hx tip" }, h("b", { text: "Next step" }), " ", String(q.tip)),
         small ? null : h("span", { class: "small", raw: (q.by === "AI" ? tx("Judged by AI") : tx("Judged by you")) + (q.date ? " · " + fmtDate(q.date) : "") + (old ? " · " + t("{a} days old", age) : "") })));
   }
+  function isGrowing(g) { return isActive(g) && !/(drying|storage|curing|final check)/i.test(String(g.status || "")); }
   /* The guardian's mood: overdue feeding or dry soil worries him, something due today makes him alert. */
   function mascotRender(all) {
     var lv = "neutral", rank = { neutral: 0, good: 1, fair: 2, poor: 3 }, up = function (v) { if (rank[v] > rank[lv]) lv = v; }, st = host.states();
@@ -3558,7 +3646,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       var due = feedDue(x.g), en = obj(x.g.entities), soil = st[en.moist], q = healthOf(x.g), a = q && healthAge(q); up("good");
       if (q && (a == null || a <= 3) && rank[q.level]) up(q.level);
       if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
-      if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && Number(soil.state) < en.waterLine) up("poor");
+      if (soil && num(en.waterLine) && isFinite(Number(soil.state)) && soil.state !== "" && isGrowing(x.g) && Number(soil.state) < en.waterLine) up(arr(family(x).water).some(function (z) { return obj(z).probe === en.moist; }) ? "fair" : "poor");
+      familyList(x).forEach(function (i) { up(i.lv); });
       ["temp", "hum", "vpd", "tank"].forEach(function (k) { if (offGoal(goalOf(x.g, k), st[en[k]])) up("fair"); });
     });
     mood(state.phase === "ready" ? lv : state.phase === "loading" ? "neutral" : "unknown");

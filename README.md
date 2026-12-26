@@ -81,7 +81,14 @@ Each running planting is a device with three entities. They disappear when the p
 |---|---|---|
 | Health | good, fair, poor, or unknown when the verdict is older than three days | reason, next_step, judged_by, judged_on |
 | Day | days since day 1 | |
-| Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, feed_overdue, health_poor |
+| Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, drying_humid, feed_overdue, health_poor; phase; water and drying |
+
+## With the other guardians
+Each app works alone. Together they do more:
+- **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** choose the planting in the settings of its zone. Its warnings appear at the plant, dry soil is reported only once, every watering goes into the care log, and after the harvest the zone goes quiet.
+- **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** while a harvest dries, its room tells Blattwächter how humid the air is and what to do about it.
+
+For developers: [the common language](docs/FAMILY.md).
 
 ## Blueprints
 | Blueprint | What it does |
