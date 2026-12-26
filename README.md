@@ -91,6 +91,8 @@ Each app works alone. Together they do more:
 
 For developers: [the common language](docs/FAMILY.md).
 
+> **What do you think?** One app above all three guardians, with one “Do now” list for the whole house: so far only an idea. Look at the preview and tell me with one click if you would use it: [stasiak.net](https://www.stasiak.net/#hauswaechter). It would cost a small amount; the three guardians stay free.
+
 ## Blueprints
 | Blueprint | What it does |
 |---|---|
