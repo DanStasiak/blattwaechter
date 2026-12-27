@@ -55,6 +55,7 @@
       }
     }
   };
+  document.documentElement.toggleAttribute("data-own", Boolean(bridge.ownWindow));
   function theme() { document.documentElement.setAttribute("data-theme", bridge.dark ? "dark" : "light"); }
   bridge.onTheme = theme; theme();
 })();
