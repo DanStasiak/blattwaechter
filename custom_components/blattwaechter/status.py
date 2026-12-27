@@ -21,6 +21,21 @@ PHASES = (
     ("storage", re.compile(r"storage|curing|final check", re.IGNORECASE)),
 )
 HEALTH_DAYS = 3
+# How a plant looks while it grows. The page and the cards draw it.
+GROWTH = ("seedling", "young", "stretch", "flower", "bud", "ripe")
+GROWTH_WORDS = (
+    ("ripe", re.compile(r"\bripe\b|\bready\b|\bflush|erntereif", re.IGNORECASE)),
+    ("bud", re.compile(r"\bbud|knosp|fruit|frucht|swell|ripening", re.IGNORECASE)),
+    ("stretch", re.compile(r"stretch|streck", re.IGNORECASE)),
+    ("flower", re.compile(r"flower|bloom|blüte|blüht", re.IGNORECASE)),
+    (
+        "seedling",
+        re.compile(r"seedling|germinat|keim|sprout|rooted|cutting|steckling", re.I),
+    ),
+)
+SEEDLING_DAYS = 14
+FLOWER_DAYS = 21
+GROWTH_AI_DAYS = 7
 RANGED = ("temp", "hum", "vpd", "tank")
 
 
@@ -78,6 +93,39 @@ def day_count(planting: dict[str, Any], today: date) -> int | None:
     """Day 1 is the first day."""
     start = parse_day((planting.get("clock") or {}).get("day1"))
     return (today - start).days + 1 if start and start <= today else None
+
+
+def growth(planting: dict[str, Any], today: date) -> str | None:
+    """The growth stage: chosen, reached, seen by the AI, or worked out. None once harvested."""
+    if phase(planting) != "growing":
+        return None
+    if planting.get("growth") in GROWTH:
+        return planting["growth"]
+    clock = planting.get("clock") if isinstance(planting.get("clock"), dict) else {}
+    harvest = clock.get("harvest") if isinstance(clock.get("harvest"), dict) else {}
+    if (start := parse_day(harvest.get("from"))) and start <= today:
+        return "ripe"
+    seen = planting.get("growthAi")
+    if isinstance(seen, dict) and seen.get("stage") in GROWTH:
+        made = parse_day(seen.get("date"))
+        if made and 0 <= (today - made).days <= GROWTH_AI_DAYS:
+            return seen["stage"]
+    running = [
+        str(row.get("name") or "")
+        for row in clock.get("phases") or []
+        if isinstance(row, dict)
+        and not row.get("to")
+        and (begun := parse_day(row.get("from")))
+        and begun <= today
+    ]
+    for text in (*running[-1:], str(planting.get("status") or "")):
+        for name, words in GROWTH_WORDS:
+            if words.search(text):
+                return name
+    if (flower := parse_day(clock.get("flower"))) and flower <= today:
+        return "flower" if (today - flower).days < FLOWER_DAYS else "bud"
+    day = day_count({"clock": clock}, today)
+    return "seedling" if day and day <= SEEDLING_DAYS else "young"
 
 
 def health(planting: dict[str, Any], today: date) -> dict[str, Any] | None:

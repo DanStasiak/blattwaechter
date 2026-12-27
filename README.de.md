@@ -31,6 +31,7 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 
 ## Was es kann
 - **Ein Wächter mit Launen:** Er lächelt, wenn alles gut ist, wird aufmerksam, wenn heute gedüngt werden muss, und lässt die Blätter hängen, wenn dich eine Pflanze braucht.
+- **Wachstumsstufen als Bild:** Keimling, Jungpflanze, Streckung, Blüte, Knospen oder Früchte, erntereif. Du siehst auf einen Blick, wo deine Pflanze steht.
 - **Sorten:** Samentüten mit Restbestand, Shop, Angaben, Merkmalen, Notizen und Wunschliste.
 - **Pflanzungen:** je eine Seite mit Tageszähler, Erntefenster, Wachstum, Trocknung, Lagerung und Ergebnis.
 - **Zielbereiche:** für Temperatur, Luftfeuchte, VPD und Wassertank. Werte außerhalb werden markiert, und der Wächter wird aufmerksam.
@@ -40,6 +41,28 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 - **Fotos:** hochladen oder mit der Kamera aufnehmen. Orts- und Kameradaten werden vorher entfernt.
 - **Ausrüstung:** was du hast und welche Pflanzung es nutzt.
 - **Sichere Kopie:** eine kleine Datei über eine Pflanzung zum Weitergeben, ohne Orte, Preise oder Sensoren. Schalte dafür neben der Suche die **Teilen-Ansicht** ein und öffne die Pflanzung.
+
+## Auf deinen Dashboards
+Blattwächter hat seine eigene Seite und passt außerdem auf jede Seite deines Home Assistant. Bearbeite ein Dashboard, füge eine Karte hinzu, nimm **Blattwächter** und wähle eine Pflanzung.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/cards-de.webp" width="820" alt="Die Karten von Blattwächter, Wasserwächter und Luftwächter auf einem Dashboard"></p>
+
+Die Karte zeigt die Live-Kamera, das letzte Foto oder den Zeitraffer, die Wachstumsstufe als Zeichnung, die Ernte, das Urteil der KI, das Klima mit kleinen Kurven, das nächste Düngen und deine Geräte. Tippe auf einen Wert für den Verlauf oder auf den Namen, um die App zu öffnen. Ohne Pflanzung zeigt sie alles, was gerade wächst.
+
+**Drei Wächter, eine Karte.** Mit [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) und [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) bekommt die Karte die Reiter **Pflanze**, **Wasser** und **Luft**. Jeder Wächter hat auch eine eigene Karte.
+
+```yaml
+type: custom:blattwaechter-card
+planting: tomato.g1   # Id oder Name; weglassen für die Kurzform
+# picture: false   stage: false   verdict: false   climate: false
+# family: false    devices: false  tabs: false     language: de
+```
+
+Dürfen nur Administratoren das Tagebuch sehen, bleibt die Karte für alle anderen leer.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/stages-de.webp" width="760" alt="Die sechs Wachstumsstufen: Keimling, Jungpflanze, Streckung, Blüte, Knospen oder Früchte, erntereif"></p>
+
+**Die Wachstumsstufe** reicht von Keimling, Jungpflanze und Streckung bis Blüte, Knospen oder Früchte und erntereif. Blattwächter findet sie über das Erntefenster, das Foto der täglichen KI-Prüfung, den Namen der aktuellen Phase und das Blütedatum. Stimmt sie nicht? Wähle sie selbst unter Einstellungen und Sensoren.
 
 ## Auf dem Desktop
 Wähle unten auf der Seite **In eigenem Fenster öffnen**. Das Tagebuch füllt dann ein eigenes Fenster, ohne die Seitenleiste von Home Assistant.

@@ -32,6 +32,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
 
 from custom_components.blattwaechter.ai import async_daily, facts
 from custom_components.blattwaechter.series import build, vpd_kpa
+from custom_components.blattwaechter.status import growth
 from custom_components.blattwaechter.store import JournalError
 
 from .conftest import DOMAIN, JPEG
@@ -743,7 +744,7 @@ async def test_a_waiting_check_does_not_hold_up_a_stop(hass, entry, freezer):
     _daily(hass, [])
     with patch(PICTURE, side_effect=HomeAssistantError("x")) as camera:
         now = dt_util.now().replace(hour=12, minute=5, second=0, microsecond=0)
-        now += timedelta(days=1)
+        now += timedelta(days=1, seconds=1)
         freezer.move_to(now)
         async_fire_time_changed(hass, now)
         for _ in range(5):
@@ -751,6 +752,111 @@ async def test_a_waiting_check_does_not_hold_up_a_stop(hass, entry, freezer):
         assert camera.call_count == 1
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
+
+
+async def test_card_data(hass, entry, hass_ws_client):
+    """The card gets the running plantings in short, and again after a change."""
+    journal = hass.data[DOMAIN]
+    grow = {
+        "gid": "g1", "title": "Balcony", "status": "Growing",
+        "entities": {"moist": "sensor.soil"}, "clock": {"day1": "2026-11-01"},
+        "care": [
+            {"kind": "feed", "date": "2026-12-01", "litres": 1},
+            {"kind": "water", "date": "2026-12-09", "litres": 2},
+            {"kind": "feed", "date": "2026-12-08", "litres": 2},
+        ],
+        "entries": [{"date": "2026-12-01", "text": "old"}, "broken"],
+        "stages": {"grow": {"entries": [{"date": "2026-12-05", "text": "x" * 900}]}},
+        "weights": {"rows": []},
+    }  # fmt: skip
+    photos = [
+        {"kind": "grow", "gid": "g1", "date": "2026-12-02", "id": "b" * 32},
+        {"kind": "grow", "gid": "g2", "date": "2026-12-09", "id": "c" * 32},
+        {"kind": "pack", "date": "2026-12-10", "id": "d" * 32},
+    ]
+    words = [{"en": "Balcony", "de": "Balkon"}, {"en": "unused", "de": "egal"}]
+    done = {"gid": "g2", "title": "Over", "status": "Finished"}
+    journal.write(
+        "plants",
+        "tomato",
+        {"name": "Tomato", "grows": [grow, done], "photos": photos, "tr": words},
+    )
+    ws = await hass_ws_client(hass)
+    await ws.send_json_auto_id({"type": "blattwaechter/plantings"})
+    assert (await ws.receive_json())["success"]
+    (item,) = (await ws.receive_json())["event"]["plantings"]
+    assert (item["key"], item["name"], item["phase"]) == ("tomato.g1", "Tomato", "growing")
+    assert item["feed"]["date"] == "2026-12-08"
+    assert item["photo"]["id"] == "b" * 32
+    assert item["entry"]["date"] == "2026-12-05"
+    assert len(item["entry"]["text"]) == 600
+    assert item["words"] == {"Balcony": {"de": "Balkon"}}
+    assert not {"weights", "entries", "care", "stages"} & set(item)
+    journal.write("equipment", "lamp", {"name": "Lamp"})
+    journal.delete("plants", "tomato")
+    assert (await ws.receive_json())["event"]["plantings"] == []
+
+
+def test_growth_stage():
+    """What the owner chose comes first, then the harvest, the photo, the words, the dates."""
+    today = date(2026, 12, 27)
+
+    def stage(status="Growing", **more):
+        return growth({"status": status, **more}, today)
+
+    def phases(name, **more):
+        old = {"name": "Seedling", "from": "2026-10-01", "to": "2026-10-20"}
+        return {"phases": [old, {"name": name, "from": "2026-10-21"}], **more}
+
+    assert stage() == "young"
+    assert stage(clock={"day1": "2026-12-20"}) == "seedling"
+    assert stage(clock=phases("Re-veg 18/6", day1="2026-10-01")) == "young"
+    assert stage(clock=phases("Stretch")) == "stretch"
+    assert stage(clock=phases("Fruiting")) == "bud"
+    assert stage("Already growing") == "young"
+    assert stage("Flowering") == "flower"
+    assert stage(clock={"flower": "2026-12-20"}) == "flower"
+    assert stage(clock={"flower": "2026-11-20"}) == "bud"
+    assert stage(clock={"harvest": {"from": "2026-12-27"}}) == "ripe"
+    seen = {"stage": "stretch", "date": "2026-12-26"}
+    assert stage(growthAi=seen) == "stretch"
+    assert stage(growthAi={**seen, "date": "2026-12-01"}) == "young"
+    assert stage(growthAi={**seen, "stage": "tree"}, clock="broken") == "young"
+    assert stage(growthAi=seen, growth="flower") == "flower"
+    assert stage("Drying", growth="flower") is None
+
+
+async def test_ai_tells_the_growth_stage(hass, entry):
+    _daily(hass, [{"level": "good", "reason": "Fine", "stage": "flower"}])
+    with patch(PICTURE, return_value=Image("image/jpeg", JPEG)):
+        await async_daily(hass, hass.data[DOMAIN])
+    planting, _ = _grow(hass)
+    assert planting["growthAi"]["stage"] == "flower"
+    await hass.async_block_till_done()
+    found = [s for s in hass.states.async_all() if "growth" in s.attributes]
+    assert [s.attributes["growth"] for s in found] == ["flower"]
+
+
+async def test_card_data_needs_rights(
+    hass, entry, hass_ws_client, hass_read_only_access_token
+):
+    hass.data[DOMAIN].admin_only = True
+    ws = await hass_ws_client(hass, hass_read_only_access_token)
+    await ws.send_json_auto_id({"type": "blattwaechter/plantings"})
+    assert (await ws.receive_json())["error"]["code"] == "unauthorized"
+
+
+def test_card_is_complete():
+    """The card has every text in both languages and is offered to the dashboards."""
+    folder = Path(__file__).parents[1] / "custom_components" / DOMAIN
+    card = (folder / "frontend/card.js").read_text()
+    assert "card.js?v={VERSION}" in (folder / "__init__.py").read_text()
+    assert "export { FAM }" in (folder / "frontend/panel.js").read_text()
+    texts = card.split("const T = {", 1)[1].split("\n};", 1)[0]
+    pairs = dict(re.findall(r'(\w+): \["[^"]*", "([^"]*)"\]', texts))
+    assert all(pairs.values())
+    used = set(re.findall(r'this\.t\("(\w+)"', card))
+    assert used - set(pairs) - {"c_", "r_"} == set()
 
 
 def test_help_is_translated():

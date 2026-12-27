@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from . import ai
+from .card import summary
 from .const import (
     COLLECTIONS,
     CONF_ADMIN_ONLY,
@@ -108,6 +109,21 @@ def ws_subscribe(hass, journal, connection, msg):
     connection.subscriptions[msg["id"]] = journal.listen(changed)
     connection.send_result(msg["id"])
     connection.send_event(msg["id"], {"all": journal.all(wanted)})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "blattwaechter/plantings"})
+@_command(write=False)
+def ws_plantings(hass, journal, connection, msg):
+    """The running plantings in short, for the card. Sent again on every change."""
+
+    @callback
+    def changed(collection: str, *_: Any) -> None:
+        if collection == "plants":
+            connection.send_event(msg["id"], {"plantings": summary(journal)})
+
+    connection.subscriptions[msg["id"]] = journal.listen(changed)
+    connection.send_result(msg["id"])
+    changed("plants")
 
 
 @websocket_api.websocket_command(
@@ -402,6 +418,7 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         ws_info,
         ws_subscribe,
+        ws_plantings,
         ws_get,
         ws_write,
         ws_delete,

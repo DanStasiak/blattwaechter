@@ -41,6 +41,7 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 
 ## What it does
 - **A guardian with moods:** he smiles when all is well, looks alert when feeding is due today, and lets his leaves hang when a plant needs you.
+- **Growth stages as a picture:** seedling, young plant, stretching, flowering, buds or fruit, ready to harvest. You see at a glance where your plant is.
 - **Varieties:** seed packs with what is left in them, shop, facts, tags, notes and a wishlist.
 - **Plantings:** one page each, with a day counter, harvest window, growing, drying, storage and result.
 - **Target ranges:** set them for temperature, humidity, VPD and the water tank. Values outside are marked and the guardian looks alert.
@@ -54,6 +55,28 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 | Charts | Shelf | Phone, dark, German |
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/charts.webp" width="330" alt="Charts"> | <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/shelf.webp" width="330" alt="Shelf"> | <img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/phone-dark-de.webp" width="150" alt="Phone"> |
+
+## On your dashboards
+Blattwächter has its own page, and it also fits into any page of your Home Assistant. Edit a dashboard, add a card, pick **Blattwächter** and choose a planting.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/cards.webp" width="820" alt="The cards of Blattwächter, Wasserwächter and Luftwächter on a dashboard"></p>
+
+The card shows the live camera, the last photo or the time-lapse, the growth stage as a drawing, the harvest, the verdict of the AI, the climate with small curves, the next feeding and your devices. Tap a value for its history, or the name to open the app. Without a planting it lists everything that is growing.
+
+**Three guardians, one card.** With [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) the card gets the tabs **Plant**, **Water** and **Air**. Each guardian also has a card of its own.
+
+```yaml
+type: custom:blattwaechter-card
+planting: tomato.g1   # id or name; leave out for the short list
+# picture: false   stage: false   verdict: false   climate: false
+# family: false    devices: false  tabs: false     language: de
+```
+
+If only administrators may see the journal, the card is empty for everybody else.
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/stages.webp" width="760" alt="The six growth stages: seedling, young plant, stretching, flowering, buds or fruit, ready to harvest"></p>
+
+**The growth stage** goes from seedling, young plant and stretching to flowering, buds or fruit and ready to harvest. It is found from the harvest window, the photo of the daily AI check, the name of the current phase and the flowering date. Wrong? Choose it yourself under Settings and sensors.
 
 ## On the desktop
 At the bottom of the page choose **Open in its own window**. The journal then fills a window of its own, without the Home Assistant sidebar.

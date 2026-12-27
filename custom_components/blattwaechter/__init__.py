@@ -98,6 +98,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(URL_STATIC, str(Path(__file__).parent / "frontend"), False)]
     )
+    # The card for dashboards. It loads the shared look only where a card is shown.
+    frontend.add_extra_js_url(hass, f"{URL_STATIC}/card.js?v={VERSION}")
 
     def loaded() -> Journal:
         if (journal := hass.data.get(DOMAIN)) is None:

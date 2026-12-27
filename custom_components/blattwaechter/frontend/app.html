@@ -506,8 +506,9 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
 .hhead { position: sticky; top: -20px; z-index: 2; display: flex; align-items: center; justify-content: space-between; background: var(--surface); margin: -20px -20px 0; padding: 16px 20px 8px; } .hhead .dt { margin: 0; } .hx-close { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--tint); color: var(--ink); font-size: 1.05rem; cursor: pointer; }
 .help h4 { margin: 12px 0 0; font: 700 1.12rem/1.2 var(--display); } .mean { border-top: 1px solid var(--line); padding-top: 10px; } .mean h5 { margin: 0; font-size: 1rem; } .mean h5 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
 .dlg .savebar { position: sticky; bottom: -20px; z-index: 2; background: var(--surface); margin: 0 -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+.morebtn{border:0;background:none;padding:4px 0;margin:0;font:inherit;font-weight:600;color:var(--plum);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 </style>
-<script src="host.js?v=0.10.0"></script>
+<script src="host.js?v=0.11.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-seeds" viewBox="0 0 24 24"><path d="M12 3c4 4 5.5 7 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10 8 7 12 3z"/><path d="M12 9v7"/></symbol><symbol id="i-grows" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z"/><path d="M12 15c0-3-2.5-5-7-5 0 3.5 2.5 5 7 5z"/></symbol><symbol id="i-shelf" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="13" rx="1.5"/><rect x="14" y="7" width="6" height="10" rx="1.5"/><path d="M3 20.5h18"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/></symbol><symbol id="i-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol><symbol id="i-k-space" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13z"/><path d="M12 3v18M12 12l-4 9M12 12l4 9"/></symbol><symbol id="i-k-light" viewBox="0 0 24 24"><path d="M4 8h16l-2 4H6z"/><path d="M12 3v5M8 16l-1 4M12 16v4M16 16l1 4"/></symbol><symbol id="i-k-air" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 10c-3-2-3-7 1-7 3 0 3 4 .5 7M13.8 12.5c3.5-1 7 2 5 5-1.5 2.5-5 .5-6.3-3.2M10.3 13.2C8.5 16.5 4 17 3 14c-1-3 3-4.3 6.8-2.7"/></symbol><symbol id="i-k-water" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol><symbol id="i-k-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-k-sense" viewBox="0 0 24 24"><path d="M12 13V4M9 7l3-3 3 3"/><path d="M5 13h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/></symbol><symbol id="i-k-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2.5"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></symbol><symbol id="i-k-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7z"/><path d="M4 6h16v3H4z"/></symbol><symbol id="i-k-cure" viewBox="0 0 24 24"><path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M8 3h8v4H8zM7 12h10"/></symbol><symbol id="i-k-care" viewBox="0 0 24 24"><path d="M6 3h12v14H6z"/><path d="M12 3V1M9 8h.01M14 7h.01M11 12h.01M15 13h.01"/></symbol><symbol id="l-oval" viewBox="0 0 100 100"><path d="M50 4C74 20 82 44 70 64 64 73 57 77 52 79V98H48V79C43 77 36 73 30 64 18 44 26 20 50 4Z"/></symbol><symbol id="l-round" viewBox="0 0 100 100"><path d="M48 98V62C36 72 16 68 10 54 4 40 14 28 27 29 24 14 36 4 50 4S76 14 73 29C86 28 96 40 90 54 84 68 64 72 52 62V98Z"/></symbol><symbol id="l-fern" viewBox="0 0 100 100"><path d="M50 2C57 10 58 18 53 25 64 18 74 20 80 28 70 36 60 37 53 33V44C66 35 80 38 88 48 76 58 62 58 53 52V64C64 56 76 58 82 66 72 76 60 76 53 71V98H47V71C40 76 28 76 18 66 24 58 36 56 47 64V52C38 58 24 58 12 48 20 38 34 35 47 44V33C40 37 30 36 20 28 26 20 36 18 47 25 42 18 43 10 50 2Z"/></symbol></svg>
@@ -623,6 +624,13 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Close": "Schließen",
     "Open photo: {a}": "Foto öffnen: {a}",
     "Growing": "Wachstum",
+    "Growth stage": "Wachstumsstufe",
+    "The picture of the plant follows it. Automatic uses the harvest window, what the AI sees in the photo, the name of the current phase and the flowering date.": "Das Bild der Pflanze richtet sich danach. Automatisch nutzt das Erntefenster, das, was die KI im Foto sieht, den Namen der aktuellen Phase und das Blütedatum.",
+    "Put a card on a dashboard": "Eine Karte aufs Dashboard legen",
+    "Open any dashboard, tap the pencil, then Add card. Search for Blattwächter.": "Öffne ein Dashboard, tippe auf den Stift und dann auf Karte hinzufügen. Suche nach Blattwächter.",
+    "Choose a planting and save. The card shows the camera, the day, the verdict of the AI, the climate and the next feeding.": "Wähle eine Pflanzung und speichere. Die Karte zeigt Kamera, Tag, Urteil der KI, Klima und das nächste Düngen.",
+    "With Wasserwächter and Luftwächter it gets two more tabs: Water and Air. All three then share one card.": "Mit Wasserwächter und Luftwächter bekommt sie zwei weitere Reiter: Wasser und Luft. Alle drei teilen sich dann eine Karte.",
+    "Leave the planting empty and the card lists everything that is growing.": "Lass die Pflanzung leer, dann zeigt die Karte alles, was gerade wächst.",
     "Drying": "Trocknung",
     "Storage": "Lagerung",
     "Result": "Ergebnis",
@@ -998,7 +1006,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Last feed {a}": "Letzte Düngung {a}",
     "next feed about {a}": "nächste Düngung etwa {a}",
     "Earlier entries ({a})": "Frühere Einträge ({a})",
-    "Read the rest": "Weiterlesen",
+    "Read more": "Weiterlesen",
+    "Show less": "Weniger zeigen",
     "Log a feed or watering": "Düngung oder Gießen eintragen",
     "Litres of water": "Liter Wasser",
     "Dose, ml per litre": "Dosis, ml pro Liter",
@@ -1648,13 +1657,18 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     return has.call(BASIS, b) ? h("span", { class: "badge b-" + b, text: BASIS[b] }) : null;
   }
   /* One entry: long text shows its first lines, the rest folds away. */
+  var openText = {};
   function entryBody(e) {
     e = obj(e);
     var full = tx(String(e.text || "")), b = basisEl(e), cut = 360;
     if (full.length <= cut + 80) return h("span", null, b, full);
     var head = full.slice(0, cut), sp = head.lastIndexOf(" ");
     if (sp > 220) head = head.slice(0, sp);
-    return h("span", null, b, head + "… ", h("details", { class: "more" }, h("summary", { text: "Read the rest" }), full.slice(head.length).trim()));
+    var key = String(e.date || "") + full.slice(0, 80), body = h("span"), btn = h("button", { class: "morebtn", type: "button", onclick: function () { if (openText[key]) delete openText[key]; else openText[key] = true; paint(); btn.focus({ preventScroll: true }); } });
+    /* One running text: the button stands at its end and changes from Read more to Show less. */
+    function paint() { var on = !!openText[key]; body.textContent = (on ? full : head.replace(/[\s.,;:]+$/, "") + " …") + " "; btn.textContent = tx(on ? "Show less" : "Read more"); btn.setAttribute("aria-expanded", String(on)); }
+    paint();
+    return h("span", null, b, body, btn);
   }
   function entriesEl(list, keep) {
     var src = arr(list).map(function (e, i) { return { e: obj(e), i: i }; });
@@ -2123,6 +2137,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var links = [["sec-care", "Feeding", careRows(g).length], ["sec-gear", "Gear", gearOf(s.id + "." + x.gid).length], ["sec-tent", "Climate", !state.share && (function () { var en = obj(g.entities); return isActive(g) && (arr(en.more).length || ENT.some(function (e) { return en[e[0]]; })); })()], ["sec-sensors", "Sensors", !state.share && sd && obj(sd.hourly).n], ["sec-log", "Log", true], ["sec-weights", "Weights", arr(obj(g.weights).rows).length], ["sec-add", "Add", forms && !act]].filter(function (l) { return l[2]; });
     if (links.length > 1) rec.append(h("div", { class: "jump", role: "group", "aria-label": "Jump to" }, links.map(function (l) {
       return h("button", { class: "chip", type: "button", text: l[1], onclick: function () { var e = $(l[0]); if (e) e.scrollIntoView({ block: "start" }); } }); })));
+    var gs = String(family(x).growth || ""), sh = gs && act ? host.strip(gs, state.lang) : "";
+    if (sh) { var gb = h("section", { class: "sec" }, h("h3", { text: "Growth stage" })), gi = h("div"); gi.innerHTML = sh; gb.append(gi); rec.append(gb); }
     var ck = clockEl(g);
     if (ck) rec.append(ck);
 
@@ -2448,6 +2464,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       fields: [
         { sec: "The planting", key: "plant", sum: growLabel(g) },
         { id: "title", label: "Name of the planting", value: g.title }, { id: "status", label: "Status", type: "select", value: g.status, options: stat.map(function (v) { return [v, v]; }) },
+        { id: "growth", label: "Growth stage", hint: "The picture of the plant follows it. Automatic uses the harvest window, what the AI sees in the photo, the name of the current phase and the flowering date.", type: "select", value: g.growth || "", options: [["", g.growth || !family(x).growth ? tx("Automatic") : t("{a} (automatic)", obj(host.stages())[family(x).growth][state.lang === "de" ? 1 : 0])]].concat(Object.keys(host.stages()).map(function (k) { return [k, host.stages()[k][state.lang === "de" ? 1 : 0]]; })) },
         { id: "where", label: "Where (raised bed, pot, greenhouse)", value: g.where },
         { id: "room", label: "Room", hint: "Automatic takes the room of your sensors. Rooms marked Luftwächter are watched by it: there it gives airing advice that is good for plants. A drying harvest has a field of its own under Limits and warnings.", type: "select", value: g.room || "", options: places },
         { id: "day1", label: "Day 1", type: "date", value: c.day1 }, { id: "approx", label: "Day 1 is an estimate", type: "checkbox", value: c.approx },
@@ -2502,6 +2519,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           var rg = {};
           GOALS.concat([["tank"]]).forEach(function (k) { var lo = v["r-" + k[0] + "-lo"], hi = v["r-" + k[0] + "-hi"], o = {}; if (lo != null) o.lo = lo; if (hi != null) o.hi = hi; if (lo != null && hi != null && lo > hi) { o.lo = hi; o.hi = lo; } if (lo != null || hi != null) rg[k[0]] = o; });
           if (v["r-dhum-hi"] != null) rg.dhum = { hi: v["r-dhum-hi"] };
+          if (v.growth) q.growth = v.growth; else delete q.growth;
           if (v.room) q.room = v.room; else delete q.room;
           if (v.dryroom) q.dryRoom = v.dryroom; else delete q.dryRoom;
           if (Object.keys(rg).length) q.ranges = rg; else delete q.ranges;
@@ -2786,6 +2804,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Change which sensor is used", ["Open the plant and tap Change sensors next to Climate now.", "Find the line, for example Air temperature. It shows the sensor used now and its value.", "Tap Change, type a part of the name, pick the right one and save."], "sensors"],
     ["Add a sensor or a camera", ["In the same list, tap Choose at the line that says Not set.", "Type a part of its name, for example tent or balcony. Pick it, check the value, save.", "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first."], "sensors"],
     ["Show and switch a lamp, fan or humidifier", ["Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.", "After saving it appears under Climate now. Tap it there to switch it."], "sensors"],
+    ["Put a card on a dashboard", ["Open any dashboard, tap the pencil, then Add card. Search for Blattwächter.", "Choose a planting and save. The card shows the camera, the day, the verdict of the AI, the climate and the next feeding.", "With Wasserwächter and Luftwächter it gets two more tabs: Water and Air. All three then share one card.", "Leave the planting empty and the card lists everything that is growing."], ""],
     ["Get a warning", ["Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.", "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention."], "goals"],
     ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "Each check goes into the log with its picture. You can switch that off there.", "To try it at once, close the settings and tap Ask the AI.", "With a linked zone the AI also sees the last waterings and the air of the room."], "ai"],
     ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],

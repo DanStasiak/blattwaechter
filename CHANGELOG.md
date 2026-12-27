@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0
+- **New: a card for your dashboards.** Edit any dashboard, add a card, pick Blattwächter and choose the planting. It shows the camera, the last photo or the time-lapse, the day, the harvest, the verdict of the AI, the climate with small curves, the next feeding and your devices. Without a planting it lists everything that is growing.
+- **Three guardians, one card.** With Wasserwächter 0.7 and Luftwächter 0.32 the card gets the tabs Plant, Water and Air. It shows only the ones you have.
+- **New: the growth stage as a picture.** Seedling, young plant, stretching, flowering, buds or fruit, ready to harvest: the drawing shows where your plant is, on the card and on its page. Blattwächter finds the stage from the harvest window, the photo of the daily AI check, the name of the current phase and the flowering date. You can also choose it yourself in the settings.
+- Long log entries open as one running text. The link stands at the end and changes from *Read more* to *Show less*.
+- The attention entity tells the stage as `growth`, for your own automations.
+- DE: **Neu: eine Karte für deine Dashboards.** Bearbeite ein Dashboard, füge eine Karte hinzu, nimm Blattwächter und wähle die Pflanzung. Sie zeigt die Kamera, das letzte Foto oder den Zeitraffer, den Tag, die Ernte, das Urteil der KI, das Klima mit kleinen Kurven, das nächste Düngen und deine Geräte. Ohne Pflanzung zeigt sie alles, was gerade wächst.
+- DE: **Drei Wächter, eine Karte.** Mit Wasserwächter 0.7 und Luftwächter 0.32 bekommt die Karte die Reiter Pflanze, Wasser und Luft. Sie zeigt nur die, die du hast.
+- DE: **Neu: die Wachstumsstufe als Bild.** Keimling, Jungpflanze, Streckung, Blüte, Knospen oder Früchte, erntereif: Die Zeichnung zeigt, wo deine Pflanze steht, auf der Karte und auf ihrer Seite. Blattwächter findet die Stufe über das Erntefenster, das Foto der täglichen KI-Prüfung, den Namen der aktuellen Phase und das Blütedatum. Du kannst sie in den Einstellungen auch selbst wählen.
+- DE: Lange Einträge im Log klappen als ein durchgehender Text auf. Der Link steht am Ende und wechselt von *Weiterlesen* zu *Weniger zeigen*.
+- DE: Die Entität Aufmerksamkeit nennt die Stufe als `growth`, für deine eigenen Automationen.
+
 ## 0.10.0
 - New: **choose the room of a planting**, under Settings and sensors, The planting. Luftwächter then gives airing advice that is good for the plants in that room, and the AI knows the air around the plant.
 - Blattwächter still finds the room by itself from the sensors and shows which one it found. Choose one only if it is wrong, or if the plant has no sensors. Rooms that Luftwächter watches are marked.

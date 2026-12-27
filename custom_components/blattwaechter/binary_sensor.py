@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import family
 from .const import DOMAIN
 from .entity import PlantingEntity, follow
-from .status import number, phase, reasons
+from .status import growth, number, phase, reasons
 from .store import Journal
 
 PARALLEL_UPDATES = 0
@@ -44,6 +44,7 @@ class AttentionSensor(PlantingEntity, BinarySensorEntity):
             "planting": self.key,
             "guardian": DOMAIN,
             "phase": stage,
+            "growth": growth(planting, self.today),
             "water_line": number((planting.get("entities") or {}).get("waterLine")),
             "room": family.room(hass, planting),
             "water": [

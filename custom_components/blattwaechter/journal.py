@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from .status import phase
+from .status import GROWTH, phase
 from .store import Journal, JournalError
 
 STAGES = ("grow", "dry", "cure", "quality")
@@ -65,8 +65,9 @@ def set_health(
     text: str,
     by: str,
     tip: str = "",
+    growth: str | None = None,
 ) -> None:
-    """Store how a planting is doing."""
+    """Store how a planting is doing, and the growth stage the AI saw."""
     if level not in HEALTH:
         raise JournalError("invalid_argument", "Unknown level")
     plant_id, plant, index = find_planting(journal, key)
@@ -76,6 +77,8 @@ def set_health(
     plant["grows"][index]["health"] = health
     if by == "AI":
         plant["grows"][index].pop("aiFault", None)
+    if growth in GROWTH:
+        plant["grows"][index]["growthAi"] = {"stage": growth, "date": date}
     journal.write(
         "plants", plant_id, {"grows": plant["grows"], "updatedAt": date}, merge=True
     )

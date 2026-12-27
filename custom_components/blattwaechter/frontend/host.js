@@ -26,6 +26,7 @@
     onStates: function (cb) { bridge.onStates = cb; },
     onHelp: function (cb) { bridge.onHelp = cb; },
     onLang: function (cb) { bridge.onLang = cb; },
+    stages: function () { return bridge.stages || {}; }, strip: function (s, l) { return bridge.strip ? bridge.strip(s, l) : ""; },
     level: function (v) { bridge.level(v); },
     info: function () { return bridge.ws({ type: "blattwaechter/info" }); },
     askAi: function (key) { return bridge.ws({ type: "blattwaechter/ai_check", planting: key }).catch(fail); },
