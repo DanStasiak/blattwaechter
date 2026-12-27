@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+- **One family, one look.** Blattwächter, Wasserwächter and Luftwächter now look and work like one app: the same header, cards, buttons, windows, fonts and status words. Each keeps its own colour: green for plants, blue for water, violet for air.
+- **A bar at the top** takes you from one guardian to the next. It shows only the ones you have installed. The small faces tell you how things stand there, and a dot means: have a look.
+- **One language for all.** Choose EN or DE in the bar, and all guardians in this browser follow. Help is always at the right end of the bar.
+- The language flags and the question mark moved from the page into the bar.
+- DE: **Eine Familie, ein Aussehen.** Blattwächter, Wasserwächter und Luftwächter sehen jetzt aus wie eine App und bedienen sich auch so: gleicher Kopf, gleiche Karten, Knöpfe, Fenster, Schriften und Worte für den Zustand. Jeder behält seine Farbe: Grün für Pflanzen, Blau für Wasser, Violett für Luft.
+- DE: **Eine Leiste oben** bringt dich von einem Wächter zum nächsten. Sie zeigt nur die, die du installiert hast. Die kleinen Gesichter sagen, wie es dort steht, und ein Punkt heißt: Schau mal nach.
+- DE: **Eine Sprache für alle.** Wähle EN oder DE in der Leiste, und alle Wächter in diesem Browser folgen. Die Hilfe steht immer rechts in der Leiste.
+- DE: Die Sprachflaggen und das Fragezeichen sind von der Seite in die Leiste gewandert.
+
 ## 0.8.1
 - **Share view can no longer hide your buttons unnoticed.** While it is on, a bar stays in sight and says so. **Switch off** in the bar brings all buttons back and takes you to them.
 - **New answers in the help** (the question mark): how to open the settings of a planting, what to do when buttons are missing, how Share view works, and how to check that an update worked.

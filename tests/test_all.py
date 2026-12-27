@@ -452,6 +452,8 @@ def test_translations_match():
     version = json.loads((root / "manifest.json").read_text())["version"]
     changelog = (root.parents[1] / "CHANGELOG.md").read_text()
     assert f"## {version}\n" in changelog
+    # The page and its helper must come from the same version, or a browser mixes old and new.
+    assert f'src="host.js?v={version}"' in (root / "frontend/app.html").read_text()
 
 
 async def test_blueprints(hass):
@@ -752,3 +754,21 @@ def test_help_is_translated():
         lines = [s for s in re.findall(r'"([^"]*)"', block) if " " in s]
         assert len(lines) > 10
         assert [line for line in lines if line not in known] == []
+
+
+def _shared_block(folder: Path) -> str:
+    text = (folder / "panel.js").read_text()
+    return text.split("/* family:start", 1)[1].split("/* family:end */", 1)[0]
+
+
+def test_shared_look():
+    """The bar and the look of the three guardians: the parts it needs are all there."""
+    folder = Path(__file__).parents[1] / "custom_components" / DOMAIN / "frontend"
+    block = _shared_block(folder)
+    for app in ("blattwaechter", "wasserwaechter", "luftwaechter"):
+        assert f"[data-app={app}]" in block
+    for font in ("figtree", "gabarito"):
+        assert (folder / "fonts" / f"{font}-latin.woff2").is_file()
+        assert (folder / "fonts" / f"{font}-OFL.txt").is_file()
+    for mood in ("good", "fair", "poor", "unknown", "neutral"):
+        assert (folder / "mascot" / f"{mood}.svg").is_file()

@@ -50,14 +50,8 @@ p { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
 
-.lang { align-self: flex-end; display: flex; gap: 2px; margin-block: -8px -18px; }
-.flag { padding: 6px; border: 0; background: transparent; cursor: pointer; line-height: 0; opacity: 0.55; }
-.flag svg { display: block; width: 33px; height: 22px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
-.flag:hover { opacity: 1; }
-.flag[aria-pressed="true"] { opacity: 1; }
-.flag[aria-pressed="true"] svg { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--plum); }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
-.topacts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .topacts[hidden] { display: none; } .band .topacts .btn.alt { color: #F3FAEA; border-color: rgba(255,255,255,.55); background: transparent; } .rectop { margin: 14px 0; }
+.topacts { display: flex; flex-wrap: wrap; gap: 8px; } .topacts[hidden] { display: none; } .band .topacts .btn.alt { color: #F3FAEA; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5) !important; background: transparent; } .rectop { margin: 14px 0; }
 .top .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
 .tally { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
 .tally div { display: flex; flex-direction: column; }
@@ -350,14 +344,12 @@ details.stagefold[open] > summary .peek { display: none; }
   .kv dd { margin-bottom: 8px; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: no-preference) { .row, .chip, .growlink, .flag { transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease; } }
+@media (prefers-reduced-motion: no-preference) { .row, .chip, .growlink { transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease; } }
 
 /* ==== Seed packet look: deep leaf green, packet colours per plant, one orange accent ==== */
 body { overflow-x: clip; font-size: 16px; }
 .wrap { padding-top: 0; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); gap: 24px; }
 .band { background: var(--band); color: #F3FAEA; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 30px; display: flex; flex-direction: column; gap: 22px; }
-.band .lang { margin-block: 0 -30px; z-index: 1; } .flag svg { width: 28px; height: 19px; } .flag[aria-pressed="true"] svg { box-shadow: 0 0 0 2px var(--band), 0 0 0 4px #D4F07A; }
-.flag { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 h1 { font-weight: 800; font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1; max-width: 70%; }
 h2 { font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.05; }
 h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
@@ -502,10 +494,8 @@ html, body { margin: 0; }
 .askai { align-self: flex-start; }
 .health .tip b { font: 700 .95rem/1.3 var(--body, inherit); }
 button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer; min-height: 34px; text-align: left; } button.schip:hover { box-shadow: inset 0 0 0 1.5px var(--moss); } .schip .goal { color: var(--muted); font-size: .78rem; }
-.helpb { align-self: center; margin-right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font: 700 1rem var(--display); cursor: pointer; }
-.update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #D4F07A; color: #10281B; border-radius: 14px; padding: 10px 16px; margin: 0 170px 14px 0; font-weight: 600; } .update[hidden] { display: none; } .update a { color: inherit; } .update .btn { background: #10281B; color: #fff; }
-.help { display: flex; flex-direction: column; gap: 10px; } .help .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: .82rem; } .help .faces > span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .help details { border-top: 1px solid var(--line); padding-top: 10px; } .help summary { font-weight: 700; cursor: pointer; } .help p { margin: 6px 0; font-size: .95rem; } .help .links { display: flex; flex-wrap: wrap; gap: 14px; }
-@media (max-width: 640px) { .update { margin-right: 0; margin-top: 44px; } }
+.update { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #D4F07A; color: #10281B; border-radius: 14px; padding: 10px 16px; margin: 0; font-weight: 600; } .update[hidden] { display: none; } .update a { color: inherit; } .update .btn { background: #10281B; color: #fff; }
+.help { display: flex; flex-direction: column; gap: 10px; } .help .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: .82rem; } .help .faces > span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .help details { border-top: 1px solid var(--line); padding-top: 10px; } .help summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; } .help summary::-webkit-details-marker { display: none; } .help summary::before { content: "›"; font: 700 1.2rem var(--display); } .help details[open] > summary::before { transform: rotate(90deg); } .help p { margin: 6px 0; font-size: .95rem; } .help .links { display: flex; flex-wrap: wrap; gap: 14px; }
 .sect { border-top: 1px solid var(--line); padding-top: 10px; } .sect > summary { cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 6px 0; font-size: 1.08rem; list-style: none; } .sect > summary::before { content: "›"; font: 700 1.2rem var(--display); transition: transform .15s; } .sect[open] > summary::before { transform: rotate(90deg); } .sect > summary::-webkit-details-marker { display: none; } .sect > summary .small { margin-left: auto; } .sect > :not(summary) { margin-top: 12px; }
 .hint { display: block; font-size: .85rem; color: var(--muted); font-weight: 400; } .efield { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 14px; background: var(--tint); } .efield b { color: var(--ink); font-size: .98rem; }
 .erow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .enow { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; } .enow.ok { color: var(--moss); } .enow.none { color: var(--muted); font-weight: 400; } .enow.bad { color: var(--crit); } .echips { display: flex; flex-wrap: wrap; gap: 6px; } .echips .schip { background: var(--surface); }
@@ -515,17 +505,12 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
 .help h4 { margin: 12px 0 0; font: 700 1.12rem/1.2 var(--display); } .mean { border-top: 1px solid var(--line); padding-top: 10px; } .mean h5 { margin: 0; font-size: 1rem; } .mean h5 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
 .dlg .savebar { position: sticky; bottom: -20px; z-index: 2; background: var(--surface); margin: 0 -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 </style>
-<script src="host.js"></script>
+<script src="host.js?v=0.9.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-seeds" viewBox="0 0 24 24"><path d="M12 3c4 4 5.5 7 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10 8 7 12 3z"/><path d="M12 9v7"/></symbol><symbol id="i-grows" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z"/><path d="M12 15c0-3-2.5-5-7-5 0 3.5 2.5 5 7 5z"/></symbol><symbol id="i-shelf" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="13" rx="1.5"/><rect x="14" y="7" width="6" height="10" rx="1.5"/><path d="M3 20.5h18"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/></symbol><symbol id="i-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol><symbol id="i-k-space" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13z"/><path d="M12 3v18M12 12l-4 9M12 12l4 9"/></symbol><symbol id="i-k-light" viewBox="0 0 24 24"><path d="M4 8h16l-2 4H6z"/><path d="M12 3v5M8 16l-1 4M12 16v4M16 16l1 4"/></symbol><symbol id="i-k-air" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 10c-3-2-3-7 1-7 3 0 3 4 .5 7M13.8 12.5c3.5-1 7 2 5 5-1.5 2.5-5 .5-6.3-3.2M10.3 13.2C8.5 16.5 4 17 3 14c-1-3 3-4.3 6.8-2.7"/></symbol><symbol id="i-k-water" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol><symbol id="i-k-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-k-sense" viewBox="0 0 24 24"><path d="M12 13V4M9 7l3-3 3 3"/><path d="M5 13h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/></symbol><symbol id="i-k-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2.5"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></symbol><symbol id="i-k-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7z"/><path d="M4 6h16v3H4z"/></symbol><symbol id="i-k-cure" viewBox="0 0 24 24"><path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M8 3h8v4H8zM7 12h10"/></symbol><symbol id="i-k-care" viewBox="0 0 24 24"><path d="M6 3h12v14H6z"/><path d="M12 3V1M9 8h.01M14 7h.01M11 12h.01M15 13h.01"/></symbol><symbol id="l-oval" viewBox="0 0 100 100"><path d="M50 4C74 20 82 44 70 64 64 73 57 77 52 79V98H48V79C43 77 36 73 30 64 18 44 26 20 50 4Z"/></symbol><symbol id="l-round" viewBox="0 0 100 100"><path d="M48 98V62C36 72 16 68 10 54 4 40 14 28 27 29 24 14 36 4 50 4S76 14 73 29C86 28 96 40 90 54 84 68 64 72 52 62V98Z"/></symbol><symbol id="l-fern" viewBox="0 0 100 100"><path d="M50 2C57 10 58 18 53 25 64 18 74 20 80 28 70 36 60 37 53 33V44C66 35 80 38 88 48 76 58 62 58 53 52V64C64 56 76 58 82 66 72 76 60 76 53 71V98H47V71C40 76 28 76 18 66 24 58 36 56 47 64V52C38 58 24 58 12 48 20 38 34 35 47 44V33C40 37 30 36 20 28 26 20 36 18 47 25 42 18 43 10 50 2Z"/></symbol></svg>
 <div class="wrap">
   <div class="band">
-  <div class="lang" role="group" aria-label="Language" data-ta="Language" id="lang">
-    <button class="helpb" id="helpb" type="button" aria-label="Help" data-ta="Help" title="Help">?</button>
-    <button class="flag" type="button" data-v="en" lang="en" aria-label="English" title="English" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#B22234"/><path d="M0 2.31h30M0 5.38h30M0 8.46h30M0 11.54h30M0 14.62h30M0 17.69h30" stroke="#FFFFFF" stroke-width="1.54"/><rect width="13" height="10.77" fill="#3C3B6E"/><g fill="#FFFFFF"><circle cx="1.9" cy="1.8" r="0.6"/><circle cx="4.2" cy="1.8" r="0.6"/><circle cx="6.5" cy="1.8" r="0.6"/><circle cx="8.8" cy="1.8" r="0.6"/><circle cx="11.1" cy="1.8" r="0.6"/><circle cx="1.9" cy="4.2" r="0.6"/><circle cx="4.2" cy="4.2" r="0.6"/><circle cx="6.5" cy="4.2" r="0.6"/><circle cx="8.8" cy="4.2" r="0.6"/><circle cx="11.1" cy="4.2" r="0.6"/><circle cx="1.9" cy="6.6" r="0.6"/><circle cx="4.2" cy="6.6" r="0.6"/><circle cx="6.5" cy="6.6" r="0.6"/><circle cx="8.8" cy="6.6" r="0.6"/><circle cx="11.1" cy="6.6" r="0.6"/><circle cx="1.9" cy="9" r="0.6"/><circle cx="4.2" cy="9" r="0.6"/><circle cx="6.5" cy="9" r="0.6"/><circle cx="8.8" cy="9" r="0.6"/><circle cx="11.1" cy="9" r="0.6"/></g></svg></button>
-    <button class="flag" type="button" data-v="de" lang="de" aria-label="Deutsch" title="Deutsch" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg></button>
-  </div>
   <div class="update" id="update" role="status" hidden></div>
   <div class="top">
     <div>
@@ -937,6 +922,10 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Tap Share view, next to the search. It hides prices, sensors, places and everything for editing, on this screen only. Nothing is deleted.": "Tippe neben der Suche auf Teilen-Ansicht. Sie blendet Preise, Sensoren, Orte und alles zum Bearbeiten aus, nur auf diesem Bildschirm. Nichts wird gelöscht.",
     "It stays on, also after a restart, until you tap Switch off in the bar.": "Sie bleibt an, auch nach einem Neustart, bis du in der Leiste auf Ausschalten tippst.",
     "To give someone a copy, open a planting while Share view is on and use Make a safe copy.": "Für eine Kopie zum Weitergeben öffne bei eingeschalteter Teilen-Ansicht eine Pflanzung und nutze Sichere Kopie erstellen.",
+    "Switch between the guardians": "Zwischen den Wächtern wechseln",
+    "The bar at the top shows every guardian that is installed. Tap one to open it.": "Die Leiste oben zeigt jeden Wächter, der installiert ist. Tippe auf einen, um ihn zu öffnen.",
+    "The small faces show how things stand there. An orange or red dot means: have a look.": "Die kleinen Gesichter zeigen, wie es dort steht. Ein oranger oder roter Punkt heißt: Schau mal nach.",
+    "The language you pick in the bar counts for all guardians in this browser. Light and dark follow Home Assistant.": "Die Sprache, die du in der Leiste wählst, gilt für alle Wächter in diesem Browser. Hell und dunkel folgt Home Assistant.",
     "Check that an update worked": "Prüfen, ob ein Update geklappt hat",
     "The version in use stands at the very bottom of the page and of this help. Compare it with What is new.": "Die genutzte Version steht ganz unten auf der Seite und in dieser Hilfe. Vergleiche sie mit Was ist neu.",
     "After an update Home Assistant has to restart. If a bar then offers Reload, tap it.": "Nach einem Update muss Home Assistant neu starten. Bietet eine Leiste danach Neu laden an, tippe darauf.",
@@ -2775,6 +2764,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Set day 1, flowering or harvest", ["The day counter and the harvest window come from these dates."], "plant"],
     ["Let the family see it", ["In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.", "Changing things stays with administrators."], ""],
     ["Show the page to somebody", ["Tap Share view, next to the search. It hides prices, sensors, places and everything for editing, on this screen only. Nothing is deleted.", "It stays on, also after a restart, until you tap Switch off in the bar.", "To give someone a copy, open a planting while Share view is on and use Make a safe copy."], "share"],
+    ["Switch between the guardians", ["The bar at the top shows every guardian that is installed. Tap one to open it.", "The small faces show how things stand there. An orange or red dot means: have a look.", "The language you pick in the bar counts for all guardians in this browser. Light and dark follow Home Assistant."], ""],
     ["Check that an update worked", ["The version in use stands at the very bottom of the page and of this help. Compare it with What is new.", "After an update Home Assistant has to restart. If a bar then offers Reload, tap it."], ""]];
   function curX() { var l = activeGrows(state.plants); return l.filter(function (x) { return x.s.id === state.sel && x.gid === state.grow; })[0] || l[0] || null; }
   var HELP = [
@@ -3529,7 +3519,6 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     document.documentElement.lang = state.lang;
     Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (e) { e.textContent = tx(e.getAttribute("data-t")); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-ta]"), function (e) { e.setAttribute("aria-label", tx(e.getAttribute("data-ta"))); });
-    Array.prototype.forEach.call($("lang").querySelectorAll(".flag"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === state.lang)); });
     var all = state.plants, ready = state.phase === "ready";
     if (state.pending) {
       var ps = all.filter(function (s) { return s.id === state.pending.sid; })[0];
@@ -3729,7 +3718,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     });
     mood(state.phase === "ready" ? lv : state.phase === "loading" ? "neutral" : "unknown");
   }
-  function mood(lv) { var m = $("mascot"), u = "mascot/" + lv + ".svg"; if (m.getAttribute("src") !== u) m.src = u; }
+  function mood(lv) { var m = $("mascot"), u = "mascot/" + lv + ".svg"; if (m.getAttribute("src") !== u) m.src = u; if (window.host) host.level(lv); }
   function nowRender(all) {
     var box = $("now"), nl = $("now-list"), xs = activeGrows(all);
     box.hidden = !xs.length; nl.replaceChildren();
@@ -3934,14 +3923,6 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       render();
     });
   }
-  $("lang").addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest(".flag") : null, v = b ? b.getAttribute("data-v") : null;
-    if ((v !== "en" && v !== "de") || v === state.lang) return;
-    state.lang = v;
-    try { localStorage.setItem("bw-lang", v); } catch (err) {}
-    render(); footRender();
-  });
-  try { if (localStorage.getItem("bw-lang") === "de") state.lang = "de"; } catch (err) {}
   try { if (localStorage.getItem("bw-range") === "recent") state.range = "recent"; } catch (err) {}
   try { if (localStorage.getItem("bw-gmode") === "diary") state.gmode = "diary"; } catch (err) {}
   try { if (localStorage.getItem("bw-share") === "1") state.share = true; } catch (err) {}
@@ -3991,10 +3972,12 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   render();
 
   if (!window.host) { state.phase = "none"; render(); return; }
-  try { if (!localStorage.getItem("bw-lang")) state.lang = /^de/.test(host.lang || "") ? "de" : "en"; } catch (err) {}
+  state.lang = host.lang === "de" ? "de" : "en";
+  host.onHelp(helpDlg);
+  host.onLang(function (v) { state.lang = v; var d = $("dlg"); if (d.open) d.close(); render(); footRender(); });
   db = host.db; host.onStates(onStates); footRender();
   host.info().then(function (r) {
-      state.canWrite = !!r.can_write; state.server = r.version; $("helpb").onclick = helpDlg; updateRender(); footRender(); if (state.phase === "ready") render();
+      state.canWrite = !!r.can_write; state.server = r.version; updateRender(); footRender(); if (state.phase === "ready") render();
       db.collection("settings").onSnapshot(function (snap) {
         snap.docs.forEach(function (d) { if (d.id === "words") state.words = obj(d.data()); });
         if (state.phase === "ready") render();

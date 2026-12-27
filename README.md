@@ -99,6 +99,10 @@ Each running planting is a device with three entities. They disappear when the p
 | Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, drying_humid, too_wet, feed_overdue, no_picture, health_poor; phase; water and drying |
 
 ## With the other guardians
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/family.webp" width="720" alt="The three guardians side by side"></p>
+
+**One bar for all.** If more than one guardian is installed, the bar at the top takes you from one to the next. The small faces show how things stand there, and an orange or red dot means: have a look. The language you pick there counts for all of them in this browser.
+
 Each app works alone. Together they do more:
 - **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** choose the planting in the settings of its zone. Its warnings appear at the plant, dry soil is reported only once, you see when the plant will need water, every watering goes into the care log, and after the harvest the zone goes quiet. If a plant looks unwell in soil that has been wet for a day, you are told not to water.
 - **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** while a harvest dries, its room tells Blattwächter how humid the air is and what to do about it. In cold weather it asks for short airing where plants grow.
