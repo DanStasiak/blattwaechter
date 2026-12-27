@@ -22,11 +22,12 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 1. **Er schaut hin.** Einmal am Tag oder wenn du auf **KI fragen** tippst, sieht die KI ein frisches Bild der Pflanzenkamera.
 2. **Er kennt die Pflanze.** Dazu bekommt sie Tageszahl, Temperatur, Luftfeuchte, Boden und Licht, die letzten Wasser- und Düngergaben, deine neuesten Notizen und ihr eigenes letztes Urteil.
 3. **Er sagt es dir.** Gesund, im Auge behalten oder braucht Hilfe, mit dem Grund in einfachen Worten und einem kleinen nächsten Schritt.
-4. **Der Wächter zeigt es.** Sein Gesicht ändert sich mit dem Urteil. Ein Blick genügt.
+4. **Er führt das Tagebuch.** Die tägliche Prüfung schreibt einen Eintrag und speichert ihr Bild. Das kannst du ausschalten.
+5. **Der Wächter zeigt es.** Sein Gesicht ändert sich mit dem Urteil. Ein Blick genügt.
 
 **Einschalten:** Richte eine KI-Integration ein, die einen [AI Task](https://www.home-assistant.io/integrations/ai_task/) anbietet und Bilder lesen kann, und mache sie in Home Assistant zum Standard für KI-Aufgaben. Öffne dann in Blattwächter eine Pflanzung → **Einstellungen und Sensoren**, wähle die Kamera und setze den Haken bei der täglichen Prüfung.
 
-**Gut zu wissen:** Die KI berät nur. Sie schaltet kein Gerät, gießt nicht und düngt nicht. Sie kann sich irren, also sieh dir die Pflanze an, bevor du handelst. Bild und Messwerte gehen an den KI-Dienst, den du gewählt hast, und der kann dafür Geld verlangen. Ohne KI funktioniert alles andere genauso.
+**Gut zu wissen:** Die KI berät nur. Sie schaltet kein Gerät, gießt nicht und düngt nicht. Sie kann sich irren, also sieh dir die Pflanze an, bevor du handelst. Bild und Messwerte gehen an den KI-Dienst, den du gewählt hast, und der kann dafür Geld verlangen. Liefert die Kamera kein Bild, sagt dir die Seite, seit wann. Ohne KI funktioniert alles andere genauso.
 
 ## Was es kann
 - **Ein Wächter mit Launen:** Er lächelt, wenn alles gut ist, wird aufmerksam, wenn heute gedüngt werden muss, und lässt die Blätter hängen, wenn dich eine Pflanze braucht.

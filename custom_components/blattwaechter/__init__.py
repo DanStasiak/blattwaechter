@@ -227,8 +227,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
     )
 
-    async def daily_check(_now: object) -> None:
-        await ai.async_daily(hass, journal)
+    @callback
+    def daily_check(_now: object) -> None:
+        # In the background: it may wait for a second try and must not hold up a restart.
+        entry.async_create_background_task(
+            hass, ai.async_daily(hass, journal), "blattwaechter daily check"
+        )
 
     entry.async_on_unload(
         async_track_time_change(

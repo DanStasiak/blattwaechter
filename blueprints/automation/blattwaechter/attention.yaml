@@ -2,7 +2,7 @@ blueprint:
   name: Blattwächter - a plant needs attention
   description: >
     Runs your actions when a planting needs attention for a while: a value outside
-    its target range, dry soil, an overdue feeding or a poor verdict. In your actions
+    its target range, dry soil, an overdue feeding, a camera without a picture or a poor verdict. In your actions
     you can use the variables `plant` and `why`.
   domain: automation
   author: Dan Stasiak
@@ -43,6 +43,7 @@ variables:
     {% set words = {'temp_low': 'too cold', 'temp_high': 'too warm', 'hum_low': 'air too dry',
     'hum_high': 'air too humid', 'vpd_low': 'VPD too low', 'vpd_high': 'VPD too high',
     'tank_low': 'refill the water tank', 'soil_dry': 'soil is dry', 'feed_overdue': 'feeding is overdue',
-    'drying_humid': 'air too humid for drying', 'too_wet': 'soil too wet, do not water', 'health_poor': 'needs help'} %}
+    'drying_humid': 'air too humid for drying', 'too_wet': 'soil too wet, do not water', 'no_picture': 'the camera gives no picture',
+    'health_poor': 'needs help'} %}
     {{ state_attr(trigger.entity_id, 'reasons') | default([], true) | map('extract', words) | join(', ') }}
 actions: !input actions

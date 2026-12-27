@@ -30,13 +30,14 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 1. **It looks.** Once a day, or when you tap **Ask the AI**, the AI sees a fresh picture from the plant's camera.
 2. **It knows the plant.** It also gets the day count, temperature, humidity, soil and light, the last waterings and feedings, your newest notes and its own last verdict.
 3. **It tells you.** Healthy, keep an eye on it, or needs help, with the reason in plain words and one small next step.
-4. **The guardian shows it.** His face changes with the verdict, so one glance at the page is enough.
+4. **It keeps the log.** The daily check writes one entry and saves its picture. You can switch that off.
+5. **The guardian shows it.** His face changes with the verdict, so one glance at the page is enough.
 
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/ai.webp" width="720" alt="A planting with the verdict of the AI"></p>
 
 **Switch it on:** set up any AI integration that offers an [AI Task](https://www.home-assistant.io/integrations/ai_task/) and can read pictures, and make it the default for AI tasks in Home Assistant. In Blattwächter open a planting → **Settings and sensors**, pick the camera and tick the daily check.
 
-**Good to know:** the AI only advises. It never switches a device and never waters or feeds by itself. It can be wrong, so look at the plant before you act. The picture and the readings above go to the AI service you chose, and that service may charge for it. Without an AI everything else works the same.
+**Good to know:** the AI only advises. It never switches a device and never waters or feeds by itself. It can be wrong, so look at the plant before you act. The picture and the readings above go to the AI service you chose, and that service may charge for it. If the camera gives no picture, the page tells you since when. Without an AI everything else works the same.
 
 ## What it does
 - **A guardian with moods:** he smiles when all is well, looks alert when feeding is due today, and lets his leaves hang when a plant needs you.
@@ -81,7 +82,7 @@ Each running planting is a device with three entities. They disappear when the p
 |---|---|---|
 | Health | good, fair, poor, or unknown when the verdict is older than three days | reason, next_step, judged_by, judged_on |
 | Day | days since day 1 | |
-| Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, drying_humid, too_wet, feed_overdue, health_poor; phase; water and drying |
+| Attention | on when something needs you | reasons: temp_low, temp_high, hum_low, hum_high, vpd_low, vpd_high, tank_low, soil_dry, drying_humid, too_wet, feed_overdue, no_picture, health_poor; phase; water and drying |
 
 ## With the other guardians
 Each app works alone. Together they do more:

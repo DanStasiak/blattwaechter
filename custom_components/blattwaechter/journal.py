@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from .status import phase
 from .store import Journal, JournalError
 
 STAGES = ("grow", "dry", "cure", "quality")
@@ -73,6 +74,8 @@ def set_health(
     if tip:
         health["tip"] = tip[:300]
     plant["grows"][index]["health"] = health
+    if by == "AI":
+        plant["grows"][index].pop("aiFault", None)
     journal.write(
         "plants", plant_id, {"grows": plant["grows"], "updatedAt": date}, merge=True
     )
@@ -97,3 +100,49 @@ def add_photo(
         },
     ]
     journal.write("plants", plant_id, {"photos": photos, "updatedAt": date}, merge=True)
+
+
+def add_check(
+    journal: Journal, key: str, *, date: str, text: str, blob_id: str
+) -> None:
+    """Keep the daily look of the AI: one entry and one picture a day, in the current stage."""
+    plant_id, plant, index = find_planting(journal, key)
+    planting = plant["grows"][index]
+    stage = {"drying": "dry", "storage": "cure"}.get(phase(planting), "grow")
+    slot = planting.setdefault("stages", {}).setdefault(stage, {})
+    entries = slot.setdefault("entries", [])
+    if any(row.get("by") == "AI" and row.get("date") == date for row in entries):
+        return
+    if text:
+        entries.append({"date": date, "text": text[:4000], "by": "AI"})
+    photo = {
+        "id": blob_id,
+        "kind": "grow",
+        "gid": planting["gid"],
+        "stage": stage,
+        "date": date,
+        "by": "AI",
+    }
+    journal.write(
+        "plants",
+        plant_id,
+        {
+            "grows": plant["grows"],
+            "photos": [*(plant.get("photos") or []), photo],
+            "updatedAt": date,
+        },
+        merge=True,
+    )
+
+
+def set_fault(journal: Journal, key: str, *, code: str, date: str) -> None:
+    """Remember that the daily check did not work, and since when."""
+    try:
+        plant_id, plant, index = find_planting(journal, key)
+    except JournalError:
+        return
+    planting = plant["grows"][index]
+    old = planting.get("aiFault") or {}
+    since = old.get("since", date) if old.get("code") == code else date
+    planting["aiFault"] = {"code": code, "since": since, "date": date}
+    journal.write("plants", plant_id, {"grows": plant["grows"]}, merge=True)

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+- **The daily AI check now keeps the log.** Every day it writes one entry and saves the picture, so the diary and the photos of a plant grow by themselves. The checks have their own fold and do not bury your notes.
+- This is on for every plant with a daily check. You can switch it off under Settings and sensors, AI co-grower and health. The pictures are stored in Home Assistant and are part of its backup.
+- **You see it when the camera fails.** If the camera gives no picture, the daily check tries three times. Then the page says since when, and what helps. Ask the AI says so as well.
+- If the AI does not answer, the page says that too. Until now both only stood in the Home Assistant log.
+- The AI reads your own notes, not its earlier checks.
+- For automations: the new reason `no_picture`. If you use the blueprint Plant needs attention, import it again, so the message names the reason.
+- DE: **Die tägliche KI-Prüfung führt jetzt das Tagebuch.** Jeden Tag schreibt sie einen Eintrag und speichert das Bild. Tagebuch und Fotos einer Pflanze wachsen so von allein. Die Prüfungen haben eine eigene Klappe und verdecken deine Notizen nicht.
+- DE: Das gilt für jede Pflanze mit täglicher Prüfung. Ausschalten kannst du es unter Einstellungen und Sensoren, KI-Mitgärtner und Zustand. Die Bilder liegen in Home Assistant und sind Teil seiner Sicherung.
+- DE: **Du siehst, wenn die Kamera ausfällt.** Liefert die Kamera kein Bild, versucht es die tägliche Prüfung dreimal. Danach steht auf der Seite, seit wann und was hilft. Auch KI fragen sagt es dir.
+- DE: Antwortet die KI nicht, steht das ebenfalls auf der Seite. Bisher stand beides nur im Protokoll von Home Assistant.
+- DE: Die KI liest deine eigenen Notizen, nicht ihre früheren Prüfungen.
+- DE: Für Automationen: der neue Grund `no_picture`. Nutzt du den Blueprint Pflanze braucht Aufmerksamkeit, importiere ihn neu, damit die Nachricht den Grund nennt.
+
 ## 0.7.0
 - **When will it need water?** The page of a plant shows the forecast of its linked zone in Wasserwächter 0.5.
 - **Set the dry limit once:** leave Needs water below empty, and the start value of the linked zone is used for the marking on the page, if both use the same probe.

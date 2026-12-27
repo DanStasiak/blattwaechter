@@ -134,6 +134,9 @@ def reasons(
     ]
     if stage == "growing" and every and fed and (today - max(fed)).days > every:
         out.append("feed_overdue")
+    fault = planting.get("aiFault") or {}
+    if planting.get("aiDaily") and fault.get("code") == "no_picture":
+        out.append("no_picture")
     verdict = health(planting, today)
     if verdict and verdict["level"] == "poor":
         out.append("health_poor")

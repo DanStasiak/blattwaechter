@@ -285,6 +285,7 @@ details.more-list { border-top: 1px dashed var(--line); padding-top: 8px; }
 details.more-list > summary, details.more > summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--plum); }
 details.more { margin-top: 2px; }
 .badge { display: inline-block; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--muted); color: var(--muted); border-radius: 999px; padding: 0 7px; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+.aifault { margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--amber); border-radius: 8px; background: var(--tint); } .aifault b, .aifault span { display: block; }
 .badge.b-measured { color: var(--moss); border-color: var(--moss); }
 .badge.b-assumed, .badge.b-told { color: var(--amber); border-color: var(--amber); }
 .badge.b-inferred { color: var(--c-air); border-color: var(--c-air); }
@@ -1155,6 +1156,20 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Choose sensors": "Sensoren wählen",
     "No sensors yet. Choose the thermometer, the soil probe and the camera that belong to this plant.": "Noch keine Sensoren. Wähle Thermometer, Bodenfühler und Kamera, die zu dieser Pflanze gehören.",
     "Check every day": "Täglich prüfen",
+    "Write each daily check into the log, with its picture": "Jede tägliche Prüfung mit Bild ins Tagebuch schreiben",
+    "Each check goes into the log with its picture. You can switch that off there.": "Jede Prüfung kommt mit ihrem Bild ins Tagebuch. Das kannst du dort ausschalten.",
+    "AI check": "KI-Prüfung",
+    "Daily AI checks ({a})": "Tägliche KI-Prüfungen ({a})",
+    "since {a}": "seit {a}",
+    "The camera gives no picture": "Die Kamera liefert kein Bild",
+    "Unplug the camera for ten seconds, then tap Ask the AI.": "Zieh den Stecker der Kamera für zehn Sekunden, dann tippe auf KI fragen.",
+    "The camera gives no picture. Unplug it for ten seconds, wait a minute and ask again.": "Die Kamera liefert kein Bild. Zieh den Stecker für zehn Sekunden, warte eine Minute und frag noch einmal.",
+    "The daily check got no answer from the AI": "Die tägliche Prüfung bekam keine Antwort von der KI",
+    "Tap Ask the AI. If it fails again, the reason is in the Home Assistant log.": "Tippe auf KI fragen. Klappt es wieder nicht, steht der Grund im Protokoll von Home Assistant.",
+    "The daily check needs an AI": "Die tägliche Prüfung braucht eine KI",
+    "Home Assistant has no AI Task. Add an AI service in its settings.": "Home Assistant hat keinen AI Task. Füge in den Einstellungen einen KI-Dienst hinzu.",
+    "The daily check needs a camera": "Die tägliche Prüfung braucht eine Kamera",
+    "Pick a camera under Settings and sensors.": "Wähle eine Kamera unter Einstellungen und Sensoren.",
     "Settings": "Einstellungen",
     "Set up the AI co-grower": "KI-Mitgärtner einrichten",
     "How do I …": "Wie geht das …",
@@ -1607,6 +1622,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   /* Evidence badge: how sure a line is. Optional field "basis" on an entry or care row. */
   var BASIS = { measured: "MEASURED", inferred: "INFERRED", assumed: "ASSUMED", told: "TOLD (second-hand)" };
   function basisEl(e) {
+    if (obj(e).by === "AI") return h("span", { class: "badge b-inferred", text: "AI check" });
     var b = String(obj(e).basis || "").toLowerCase();
     return has.call(BASIS, b) ? h("span", { class: "badge b-" + b, text: BASIS[b] }) : null;
   }
@@ -1627,6 +1643,12 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var ul = h("ul", null, src.slice(0, n).map(li));
     if (src.length <= n) return ul;
     return h("div", { class: "older" }, ul, h("details", { class: "more-list" }, h("summary", { raw: t("Earlier entries ({a})", src.length - n) }), h("ul", null, src.slice(n).map(li))));
+  }
+  /* The daily looks of the AI have their own fold, so they do not bury what you wrote. */
+  function logEl(x, key, list) {
+    var ai = arr(list).filter(function (e) { return obj(e).by === "AI"; }), mine = arr(list).filter(function (e) { return obj(e).by !== "AI"; });
+    if (!ai.length) return entriesEl(mine);
+    return h("div", null, entriesEl(mine), fold(foldKey(x, "ai-" + key), t("Daily AI checks ({a})", ai.length), !mine.length, entriesEl(ai, 7)));
   }
 
   /* ---- care log: feeds and waterings as rows (g.care), plan in g.carePlan { everyDays, note } ---- */
@@ -1678,7 +1700,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var ph = newestPhoto(x), due = feedDue(g), hl = harvestLine(g), la = lastActivity(g), f = lastFeed(g);
     return h("section", { class: "today", "aria-label": "Today at a glance" },
       ph ? photosEl([ph], "").firstChild : h("span"),
-      h("div", { class: "tb" }, h("span", { class: "big", raw: cd }), h("span", { class: "type", text: growLabel(g) }), healthEl(g), askEl(x),
+      h("div", { class: "tb" }, h("span", { class: "big", raw: cd }), h("span", { class: "type", text: growLabel(g) }), healthEl(g), faultEl(x), askEl(x),
         due ? h("div", { class: "duo" }, h("span", { class: "ring" + (due.late ? " late" : ""), style: "--p:" + Math.max(4, Math.min(100, due.late ? 100 : due.n / due.every * 100)), "aria-hidden": "true", raw: String(Math.abs(due.n)) }), h("span", { class: "due " + (due.late ? "late" : "ok"), raw: due.text })) : null,
         f ? h("span", { class: "small", raw: t("Last feed {a}", fmtDay(dms(f.date))) + (num(f.litres) ? ", " + tidy(f.litres) + " L" : "") + (num(f.mlPerL) ? ", " + doseText(f) : "") }) : null,
         hl ? h("span", { class: "small", raw: hl }) : null,
@@ -2126,7 +2148,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
         isGrow && g.where && !state.share ? h("p", null, h("span", { class: "small", text: "Where: " }), String(g.where)) : null,
         isGrow && g.result ? h("p", null, h("span", { class: "small", text: "Summary: " }), String(g.result)) : null,
         xs.summary ? h("p", { text: String(xs.summary) }) : null,
-        entriesEl(entries),
+        logEl(x, key, entries),
         stagePhotosEl(x, key, ph)
       ].filter(Boolean);
       if (!body.length) {
@@ -2411,6 +2433,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
             { sec: "AI co-grower and health", key: "ai", sum: g.aiDaily ? tx("daily check on") : tx("daily check off") },
             { note: aiThere() ? "Home Assistant has an AI. Blattwächter uses the one chosen there under Settings, System, General, AI suggestions, Data generation tasks." : "Home Assistant has no AI yet. Add one under Settings, Devices and services, for example OpenAI, Anthropic, Google or Ollama, and choose it under Settings, System, General, AI suggestions." },
             { id: "aiDaily", label: "Let the AI check this plant every day at 12:05", type: "checkbox", value: g.aiDaily },
+            { id: "aiLog", label: "Write each daily check into the log, with its picture", type: "checkbox", value: g.aiLog !== false },
             { note: "It needs a camera under Sensors and devices. Each check may cost a little, depending on your AI." },
             { id: "health", label: "How is it doing?", type: "select", value: hq ? hq.level : "", options: [["", "No verdict"]].concat(["good", "fair", "poor"].map(function (k) { return [k, HEALTH[k]]; }), hq && hq.level === "unknown" ? [["unknown", HEALTH.unknown]] : []) },
             { id: "htext", label: "Why (one sentence)", value: hq ? hq.text : "" }])),
@@ -2429,6 +2452,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           var set = function (o, k, val) { if (val || val === 0) o[k] = val; else delete o[k]; };
           if (v.title) q.title = v.title.slice(0, 120);
           if (v.aiDaily) q.aiDaily = true; else delete q.aiDaily;
+          if (v.aiLog) delete q.aiLog; else q.aiLog = false;
+          if (!v.aiDaily || v["e-camera"] !== String(obj(q.entities).camera || "")) delete q.aiFault;
           q.status = v.status; q.where = v.where.slice(0, 300);
           if (v.health !== (hq ? hq.level : "") || v.htext !== String((hq && hq.text) || "")) {
             if (v.health) q.health = { level: v.health, date: today(), by: "me", text: v.htext.slice(0, 500) }; else delete q.health;
@@ -2721,7 +2746,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Add a sensor or a camera", ["In the same list, tap Choose at the line that says Not set.", "Type a part of its name, for example tent or balcony. Pick it, check the value, save.", "Not in the list? Then Home Assistant does not know it yet, or it has no matching unit. Add the device in Home Assistant first."], "sensors"],
     ["Show and switch a lamp, fan or humidifier", ["Scroll to Lamps, fans and other devices, type its name and pick it. Tap a name with a cross to take it off again.", "After saving it appears under Climate now. Tap it there to switch it."], "sensors"],
     ["Get a warning", ["Set the lowest and highest value you want for temperature, humidity and VPD, and the soil moisture below which it needs water.", "Outside of it the value is marked and the guardian looks alert. For a message on your phone, use the blueprint Plant needs attention."], "goals"],
-    ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "To try it at once, close the settings and tap Ask the AI.", "With a linked zone the AI also sees the last waterings and the air of the room."], "ai"],
+    ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "Each check goes into the log with its picture. You can switch that off there.", "To try it at once, close the settings and tap Ask the AI.", "With a linked zone the AI also sees the last waterings and the air of the room."], "ai"],
     ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],
     ["Let Wasserwächter help", ["In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.", "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.", "After the harvest the zone goes quiet by itself."], ""],
     ["Guard a drying harvest", ["Set the status of the planting to Drying.", "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you."], "goals"],
@@ -2874,9 +2899,9 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   function diaryEl(x) {
     var g = x.g, sg = obj(g.stages), days = {}, d1 = dms(obj(g.clock).day1);
     var slot = function (d) { d = /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? String(d) : "undated"; return days[d] || (days[d] = { e: [], p: [] }); };
-    arr(g.entries).forEach(function (e) { e = obj(e); slot(e.date).e.push({ st: "grow", text: String(e.text || ""), basis: e.basis }); });
+    arr(g.entries).forEach(function (e) { e = obj(e); slot(e.date).e.push({ st: "grow", text: String(e.text || ""), basis: e.basis, by: e.by }); });
     STAGES.forEach(function (st) {
-      arr(obj(sg[st[0]]).entries).forEach(function (e) { e = obj(e); slot(e.date).e.push({ st: st[0], text: String(e.text || ""), basis: e.basis }); });
+      arr(obj(sg[st[0]]).entries).forEach(function (e) { e = obj(e); slot(e.date).e.push({ st: st[0], text: String(e.text || ""), basis: e.basis, by: e.by }); });
       growPhotos(x, st[0]).forEach(function (p) { slot(obj(p).date).p.push(p); });
     });
     careRows(g).filter(function (c) { return !c.inLog; }).forEach(function (c) { slot(c.date).e.push({ st: "care", text: careText(c), basis: c.assumed ? "assumed" : "" }); });
@@ -2892,7 +2917,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
         h("div", { class: "dhead" }, h("b", { raw: k === "undated" ? tx("No date") : fmtDate(k) }),
           ms != null && d1 != null && ms >= d1 ? h("span", { raw: t("Day {a}", dayNo(d1, ms)) }) : null),
         b.e.length ? h("ul", null, b.e.map(function (e) {
-          return h("li", null, multi || e.st === "care" ? h("span", { class: "stagetag", text: stName[e.st] }) : null, entryBody({ text: e.text, basis: e.basis }));
+          return h("li", null, multi || e.st === "care" ? h("span", { class: "stagetag", text: stName[e.st] }) : null, entryBody({ text: e.text, basis: e.basis, by: e.by }));
         })) : null,
         photosEl(b.p, b.p.length <= 2 ? "mid" : "")));
     });
@@ -3643,6 +3668,16 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     b.disabled = busy;
     return h("div", { class: "quick" }, b, x.g.aiDaily ? null : setBtn(x, "Check every day", "ai"), setBtn(x, "Settings", "plant"));
   }
+  /* The daily check did not work: say so where the verdict stands, and what helps. */
+  var FAULT = { no_picture: ["The camera gives no picture", "Unplug the camera for ten seconds, then tap Ask the AI."],
+    ai_failed: ["The daily check got no answer from the AI", "Tap Ask the AI. If it fails again, the reason is in the Home Assistant log."],
+    no_ai: ["The daily check needs an AI", "Home Assistant has no AI Task. Add an AI service in its settings."],
+    no_camera: ["The daily check needs a camera", "Pick a camera under Settings and sensors."] };
+  function faultOf(g) { var q = obj(g.aiFault); return g.aiDaily && isActive(g) && has.call(FAULT, q.code) ? q : null; }
+  function faultEl(x) {
+    var q = faultOf(x.g); if (!q || state.share) return null;
+    return h("p", { class: "aifault", role: "status" }, h("b", { raw: tx(FAULT[q.code][0]) + (q.since ? " · " + t("since {a}", fmtDate(q.since)) : "") }), h("span", { class: "small", text: FAULT[q.code][1] }));
+  }
   /* Health verdict of a grow: g.health = { level: good|fair|poor|unknown, date, text, by }. Written by the AI check or by hand. */
   var HEALTH = { good: "Healthy", fair: "Keep an eye on it", poor: "Needs help", unknown: "Not judged yet" };
   function healthOf(g) { var q = obj(g.health); return has.call(HEALTH, q.level) ? q : null; }
@@ -3664,6 +3699,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       if (due) up(due.late ? "poor" : due.n === 0 ? "fair" : "good");
       if (soil && lineOf(x) && isFinite(Number(soil.state)) && soil.state !== "" && isGrowing(x.g) && Number(soil.state) < lineOf(x)) up(arr(family(x).water).some(function (z) { return obj(z).probe === en.moist; }) ? "fair" : "poor");
       familyList(x).forEach(function (i) { up(i.lv); });
+      if (faultOf(x.g)) up("fair");
       ["temp", "hum", "vpd", "tank"].forEach(function (k) { if (offGoal(goalOf(x.g, k), st[en[k]])) up("fair"); });
     });
     mood(state.phase === "ready" ? lv : state.phase === "loading" ? "neutral" : "unknown");
@@ -3734,6 +3770,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     if (c === "invalid_argument" || c === "not_granted" || c === "revoked") { state.canWrite = false; return "This view can't save changes. Nothing was saved."; }
     if (c === "no_ai") return "Home Assistant has no AI Task yet. Add an AI service in its settings, then ask again.";
     if (c === "no_camera") return "Pick a camera under Settings and sensors first.";
+    if (c === "no_picture") return "The camera gives no picture. Unplug it for ten seconds, wait a minute and ask again.";
     if (c === "ai_failed") return "The AI gave no usable answer. The reason is in the Home Assistant log.";
     if (c === "unauthorized") return "This view can't save changes. Nothing was saved.";
     if (c === "conflict") return "This was changed in the meantime. Look at it and save again.";

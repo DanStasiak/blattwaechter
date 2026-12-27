@@ -1,5 +1,6 @@
 """Tests against a real Home Assistant core."""
 
+import asyncio
 import io
 import json
 import os
@@ -7,7 +8,7 @@ import time
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -17,10 +18,13 @@ from homeassistant.components.camera import Image
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import SupportsResponse
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as yaml_util
-from pytest_homeassistant_custom_component.common import async_capture_events
+from pytest_homeassistant_custom_component.common import (
+    async_capture_events,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
@@ -239,7 +243,7 @@ async def test_actions(hass, entry):
         )
 
 
-async def test_ai_check(hass, entry, hass_ws_client):
+async def test_ai_check(hass, entry, hass_ws_client, monkeypatch):
     ws = await hass_ws_client(hass)
     asked = []
 
@@ -277,6 +281,11 @@ async def test_ai_check(hass, entry, hass_ws_client):
         "ai_task", "generate_data", fake, supports_response=SupportsResponse.ONLY
     )
     hass.states.async_set("sensor.air", "21.5", {"unit_of_measurement": "°C"})
+    assert (await ask())["error"]["code"] == "no_picture"
+    monkeypatch.setattr(
+        "custom_components.blattwaechter.ai.async_get_image",
+        AsyncMock(return_value=Image("image/jpeg", JPEG)),
+    )
     assert (await ask())["result"]["level"] == "fair"
     assert health()["tip"] == "Look again tomorrow."
     assert health()["by"] == "AI"
@@ -592,3 +601,141 @@ async def test_tells_its_dry_limit(hass, entry):
     assert attention.attributes["water_line"] is None
     assert attention.attributes["water"][0]["start"] == 35
     assert attention.attributes["water"][0]["dry_at"] == "2026-12-28T10:00:00+00:00"
+
+
+def _daily(hass, answers, **more):
+    """A planting with the daily check on, and an AI that gives these answers."""
+    hass.data[DOMAIN].write(
+        "plants",
+        "tomato",
+        {
+            "name": "Tomato",
+            "grows": [
+                {
+                    "gid": "g1",
+                    "aiDaily": True,
+                    "entities": {"camera": "camera.balcony"},
+                    **more,
+                }
+            ],
+        },
+    )
+    asked = []
+
+    async def fake(call):
+        asked.append(call.data["instructions"])
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return {"data": answer}
+
+    hass.services.async_register(
+        "ai_task", "generate_data", fake, supports_response=SupportsResponse.ONLY
+    )
+    return asked
+
+
+def _grow(hass):
+    plant = hass.data[DOMAIN].get("plants", "tomato")["data"]
+    return plant["grows"][0], plant.get("photos") or []
+
+
+PICTURE = "custom_components.blattwaechter.ai.async_get_image"
+
+
+async def test_daily_check_writes_the_log(hass, entry):
+    good = {"level": "good", "reason": "Green and upright.", "tip": "Turn the pot."}
+    asked = _daily(
+        hass,
+        [good, good, good],
+        stages={"grow": {"entries": [{"date": "2027-01-01", "text": "Repotted"}]}},
+    )
+    with patch(PICTURE, return_value=Image("image/jpeg", JPEG)):
+        await async_daily(hass, hass.data[DOMAIN])
+        await async_daily(hass, hass.data[DOMAIN])
+    planting, photos = _grow(hass)
+    today = dt_util.now().date().isoformat()
+    assert planting["stages"]["grow"]["entries"][1:] == [
+        {"date": today, "text": "Green and upright. Turn the pot.", "by": "AI"}
+    ]
+    assert [(p["date"], p["stage"], p["by"]) for p in photos] == [(today, "grow", "AI")]
+    assert hass.data[DOMAIN].blob_path(photos[0]["id"]).read_bytes() == JPEG
+    # The AI reads the notes of the gardener, not its own words again.
+    assert "Repotted" in asked[1]
+    assert f"Log {today}" not in asked[1]
+    # Switched off: only the verdict.
+    _daily(hass, [good], aiLog=False)
+    with patch(PICTURE, return_value=Image("image/jpeg", JPEG)):
+        await async_daily(hass, hass.data[DOMAIN])
+    planting, photos = _grow(hass)
+    assert planting["health"]["level"] == "good"
+    assert "stages" not in planting
+    assert not photos
+
+
+async def test_daily_check_in_the_drying_stage(hass, entry):
+    _daily(hass, [{"level": "good", "reason": "Dry and clean."}], status="Drying")
+    with patch(PICTURE, return_value=Image("image/jpeg", JPEG)):
+        await async_daily(hass, hass.data[DOMAIN])
+    planting, photos = _grow(hass)
+    assert planting["stages"]["dry"]["entries"][0]["text"] == "Dry and clean."
+    assert photos[0]["stage"] == "dry"
+
+
+async def test_camera_without_a_picture(hass, entry):
+    good = {"level": "good", "reason": "Fine."}
+    asked = _daily(hass, [good, good])
+    dead = HomeAssistantError("Unable to get image")
+
+    def why():
+        ids = [s.entity_id for s in hass.states.async_all("binary_sensor")]
+        return hass.states.get(ids[0]).attributes["reasons"]
+
+    with patch("custom_components.blattwaechter.ai.RETRY_AFTER", 0):
+        with patch(PICTURE, side_effect=dead) as camera:
+            await async_daily(hass, hass.data[DOMAIN])
+        assert camera.call_count == 3
+        assert not asked
+        fault = _grow(hass)[0]["aiFault"]
+        today = dt_util.now().date().isoformat()
+        assert fault == {"code": "no_picture", "since": today, "date": today}
+        await hass.async_block_till_done()
+        assert why() == ["no_picture"]
+        # The first day stays, however long it lasts.
+        planting = {**_grow(hass)[0], "aiFault": {**fault, "since": "2026-12-20"}}
+        hass.data[DOMAIN].write("plants", "tomato", {"grows": [planting]}, merge=True)
+        with patch(PICTURE, return_value=Image("image/jpeg", b"")):
+            await async_daily(hass, hass.data[DOMAIN])
+        assert _grow(hass)[0]["aiFault"]["since"] == "2026-12-20"
+        # It stumbled once and then worked: no fault, and the old one is gone.
+        with patch(PICTURE, side_effect=[dead, Image("image/jpeg", JPEG)]):
+            await async_daily(hass, hass.data[DOMAIN])
+    assert "aiFault" not in _grow(hass)[0]
+    await hass.async_block_till_done()
+    assert why() == []
+
+
+async def test_ai_without_an_answer(hass, entry):
+    _daily(hass, [HomeAssistantError("busy")] * 3)
+    with (
+        patch("custom_components.blattwaechter.ai.RETRY_AFTER", 0),
+        patch(PICTURE, return_value=Image("image/jpeg", JPEG)),
+    ):
+        await async_daily(hass, hass.data[DOMAIN])
+    planting, photos = _grow(hass)
+    assert planting["aiFault"]["code"] == "ai_failed"
+    assert not photos
+
+
+async def test_a_waiting_check_does_not_hold_up_a_stop(hass, entry, freezer):
+    _daily(hass, [])
+    with patch(PICTURE, side_effect=HomeAssistantError("x")) as camera:
+        now = dt_util.now().replace(hour=12, minute=5, second=0, microsecond=0)
+        now += timedelta(days=1)
+        freezer.move_to(now)
+        async_fire_time_changed(hass, now)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert camera.call_count == 1
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
