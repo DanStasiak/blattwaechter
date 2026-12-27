@@ -63,6 +63,8 @@ Blattwächter has its own page, and it also fits into any page of your Home Assi
 
 The card shows the live camera, the last photo or the time-lapse, the growth stage as a drawing, the harvest, the verdict of the AI, the climate with small curves, the next feeding and your devices. Tap a value for its history, or the name to open the app. Without a planting it lists everything that is growing.
 
+**Do you already have a page full of cards?** [How to replace old cards with ours](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/PANELS.md) shows what to replace, what to keep and how nothing gets lost.
+
 **Three guardians, one card.** With [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) the card gets the tabs **Plant**, **Water** and **Air**. Each guardian also has a card of its own.
 
 ```yaml

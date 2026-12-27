@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+- The help explains how to replace old dashboard cards with ours, step by step: what to replace, what to keep and how to do it without losing anything.
+- DE: Die Hilfe erklärt Schritt für Schritt, wie du alte Dashboard-Karten durch unsere ersetzt: was du ersetzt, was du behältst und wie dabei nichts verloren geht.
+
 ## 0.11.0
 - **New: a card for your dashboards.** Edit any dashboard, add a card, pick Blattwächter and choose the planting. It shows the camera, the last photo or the time-lapse, the day, the harvest, the verdict of the AI, the climate with small curves, the next feeding and your devices. Without a planting it lists everything that is growing.
 - **Three guardians, one card.** With Wasserwächter 0.7 and Luftwächter 0.32 the card gets the tabs Plant, Water and Air. It shows only the ones you have.

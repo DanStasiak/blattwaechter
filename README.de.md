@@ -49,6 +49,8 @@ Blattwächter hat seine eigene Seite und passt außerdem auf jede Seite deines H
 
 Die Karte zeigt die Live-Kamera, das letzte Foto oder den Zeitraffer, die Wachstumsstufe als Zeichnung, die Ernte, das Urteil der KI, das Klima mit kleinen Kurven, das nächste Düngen und deine Geräte. Tippe auf einen Wert für den Verlauf oder auf den Namen, um die App zu öffnen. Ohne Pflanzung zeigt sie alles, was gerade wächst.
 
+**Hast du schon eine Seite voller Karten?** [So ersetzt du alte Karten durch unsere](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/PANELS.de.md) zeigt, was du ersetzt, was du behältst und wie nichts verloren geht.
+
 **Drei Wächter, eine Karte.** Mit [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) und [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) bekommt die Karte die Reiter **Pflanze**, **Wasser** und **Luft**. Jeder Wächter hat auch eine eigene Karte.
 
 ```yaml
