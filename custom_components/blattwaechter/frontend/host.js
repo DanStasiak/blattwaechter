@@ -17,6 +17,7 @@
     version: bridge.version, ownWindow: bridge.ownWindow, lang: bridge.lang, currency: bridge.currency,
     openWindow: function () { bridge.openWindow(); },
     states: function () { return bridge.states(); },
+    areas: function () { return bridge.areas ? bridge.areas() : []; },
     moreInfo: function (id) { bridge.moreInfo(id); },
     open: function (path) { bridge.open(path); },
     reload: function () { bridge.reload(); },

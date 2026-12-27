@@ -85,7 +85,7 @@ Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: **Zustand** (gesund,
 
 Jede App läuft allein. Zusammen können sie mehr:
 - **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** Wähle in den Einstellungen seiner Zone die Pflanzung. Seine Warnungen stehen dann an der Pflanze, trockene Erde wird nur einmal gemeldet, du siehst, wann die Pflanze Wasser braucht, jedes Gießen kommt ins Pflegeprotokoll, und nach der Ernte wird die Zone still. Geht es einer Pflanze in seit einem Tag nasser Erde nicht gut, heißt es: nicht gießen.
-- **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** Solange eine Ernte trocknet, sagt sein Raum, wie feucht die Luft ist und was hilft. Bei Kälte rät er zu kurzem Lüften, wo Pflanzen wachsen.
+- **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** Solange eine Ernte trocknet, sagt sein Raum, wie feucht die Luft ist und was hilft. Bei Kälte rät er zu kurzem Lüften, wo Pflanzen wachsen. Blattwächter findet den Raum aus den Sensoren der Pflanze; stimmt er nicht, wähle ihn unter **Einstellungen und Sensoren → Die Pflanzung → Raum**.
 - **Die KI** sieht auch die letzten Gießvorgänge und die Raumluft.
 
 Für Entwickler: [die gemeinsame Sprache](docs/FAMILY.md) (englisch).

@@ -18,7 +18,7 @@ The **attention** binary sensor of each running planting.
 |---|---|
 | `planting` | id of the planting, for example `tomato.g1` |
 | `phase` | `growing`, `harvested`, `drying`, `storage` |
-| `room` | id of the area the planting stands or hangs in, from its sensors |
+| `room` | id of the area the planting stands or hangs in: the one chosen in its settings, else from its sensors |
 | `water_line` | the dry limit of the plant in percent, if one is set |
 | `reasons` | what Blattwächter itself warns about |
 | `water` | what the linked zones of Wasserwächter say |

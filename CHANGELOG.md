@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+- New: **choose the room of a planting**, under Settings and sensors, The planting. Luftwächter then gives airing advice that is good for the plants in that room, and the AI knows the air around the plant.
+- Blattwächter still finds the room by itself from the sensors and shows which one it found. Choose one only if it is wrong, or if the plant has no sensors. Rooms that Luftwächter watches are marked.
+- The page of a planting shows its room, and whether Luftwächter watches the air there. The help explains it.
+- DE: Neu: **Wähle den Raum einer Pflanzung**, unter Einstellungen und Sensoren, Die Pflanzung. Der Luftwächter rät in diesem Raum dann so zum Lüften, dass es auch den Pflanzen guttut, und die KI kennt die Luft um die Pflanze.
+- DE: Blattwächter findet den Raum weiterhin selbst aus den Sensoren und zeigt, welchen er gefunden hat. Wähle nur dann einen, wenn er falsch ist oder die Pflanze keine Sensoren hat. Räume, die der Luftwächter bewacht, sind gekennzeichnet.
+- DE: Die Seite einer Pflanzung zeigt ihren Raum und ob der Luftwächter dort die Luft bewacht. Die Hilfe erklärt es.
+
 ## 0.9.1
 - Fixed on the iPhone: the empty strip above the bar is gone, and the menu at the bottom is no longer cut off.
 - DE: Behoben auf dem iPhone: Der leere Streifen über der Leiste ist weg, und das Menü unten ist nicht mehr abgeschnitten.

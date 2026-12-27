@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from typing import Any
 
 from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
@@ -74,11 +75,14 @@ def _area(hass: HomeAssistant, entity_id: str) -> str | None:
 
 
 def room(hass: HomeAssistant, planting: dict[str, Any]) -> str | None:
-    """The area a planting stands or hangs in, from its sensors."""
+    """The area a planting stands or hangs in: the one you chose, else that of its sensors."""
     entities = planting.get("entities") or {}
     hanging = re.search("drying", str(planting.get("status") or ""), re.IGNORECASE)
     if hanging and planting.get("dryRoom"):
         return str(planting["dryRoom"])
+    chosen = str(planting.get("room") or "")
+    if chosen and not hanging and ar.async_get(hass).async_get_area(chosen):
+        return chosen
     kinds = ("dhum", "dtemp") if hanging else ("temp", "hum", "moist", "soil", "camera")
     return next(
         (

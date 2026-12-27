@@ -185,6 +185,7 @@ class BlattwaechterPanel extends HTMLElement {
       },
       fetch: (path, options) => hass().fetchWithAuth(path, options),
       states: () => hass().states,
+      areas: () => Object.values(hass().areas || {}).map((a) => [a.area_id, a.name]),
       moreInfo: (entityId) =>
         this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } })),
       open: (path) => {

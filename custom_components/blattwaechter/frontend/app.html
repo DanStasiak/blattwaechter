@@ -507,7 +507,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
 .help h4 { margin: 12px 0 0; font: 700 1.12rem/1.2 var(--display); } .mean { border-top: 1px solid var(--line); padding-top: 10px; } .mean h5 { margin: 0; font-size: 1rem; } .mean h5 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
 .dlg .savebar { position: sticky; bottom: -20px; z-index: 2; background: var(--surface); margin: 0 -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 </style>
-<script src="host.js?v=0.9.1"></script>
+<script src="host.js?v=0.10.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-seeds" viewBox="0 0 24 24"><path d="M12 3c4 4 5.5 7 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10 8 7 12 3z"/><path d="M12 9v7"/></symbol><symbol id="i-grows" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z"/><path d="M12 15c0-3-2.5-5-7-5 0 3.5 2.5 5 7 5z"/></symbol><symbol id="i-shelf" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="13" rx="1.5"/><rect x="14" y="7" width="6" height="10" rx="1.5"/><path d="M3 20.5h18"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/></symbol><symbol id="i-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol><symbol id="i-k-space" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13z"/><path d="M12 3v18M12 12l-4 9M12 12l4 9"/></symbol><symbol id="i-k-light" viewBox="0 0 24 24"><path d="M4 8h16l-2 4H6z"/><path d="M12 3v5M8 16l-1 4M12 16v4M16 16l1 4"/></symbol><symbol id="i-k-air" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 10c-3-2-3-7 1-7 3 0 3 4 .5 7M13.8 12.5c3.5-1 7 2 5 5-1.5 2.5-5 .5-6.3-3.2M10.3 13.2C8.5 16.5 4 17 3 14c-1-3 3-4.3 6.8-2.7"/></symbol><symbol id="i-k-water" viewBox="0 0 24 24"><path d="M12 3.5c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0c0-3 2-6 6-10.5z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol><symbol id="i-k-feed" viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 14h10"/></symbol><symbol id="i-k-sense" viewBox="0 0 24 24"><path d="M12 13V4M9 7l3-3 3 3"/><path d="M5 13h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/></symbol><symbol id="i-k-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2.5"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></symbol><symbol id="i-k-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7z"/><path d="M4 6h16v3H4z"/></symbol><symbol id="i-k-cure" viewBox="0 0 24 24"><path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M8 3h8v4H8zM7 12h10"/></symbol><symbol id="i-k-care" viewBox="0 0 24 24"><path d="M6 3h12v14H6z"/><path d="M12 3V1M9 8h.01M14 7h.01M11 12h.01M15 13h.01"/></symbol><symbol id="l-oval" viewBox="0 0 100 100"><path d="M50 4C74 20 82 44 70 64 64 73 57 77 52 79V98H48V79C43 77 36 73 30 64 18 44 26 20 50 4Z"/></symbol><symbol id="l-round" viewBox="0 0 100 100"><path d="M48 98V62C36 72 16 68 10 54 4 40 14 28 27 29 24 14 36 4 50 4S76 14 73 29C86 28 96 40 90 54 84 68 64 72 52 62V98Z"/></symbol><symbol id="l-fern" viewBox="0 0 100 100"><path d="M50 2C57 10 58 18 53 25 64 18 74 20 80 28 70 36 60 37 53 33V44C66 35 80 38 88 48 76 58 62 58 53 52V64C64 56 76 58 82 66 72 76 60 76 53 71V98H47V71C40 76 28 76 18 66 24 58 36 56 47 64V52C38 58 24 58 12 48 20 38 34 35 47 44V33C40 37 30 36 20 28 26 20 36 18 47 25 42 18 43 10 50 2Z"/></symbol></svg>
@@ -1330,6 +1330,17 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Drying room in Luftwächter": "Trockenraum im Luftwächter",
     "Only needed without a drying sensor. Luftwächter knows rooms with a CO2 or fine dust sensor.": "Nur nötig ohne Trocknungssensor. Luftwächter kennt Räume mit CO2- oder Feinstaubsensor.",
     "Find it by itself": "Selbst finden",
+    "Room": "Raum",
+    "Room: ": "Raum: ",
+    "{a} (automatic)": "{a} (automatisch)",
+    "No room found yet": "Noch kein Raum gefunden",
+    "This room is gone, please choose again": "Diesen Raum gibt es nicht mehr, bitte neu wählen",
+    "Automatic takes the room of your sensors. Rooms marked Luftwächter are watched by it: there it gives airing advice that is good for plants. A drying harvest has a field of its own under Limits and warnings.": "Automatisch nimmt den Raum deiner Sensoren. Räume mit dem Zusatz Luftwächter bewacht er: Dort rät er so zum Lüften, dass es auch den Pflanzen guttut. Eine trocknende Ernte hat ein eigenes Feld unter Grenzen und Warnungen.",
+    "Luftwächter watches the air here": "Luftwächter bewacht hier die Luft",
+    "Tell Luftwächter where a plant stands": "Dem Luftwächter sagen, wo eine Pflanze steht",
+    "Blattwächter finds the room by itself: it is the area of the sensors of the plant in Home Assistant.": "Blattwächter findet den Raum selbst: Es ist der Bereich, in dem die Sensoren der Pflanze in Home Assistant liegen.",
+    "Wrong room, or none found? Choose it under Room. Rooms that Luftwächter watches are marked.": "Falscher Raum oder keiner gefunden? Wähle ihn unter Raum. Räume, die der Luftwächter bewacht, sind gekennzeichnet.",
+    "In cold weather Luftwächter then asks for short airing in this room only, and the AI knows the air around the plant.": "Bei Kälte rät der Luftwächter dann in diesem Raum nur zu kurzem Lüften, und die KI kennt die Luft um die Pflanze.",
     "Let Wasserwächter help": "Wasserwächter mithelfen lassen",
     "In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.": "Öffne im Wasserwächter die Zone dieser Pflanze: Einstellungen, Mehr, Pflanzung in Blattwächter.",
     "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.": "Seine Warnungen stehen dann hier an der Pflanze. Trockene Erde meldet nur noch Wasserwächter, wenn beide denselben Fühler nutzen.",
@@ -2156,6 +2167,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
         key === "quality" ? verdictsEl(xs) : null,
         isGrow && g.when ? h("p", null, h("span", { class: "small", text: "When: " }), String(g.when)) : null,
         isGrow && g.where && !state.share ? h("p", null, h("span", { class: "small", text: "Where: " }), String(g.where)) : null,
+        isGrow && roomName(roomOf(x)) && !state.share ? h("p", null, h("span", { class: "small", text: "Room: " }), h("span", { raw: roomName(roomOf(x)) })) : null,
         isGrow && g.result ? h("p", null, h("span", { class: "small", text: "Summary: " }), String(g.result)) : null,
         xs.summary ? h("p", { text: String(xs.summary) }) : null,
         logEl(x, key, entries),
@@ -2412,18 +2424,32 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   function goalText(q) { return q.lo != null && q.hi != null ? fmtNum(q.lo, q.lo % 1 ? 1 : 0) + "–" + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : q.lo != null ? "≥ " + fmtNum(q.lo, q.lo % 1 ? 1 : 0) : q.hi != null ? "≤ " + fmtNum(q.hi, q.hi % 1 ? 1 : 0) : ""; }
   function offGoal(q, s) { var v = s && s.state !== "" ? Number(s.state) : NaN; return isFinite(v) && (q.lo != null && v < q.lo || q.hi != null && v > q.hi); }
   function aiThere() { return Object.keys(host.states()).some(function (k) { return /^ai_task\./.test(k); }); }
+  /* Rooms of Home Assistant as [id, name, watched by Luftwächter], the watched ones first. */
+  function areaList() {
+    var st = host.states(), air = {}, all = {};
+    Object.keys(st).forEach(function (k) { var a = obj(st[k].attributes); if (a.guardian === "luftwaechter" && a.room) air[a.room] = String(a.room_name || a.room); });
+    arr(host.areas && host.areas()).forEach(function (a) { all[a[0]] = String(a[1] || a[0]); });
+    Object.keys(air).forEach(function (k) { if (!all[k]) all[k] = air[k]; });
+    return Object.keys(all).map(function (k) { return [k, all[k], Boolean(air[k])]; }).sort(function (a, b) { return b[2] - a[2] || a[1].localeCompare(b[1]); });
+  }
+  function roomOf(x) { return String(family(x).room || ""); }
+  function roomName(id) { var r = id && areaList().filter(function (a) { return a[0] === id; })[0]; return r ? r[1] : ""; }
   function setupDlg(x, open) {
     var g = x.g, c = obj(g.clock), hv = obj(c.harvest), pl = obj(g.carePlan), en = obj(g.entities), hq = healthOf(g);
     var stat = ["Growing", "Harvested", "Drying", "Storage", "Finished", "Failed"];
     if (g.status && stat.indexOf(g.status) < 0) stat.unshift(g.status);
     var sts = host.states(), rooms = Object.keys(sts).filter(function (k) { var a = obj(sts[k].attributes); return a.guardian === "luftwaechter" && a.room; }).map(function (k) { var a = sts[k].attributes; return [a.room, String(a.room_name || a.room)]; });
     if (g.dryRoom && !rooms.some(function (r) { return r[0] === g.dryRoom; })) rooms.unshift([g.dryRoom, g.dryRoom]);
+    var areas = areaList(), seen = roomOf(x), auto = g.room || /drying/i.test(String(g.status || "")) ? tx("Automatic") : seen ? t("{a} (automatic)", roomName(seen) || seen) : isActive(g) ? tx("No room found yet") : tx("Automatic");
+    var places = [["", auto]].concat(areas.map(function (r) { return [r[0], r[2] ? r[1] + " · Luftwächter" : r[1]]; }));
+    if (g.room && !areas.some(function (r) { return r[0] === g.room; })) places.push([g.room, tx("This room is gone, please choose again")]);
     openDlg({
       title: "Settings and sensors", saveText: "Save", open: open,
       fields: [
         { sec: "The planting", key: "plant", sum: growLabel(g) },
         { id: "title", label: "Name of the planting", value: g.title }, { id: "status", label: "Status", type: "select", value: g.status, options: stat.map(function (v) { return [v, v]; }) },
         { id: "where", label: "Where (raised bed, pot, greenhouse)", value: g.where },
+        { id: "room", label: "Room", hint: "Automatic takes the room of your sensors. Rooms marked Luftwächter are watched by it: there it gives airing advice that is good for plants. A drying harvest has a field of its own under Limits and warnings.", type: "select", value: g.room || "", options: places },
         { id: "day1", label: "Day 1", type: "date", value: c.day1 }, { id: "approx", label: "Day 1 is an estimate", type: "checkbox", value: c.approx },
         { id: "flower", label: "Flowering since", type: "date", value: c.flower },
         { id: "hfrom", label: "Harvest from", type: "date", value: hv.from }, { id: "hto", label: "Harvest until", type: "date", value: hv.to },
@@ -2476,6 +2502,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           var rg = {};
           GOALS.concat([["tank"]]).forEach(function (k) { var lo = v["r-" + k[0] + "-lo"], hi = v["r-" + k[0] + "-hi"], o = {}; if (lo != null) o.lo = lo; if (hi != null) o.hi = hi; if (lo != null && hi != null && lo > hi) { o.lo = hi; o.hi = lo; } if (lo != null || hi != null) rg[k[0]] = o; });
           if (v["r-dhum-hi"] != null) rg.dhum = { hi: v["r-dhum-hi"] };
+          if (v.room) q.room = v.room; else delete q.room;
           if (v.dryroom) q.dryRoom = v.dryroom; else delete q.dryRoom;
           if (Object.keys(rg).length) q.ranges = rg; else delete q.ranges;
           var more = v["e-more"].filter(function (z) { return ids.test(z); }).slice(0, 20); if (more.length) es.more = more;
@@ -2686,17 +2713,19 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   function paintFamily() {
     var box = $("family"); if (!box) return;
     var x = box.planting, a = family(x), list = familyList(x), zs = arr(a.water).map(obj), d = obj(a.drying), dry = typeof d.humidity === "number";
-    var key = JSON.stringify([zs, d, a.reasons, state.lang]); if (box.dataset.key === key) return;
+    var here = areaList().filter(function (r) { return r[2] && r[0] === a.room; })[0];
+    var key = JSON.stringify([zs, d, a.reasons, state.lang, here, state.share]); if (box.dataset.key === key) return;
     var had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
-    box.dataset.key = key; box.hidden = !zs.length && !dry;
+    box.dataset.key = key; box.hidden = !zs.length && !dry && !here;
     var go = function (id, label, path) { return h("button", { class: "btn alt slimb", type: "button", "data-f": id, text: label, onclick: function () { host.open(path); } }); };
     var row = function (lv, text, more) { return h("li", null, h("span", { class: "fdot " + lv, "aria-hidden": "true", raw: lv === "ok" ? "✓" : "!" }), h("span", null, h("b", { raw: text }), more ? h("span", { class: "small", raw: more }) : null)); };
     var kids = list.map(function (i) { return row(i.lv, i.text, i.wet ? tx("Do not water. Empty the saucer, check drain and roots, and let the soil dry.") : i.zone ? (zs.length > 1 ? String(i.zone.name || "") : "") : tx("Air the room or dry the air: slow drying invites mold.") + (d.advice ? " Luftwächter" + (d.room ? ", " + d.room : "") + ": " + d.advice : "")); });
     var soon = zs.map(function (z) { return z.dry_at; }).filter(function (d) { return d && Date.parse(d) > Date.now(); }).sort()[0];
     if (zs.length && !list.some(function (i) { return i.zone || i.wet; })) kids.push(row("ok", tx(zs.every(function (z) { return z.resting; }) ? "Harvested: the watering guard is quiet" : "Watering: no warnings"), soon ? t("Needs water in about {a}.", untilText(soon)) : null));
     if (dry && !list.some(function (i) { return i.air; })) kids.push(row("ok", t("Drying air: {a} %, your limit is {b} %", fmtNum(d.humidity, 0), fmtNum(d.limit, 0))));
+    if (here && !dry) kids.push(row("ok", tx("Luftwächter watches the air here"), state.share ? null : tx("Room: ") + here[1]));
     box.replaceChildren(h("h3", { text: "From the other guardians" }), h("ul", { class: "fam" }, kids),
-      h("div", { class: "quick" }, zs.map(function (z) { return go("w" + z.zone, zs.length > 1 ? "Wasserwächter: " + String(z.name || "") : "Open Wasserwächter", "/wasserwaechter#" + encodeURIComponent(String(z.zone || ""))); }), d.room ? go("l", "Open Luftwächter", "/luftwaechter") : null));
+      h("div", { class: "quick" }, zs.map(function (z) { return go("w" + z.zone, zs.length > 1 ? "Wasserwächter: " + String(z.name || "") : "Open Wasserwächter", "/wasserwaechter#" + encodeURIComponent(String(z.zone || ""))); }), d.room || here ? go("l", "Open Luftwächter", "/luftwaechter") : null));
     if (had) { var again = box.querySelector('[data-f="' + had + '"]'); if (again) again.focus(); }
   }
   function familyEl(x) {
@@ -2761,6 +2790,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Switch on the daily AI check", ["Tick Let the AI check this plant every day. It needs a camera.", "Each check goes into the log with its picture. You can switch that off there.", "To try it at once, close the settings and tap Ask the AI.", "With a linked zone the AI also sees the last waterings and the air of the room."], "ai"],
     ["Choose which AI is used", ["That is a setting of Home Assistant: Settings, System, General, AI suggestions, Data generation tasks.", "Blattwächter always uses the AI chosen there."], "ai"],
     ["Let Wasserwächter help", ["In Wasserwächter open the zone of this plant: Settings, More, Planting in Blattwächter.", "Its warnings then appear here at the plant. Dry soil is reported once, by Wasserwächter, if both use the same probe.", "After the harvest the zone goes quiet by itself."], ""],
+    ["Tell Luftwächter where a plant stands", ["Blattwächter finds the room by itself: it is the area of the sensors of the plant in Home Assistant.", "Wrong room, or none found? Choose it under Room. Rooms that Luftwächter watches are marked.", "In cold weather Luftwächter then asks for short airing in this room only, and the AI knows the air around the plant."], "plant"],
     ["Guard a drying harvest", ["Set the status of the planting to Drying.", "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you."], "goals"],
     ["Be reminded of feeding", ["Enter every how many days you feed. The counter starts with the last feeding you logged with Fed again."], "feed"],
     ["Set day 1, flowering or harvest", ["The day counter and the harvest window come from these dates."], "plant"],

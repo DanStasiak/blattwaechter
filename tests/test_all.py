@@ -587,6 +587,15 @@ async def test_ai_knows_water_and_air(hass, entry):
     _zone(hass, wet_hours=3, last_waterings=[row])
     attention = await _plant(hass, entities={"moist": probe.entity_id})
     assert attention.attributes["room"] == office.id
+    # A room you choose counts more than the sensors, but not for a harvest that hangs elsewhere.
+    tent = ar.async_get(hass).async_create("Tent").id
+    use = {"entities": {"moist": probe.entity_id}, "room": tent}
+    assert (await _plant(hass, **use)).attributes["room"] == tent
+    assert (await _plant(hass, room=tent)).attributes["room"] == tent
+    assert (await _plant(hass, status="Drying", dryRoom=office.id, **use)).attributes["room"] == office.id
+    assert (await _plant(hass, status="Drying", **use)).attributes["room"] is None
+    assert (await _plant(hass, **{**use, "room": "gone"})).attributes["room"] == office.id
+    attention = await _plant(hass, entities={"moist": probe.entity_id})
     assert "last_waterings" not in attention.attributes["water"][0]
     plant = hass.data[DOMAIN].get("plants", "tomato")["data"]
     text = facts(hass, "tomato.g1", plant, plant["grows"][0], dt_util.now().date())
