@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+- **Share view can no longer hide your buttons unnoticed.** While it is on, a bar stays in sight and says so. **Switch off** in the bar brings all buttons back and takes you to them.
+- **New answers in the help** (the question mark): how to open the settings of a planting, what to do when buttons are missing, how Share view works, and how to check that an update worked.
+- The help now shows which version you are using. The guides on GitHub explain the same things.
+- DE: **Die Teilen-Ansicht kann deine Knöpfe nicht mehr unbemerkt ausblenden.** Solange sie an ist, bleibt eine Leiste im Blick und sagt es dir. **Ausschalten** in der Leiste holt alle Knöpfe zurück und bringt dich zu ihnen.
+- DE: **Neue Antworten in der Hilfe** (das Fragezeichen): wie du die Einstellungen einer Pflanzung öffnest, was zu tun ist, wenn Knöpfe fehlen, wie die Teilen-Ansicht funktioniert und wie du prüfst, ob ein Update geklappt hat.
+- DE: Die Hilfe zeigt jetzt, welche Version du nutzt. Die Anleitungen auf GitHub erklären dasselbe.
+
 ## 0.8.0
 - **The daily AI check now keeps the log.** Every day it writes one entry and saves the picture, so the diary and the photos of a plant grow by themselves. The checks have their own fold and do not bury your notes.
 - This is on for every plant with a daily check. You can switch it off under Settings and sensors, AI co-grower and health. The pictures are stored in Home Assistant and are part of its backup.

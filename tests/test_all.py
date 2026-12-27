@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 import os
+import re
 import time
 import zipfile
 from datetime import date, datetime, timedelta
@@ -739,3 +740,15 @@ async def test_a_waiting_check_does_not_hold_up_a_stop(hass, entry, freezer):
         assert camera.call_count == 1
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
+
+
+def test_help_is_translated():
+    """Every line of the help in the app exists in German too."""
+    page = Path(__file__).parents[1] / "custom_components" / DOMAIN / "frontend/app.html"
+    text = page.read_text()
+    known = set(re.findall(r'^\s+"((?:[^"\\]|\\.)+)": "', text, re.M))
+    for name in ("HOW", "HELP"):
+        block = text.split(f"  var {name} = [\n", 1)[1].split("]];", 1)[0]
+        lines = [s for s in re.findall(r'"([^"]*)"', block) if " " in s]
+        assert len(lines) > 10
+        assert [line for line in lines if line not in known] == []

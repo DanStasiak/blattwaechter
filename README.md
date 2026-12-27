@@ -49,7 +49,7 @@ Without the Marketplace: copy `custom_components/blattwaechter` into your `confi
 - **Your sensors:** pick temperature, humidity, CO2, soil, light, water tank, the drying sensors and a camera per planting. See live values and charts of the whole planting. VPD is worked out for you.
 - **Photos:** upload them or take one with your camera. Place and camera data are removed first.
 - **Equipment:** what you own and which planting uses it.
-- **Safe copy:** a small file about one planting to give away, without places, prices or sensors.
+- **Safe copy:** a small file about one planting to give away, without places, prices or sensors. Switch on **Share view** next to the search, then open the planting.
 
 | Charts | Shelf | Phone, dark, German |
 |---|---|---|
@@ -72,8 +72,22 @@ The file holds everything: varieties, plantings, logs, photos, equipment, sensor
 
 The question mark on the page answers "How do I …" step by step, takes you to the right setting, and explains what every reading means.
 
+## Find the settings of a planting
+1. Tap **Open planting** under *Now growing*, or tap **Plantings** and pick one.
+2. Stay at the top of its page. Under the day count, next to **Ask the AI**, tap **Settings**. **Settings and sensors**, a little further down, opens the same window.
+3. Tap a heading to open its part, for example **AI co-grower and health**. **Save** keeps your changes, **Cancel** leaves everything as it was.
+
+On a wide screen the list on the left scrolls by itself. To move the page, keep the mouse over the right side.
+
+## The buttons are missing?
+- **Share view is on.** A bar at the top says so: tap **Switch off** in it. Share view is for showing the page to somebody. It hides prices, sensors, places and everything for editing, and deletes nothing. Each browser remembers it by itself, so it can be on at the computer and off on the phone.
+- **You can only read.** Only administrators of Home Assistant can change things. Sign in with an administrator account.
+- **The planting is finished.** *Ask the AI* and the settings next to it stand at running plantings only. Use **Settings and sensors**.
+
 ## Update
 New versions show up as a bar on the page (for administrators): **Update now**, then **Restart Home Assistant**. The usual way through Settings → Updates works as well.
+
+**Did it work?** The version in use stands at the very bottom of the page. Compare it with the [changelog](CHANGELOG.md). Still the old one? Restart Home Assistant, then reload the page.
 
 ## Entities
 Each running planting is a device with three entities. They disappear when the planting is finished.

@@ -39,7 +39,7 @@ Ohne Marketplace: Kopiere `custom_components/blattwaechter` in deinen Ordner `co
 - **Deine Sensoren:** Wähle je Pflanzung Temperatur, Luftfeuchte, CO2, Boden, Licht, Wassertank, die Sensoren beim Trocknen und eine Kamera. Du siehst Live-Werte und Diagramme der ganzen Pflanzung. Das VPD wird berechnet.
 - **Fotos:** hochladen oder mit der Kamera aufnehmen. Orts- und Kameradaten werden vorher entfernt.
 - **Ausrüstung:** was du hast und welche Pflanzung es nutzt.
-- **Sichere Kopie:** eine kleine Datei über eine Pflanzung zum Weitergeben, ohne Orte, Preise oder Sensoren.
+- **Sichere Kopie:** eine kleine Datei über eine Pflanzung zum Weitergeben, ohne Orte, Preise oder Sensoren. Schalte dafür neben der Suche die **Teilen-Ansicht** ein und öffne die Pflanzung.
 
 ## Auf dem Desktop
 Wähle unten auf der Seite **In eigenem Fenster öffnen**. Das Tagebuch füllt dann ein eigenes Fenster, ohne die Seitenleiste von Home Assistant.
@@ -58,8 +58,22 @@ Die Datei enthält alles: Sorten, Pflanzungen, Logs, Fotos, Ausrüstung, Sensora
 
 Das Fragezeichen auf der Seite beantwortet „Wie geht das …“ Schritt für Schritt, bringt dich zur richtigen Einstellung und erklärt, was jeder Wert bedeutet.
 
+## Die Einstellungen einer Pflanzung finden
+1. Tippe unter *Wächst gerade* auf **Pflanzung öffnen**, oder tippe auf **Pflanzungen** und wähle eine.
+2. Bleib oben auf ihrer Seite. Tippe unter der Tageszahl, neben **KI fragen**, auf **Einstellungen**. **Einstellungen und Sensoren**, etwas weiter unten, öffnet dasselbe Fenster.
+3. Tippe auf eine Überschrift, um den Teil zu öffnen, zum Beispiel **KI-Mitgärtner und Zustand**. **Speichern** behält deine Änderungen, **Abbrechen** lässt alles, wie es war.
+
+Auf einem breiten Bildschirm scrollt die Liste links für sich. Um die Seite zu bewegen, halte die Maus über die rechte Seite.
+
+## Die Knöpfe fehlen?
+- **Die Teilen-Ansicht ist an.** Das sagt dir eine Leiste oben: Tippe darin auf **Ausschalten**. Die Teilen-Ansicht ist dafür da, die Seite jemandem zu zeigen. Sie blendet Preise, Sensoren, Orte und alles zum Bearbeiten aus und löscht nichts. Jeder Browser merkt sie sich selbst. Sie kann also am Computer an sein und auf dem Handy aus.
+- **Du darfst nur lesen.** Ändern können nur Administratoren von Home Assistant. Melde dich mit einem Administrator-Konto an.
+- **Die Pflanzung ist beendet.** *KI fragen* und die Einstellungen daneben gibt es nur bei laufenden Pflanzungen. Nimm **Einstellungen und Sensoren**.
+
 ## Aktualisieren
 Neue Versionen erscheinen als Leiste auf der Seite (für Administratoren): **Jetzt aktualisieren**, dann **Home Assistant neu starten**. Der übliche Weg über Einstellungen → Updates geht auch.
+
+**Hat es geklappt?** Die genutzte Version steht ganz unten auf der Seite. Vergleiche sie mit den [Änderungen](CHANGELOG.md). Noch die alte? Starte Home Assistant neu und lade dann die Seite neu.
 
 ## Entitäten und Blueprints
 Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: **Zustand** (gesund, im Auge behalten, braucht Hilfe), **Tag** und **Aufmerksamkeit** (an, wenn dich etwas braucht, mit den Gründen als Attribut). Fertige Blueprints: [Pflanze braucht Aufmerksamkeit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fattention.yaml), [Zustand geändert](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fhealth_changed.yaml), [täglicher Pflanzenbericht](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fdaily_report.yaml).

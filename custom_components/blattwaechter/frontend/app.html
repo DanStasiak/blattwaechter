@@ -292,7 +292,6 @@ details.more { margin-top: 2px; }
 .care .figs dd { font-size: 1.6rem; }
 .care table, .verdict { min-width: 420px; }
 .verdict td { min-width: 9rem; }
-.sharenote { background: var(--surface); border: 1px solid var(--plum); border-radius: 6px; padding: 8px 12px; }
 .controls .chip#share { margin-left: auto; }
 
 /* Today card, quick add, folds, outcome, safe copy. */
@@ -436,7 +435,7 @@ dialog.viewer { border: 0; border-radius: 22px; } dialog.viewer::backdrop { back
 video.timelapse { border-radius: 18px; max-width: none; }
 .stage { border-top: 1px solid var(--line); padding-top: 14px; } .stage h3 { font-size: 1.35rem; } .state { font-size: .85rem; } .stagetag { font-size: .8rem; }
 .schip { background: var(--tint); border: 0; padding: 6px 13px; font-size: .9rem; } .schip.warn, .schip.crit { box-shadow: inset 0 0 0 1.5px currentColor; } .badge { font-size: .74rem; }
-.lede { font-size: 1.15rem; } .kv { gap: 8px 14px; } .sharenote { border-radius: 14px; background: var(--tint); }
+.lede { font-size: 1.15rem; } .kv { gap: 8px 14px; } .sharenote { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; line-height: 1.3; background: #D4F07A; color: #10281B; border-radius: 14px; padding: 10px 16px; font-weight: 600; box-shadow: 0 10px 26px -12px rgba(0,0,0,.6); } .sharenote[hidden] { display: none; } .sharenote span { flex: 1 1 0; min-width: 0; } .sharenote .btn { flex: none; } .sharenote .btn { background: #10281B; color: #F3FAEA; border-color: #10281B; } @media (min-width: 861px) { .sharing .listcol { top: calc(env(safe-area-inset-top, 0px) + 80px); max-height: calc(100vh - 92px); } } .sharing [id^="sec-"] { scroll-margin-top: 90px; }
 .status { min-height: 0; } .controls, .shelf, .layout { scroll-margin-top: 14px; }
 .statusrow.toast { position: fixed; z-index: 20; left: 50%; translate: -50% 0; bottom: 24px; width: max-content; max-width: calc(100vw - 32px); background: #10281B; color: #F3FAEA; border-radius: 16px; padding: 12px 20px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.6); } .toast .status { color: inherit; min-height: 0; font-weight: 600; } .toast .linkbtn { color: #D4F07A; }
 .skel { height: 78px; border-radius: 16px; background: linear-gradient(100deg, var(--tint) 40%, var(--surface) 50%, var(--tint) 60%); background-size: 300% 100%; margin-bottom: 8px; }
@@ -546,7 +545,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   <section class="now" id="now" hidden aria-label="Now growing" data-ta="Now growing"><h3 data-t="Now growing">Now growing</h3><div class="nl" id="now-list"></div></section>
   </div>
 
-  <p class="small sharenote" id="sharenote" hidden data-t="Share view hides forms, prices, sensors and places on this screen only. To give someone a copy, open a planting and use “Make a safe copy”.">Share view hides forms, prices, sensors and places on this screen only. To give someone a copy, open a planting and use “Make a safe copy”.</p>
+  <div class="sharenote" id="sharenote" role="status" hidden><span data-t="Share view is on. Editing and settings are hidden.">Share view is on. Editing and settings are hidden.</span><button class="btn" type="button" id="shareoff" data-t="Switch off">Switch off</button></div>
 
 
   <div class="views" role="group" aria-label="View" data-ta="View" id="views">
@@ -920,7 +919,27 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     "Add your beds, lamps and tools, and tick the plantings that use them.": "Füge Beete, Lampen und Werkzeug hinzu und wähle die Pflanzungen, die sie nutzen.",
     "Nothing here for this planting.": "Für diese Pflanzung ist hier nichts eingetragen.",
     "This equipment was changed elsewhere. Reload the page.": "Diese Ausrüstung wurde anderswo geändert. Lade die Seite neu.",
-    "Share view hides forms, prices, sensors and places on this screen only. To give someone a copy, open a planting and use “Make a safe copy”.": "Die Teilen-Ansicht blendet Formulare, Preise, Sensoren und Orte nur auf diesem Bildschirm aus. Für eine Kopie öffne eine Pflanzung und nutze „Sichere Kopie erstellen“.",
+    "Share view is on. Editing and settings are hidden.": "Teilen-Ansicht ist an. Bearbeiten und Einstellungen sind ausgeblendet.",
+    "Switch off": "Ausschalten",
+    "Share view is off. You can edit again.": "Die Teilen-Ansicht ist aus. Du kannst wieder bearbeiten.",
+    "Switch off Share view": "Teilen-Ansicht ausschalten",
+    "You are using Blattwächter {a}.": "Du nutzt Blattwächter {a}.",
+    "Open the settings of a planting": "Die Einstellungen einer Pflanzung öffnen",
+    "Tap Open planting under Now growing at the top, or tap Plantings and pick one.": "Tippe oben unter Wächst gerade auf Pflanzung öffnen, oder tippe auf Pflanzungen und wähle eine.",
+    "Stay at the top of its page. Under the day count, next to Ask the AI, tap Settings. Settings and sensors, a little further down, opens the same window.": "Bleib oben auf ihrer Seite. Tippe unter der Tageszahl, neben KI fragen, auf Einstellungen. Einstellungen und Sensoren, etwas weiter unten, öffnet dasselbe Fenster.",
+    "On a wide screen the list on the left scrolls by itself. To move the page, keep the mouse over the right side.": "Auf einem breiten Bildschirm scrollt die Liste links für sich. Um die Seite zu bewegen, halte die Maus über die rechte Seite.",
+    "Tap a heading to open its part. Save keeps your changes, Cancel leaves everything as it was.": "Tippe auf eine Überschrift, um den Teil zu öffnen. Speichern behält deine Änderungen, Abbrechen lässt alles, wie es war.",
+    "The buttons are missing: Settings, Ask the AI, Add photos": "Die Knöpfe fehlen: Einstellungen, KI fragen, Fotos hinzufügen",
+    "Is there a bar that says Share view is on? Tap Switch off in it. Each browser remembers this by itself, so it can be on here and off on your phone.": "Steht dort eine Leiste, dass die Teilen-Ansicht an ist? Tippe darin auf Ausschalten. Jeder Browser merkt sich das selbst. Sie kann also hier an sein und auf deinem Handy aus.",
+    "No bar? Then you may be signed in as somebody who can only read. Only administrators of Home Assistant can change things.": "Keine Leiste? Dann bist du vielleicht mit einem Konto angemeldet, das nur lesen darf. Ändern können nur Administratoren von Home Assistant.",
+    "Ask the AI and the settings next to it stand at running plantings only. At a finished one, use Settings and sensors.": "KI fragen und die Einstellungen daneben gibt es nur bei laufenden Pflanzungen. Bei einer beendeten nimm Einstellungen und Sensoren.",
+    "Show the page to somebody": "Die Seite jemandem zeigen",
+    "Tap Share view, next to the search. It hides prices, sensors, places and everything for editing, on this screen only. Nothing is deleted.": "Tippe neben der Suche auf Teilen-Ansicht. Sie blendet Preise, Sensoren, Orte und alles zum Bearbeiten aus, nur auf diesem Bildschirm. Nichts wird gelöscht.",
+    "It stays on, also after a restart, until you tap Switch off in the bar.": "Sie bleibt an, auch nach einem Neustart, bis du in der Leiste auf Ausschalten tippst.",
+    "To give someone a copy, open a planting while Share view is on and use Make a safe copy.": "Für eine Kopie zum Weitergeben öffne bei eingeschalteter Teilen-Ansicht eine Pflanzung und nutze Sichere Kopie erstellen.",
+    "Check that an update worked": "Prüfen, ob ein Update geklappt hat",
+    "The version in use stands at the very bottom of the page and of this help. Compare it with What is new.": "Die genutzte Version steht ganz unten auf der Seite und in dieser Hilfe. Vergleiche sie mit Was ist neu.",
+    "After an update Home Assistant has to restart. If a bar then offers Reload, tap it.": "Nach einem Update muss Home Assistant neu starten. Bietet eine Leiste danach Neu laden an, tippe darauf.",
     "Filters": "Filter",
     "Filters ({a})": "Filter ({a})",
     "Clear filters": "Filter löschen",
@@ -2740,6 +2759,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   var MEAN = [["temp", "Air temperature", "Warmth sets the pace. Most plants like 18 to 28 °C by day and a little cooler nights.", "Too warm: lamp too close, sun behind glass, too little fresh air. Too cold: open window, cold floor, heating off.", "More air or more distance to the lamp, some shade, or a warm spot for the pot."], ["hum", "Air humidity", "Seedlings like moist air. Flowering plants and a drying harvest want it drier. Very moist air for days invites mould.", "Too high: wet soil, many plants, little air exchange. Too low: heating, a strong fan, winter air.", "Too high: more exhaust air, water in the morning. Too low: a humidifier, or place plants together."], ["moist", "Soil moisture sensor", "How wet the soil is at the probe. Every probe counts differently, so your own two values matter: freshly watered, and just before the leaves look dull.", "Falls fast: small pot, warm air, big plant. Stays high: too much water, no drainage, cold soil.", "Set Needs water below between your two values. Water slowly, empty the saucer, and let the top dry a little."], ["vpd", "VPD", "How strongly the air pulls water out of the leaves, from temperature and humidity together. Often used: 0.4 to 0.8 kPa for young plants, 0.8 to 1.2 while growing, up to 1.6 in flower.", "Too high: warm and dry air. Too low: cool and moist air.", "Change the humidity first, then the temperature."], ["co2", "CO2", "Plants use it in the light. Outdoor air has a bit more than 400 ppm.", "Lower than outside: a closed tent with the lamp on. High: people in the room, no fresh air.", "Fresh air is enough for most plants."], ["ec", "Soil conductivity (EC)", "Shows how much fertiliser is dissolved in the soil. It also rises and falls with the water in it.", "High: fed often, soil dried out. Low: only water for a long time.", "High: only water next time. Low and pale leaves: feed as the label says."], ["light", "Light sensor (lux)", "Good for comparing days and places. Lux is made for the human eye, so it is only a rough measure for plants.", "Low: short winter day, dusty lamp, a place far from the window.", "Move the plant, clean the lamp, or add hours of light."], ["tank", "Water tank level (%)", "What is left in the tank or the humidifier.", "Drops faster than usual: warm days, a leak, or a valve that stays open.", "Refill it, and set Refill the tank below to be reminded in time."]];
   /* Questions with the way there. The key opens the matching part of the settings. */
   var HOW = [
+    ["Open the settings of a planting", ["Tap Open planting under Now growing at the top, or tap Plantings and pick one.", "Stay at the top of its page. Under the day count, next to Ask the AI, tap Settings. Settings and sensors, a little further down, opens the same window.", "On a wide screen the list on the left scrolls by itself. To move the page, keep the mouse over the right side.", "Tap a heading to open its part. Save keeps your changes, Cancel leaves everything as it was."], "plant"],
+    ["The buttons are missing: Settings, Ask the AI, Add photos", ["Is there a bar that says Share view is on? Tap Switch off in it. Each browser remembers this by itself, so it can be on here and off on your phone.", "No bar? Then you may be signed in as somebody who can only read. Only administrators of Home Assistant can change things.", "Ask the AI and the settings next to it stand at running plantings only. At a finished one, use Settings and sensors."], "share"],
     ["Add seeds or a new variety", ["Tap Varieties, then Add a variety at the top. Type the name and how many seeds you have, and save.", "More seeds of a variety you already have? Open it and tap Add a purchase. The numbers add up by themselves."], "add"],
     ["Change a variety or the number of seeds", ["Tap Varieties, then My seeds, and pick the variety from the list.", "At the top of its page: Edit this variety for name, shop and facts, Correct the seed count for the number."], "seeds"],
     ["Change which sensor is used", ["Open the plant and tap Change sensors next to Climate now.", "Find the line, for example Air temperature. It shows the sensor used now and its value.", "Tap Change, type a part of the name, pick the right one and save."], "sensors"],
@@ -2752,7 +2773,9 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     ["Guard a drying harvest", ["Set the status of the planting to Drying.", "Choose the sensor Drying: air humidity, or the room in Luftwächter. Above your limit the guardian warns you."], "goals"],
     ["Be reminded of feeding", ["Enter every how many days you feed. The counter starts with the last feeding you logged with Fed again."], "feed"],
     ["Set day 1, flowering or harvest", ["The day counter and the harvest window come from these dates."], "plant"],
-    ["Let the family see it", ["In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.", "Changing things stays with administrators."], ""]];
+    ["Let the family see it", ["In Home Assistant: Settings, Devices and services, Blattwächter, the gear. Switch off Only administrators may open it.", "Changing things stays with administrators."], ""],
+    ["Show the page to somebody", ["Tap Share view, next to the search. It hides prices, sensors, places and everything for editing, on this screen only. Nothing is deleted.", "It stays on, also after a restart, until you tap Switch off in the bar.", "To give someone a copy, open a planting while Share view is on and use Make a safe copy."], "share"],
+    ["Check that an update worked", ["The version in use stands at the very bottom of the page and of this help. Compare it with What is new.", "After an update Home Assistant has to restart. If a bar then offers Reload, tap it."], ""]];
   function curX() { var l = activeGrows(state.plants); return l.filter(function (x) { return x.s.id === state.sel && x.gid === state.grow; })[0] || l[0] || null; }
   var HELP = [
     ["The guardian", ["His face shows the worst thing on the page: he smiles when all is well, looks alert when something needs watching, and lets his leaves hang when a plant needs you now.", "What makes him worry: dry soil, an overdue feeding, a value outside your target range, or a verdict of the AI."]],
@@ -2771,7 +2794,8 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
       h("h4", { text: "How do I …" }), HOW.map(function (s) {
         var cx = s[2] && mayEdit() ? hx : null;
         return h("details", null, h("summary", { text: s[0] }), h("ol", null, s[1].map(function (p) { return h("li", { text: p }); })),
-          (s[2] === "add" || s[2] === "seeds") && mayEdit() ? h("button", { class: "btn alt slimb", type: "button", text: s[2] === "add" ? "Add a variety" : "My seeds", onclick: function () { d.close(); if (s[2] === "add") plantDlg(null); else { state.sel = null; state.grow = null; setView("seeds"); render(); setTimeout(function () { document.querySelector(".controls").scrollIntoView({ block: "start" }); }, 30); } } })
+          s[2] === "share" ? state.share ? h("button", { class: "btn alt slimb", type: "button", text: "Switch off Share view", onclick: function () { d.close(); shareOff(); } }) : null
+            : (s[2] === "add" || s[2] === "seeds") && mayEdit() ? h("button", { class: "btn alt slimb", type: "button", text: s[2] === "add" ? "Add a variety" : "My seeds", onclick: function () { d.close(); if (s[2] === "add") plantDlg(null); else { state.sel = null; state.grow = null; setView("seeds"); render(); setTimeout(function () { document.querySelector(".controls").scrollIntoView({ block: "start" }); }, 30); } } })
             : cx ? h("button", { class: "btn alt slimb", type: "button", raw: t("Take me there: {a}", String(cx.g.title || cx.s.name)), onclick: function () { d.close(); setupDlg(cx, s[2]); } }) : null);
       }),
       h("h4", { text: "What do the readings mean?" }), MEAN.map(function (m) {
@@ -2780,6 +2804,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
           h("p", { text: m[2] }), h("p", null, h("b", { text: "Possible causes:" }), " ", h("span", { text: m[3] })), h("p", null, h("b", { text: "What helps:" }), " ", h("span", { text: m[4] })));
       }),
       h("h4", { text: "Good to know" }), HELP.slice(2).map(function (s) { return h("section", { class: "mean" }, h("h5", { text: s[0] }), s[1].map(function (p) { return h("p", { text: p }); })); }),
+      h("p", { class: "small", raw: t("You are using Blattwächter {a}.", host.version) }),
       h("p", { class: "links" }, link(state.lang === "de" ? G + "/blob/main/README.de.md" : G, "Full guide"), " ", link(G + "/blob/main/CHANGELOG.md", "What is new"), " ", link(G + "/issues", "Report a problem"), " ", link("https://buymeacoffee.com/dstasiak", "Buy me a coffee"), " ", link("https://paypal.biz/DanStasiak", "Support via PayPal"))));
     d.showModal(); d.scrollTop = 0;
   }
@@ -3524,7 +3549,7 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
     var nfl = [state.status, state.type, state.dom].filter(function (v) { return v !== "all"; }).length + (state.sort !== "seeds" ? 1 : 0);
     $("filt").textContent = nfl ? t("Filters ({a})", nfl) : tx("Filters"); $("fclear").hidden = grows || state.view === "gear"; $("fclear").classList.toggle("on", nfl > 0);
     $("q").placeholder = tx(grows ? "Search plantings and their logs" : "Search variety, shop or notes");
-    $("share").setAttribute("aria-pressed", String(state.share)); $("sharenote").hidden = !state.share; $("add").hidden = !ready || !state.canWrite || state.share || state.view === "gear"; $("topacts").hidden = $("add").hidden || state.view !== "seeds" || !all.length;
+    $("share").setAttribute("aria-pressed", String(state.share)); $("sharenote").hidden = !state.share; document.body.classList.toggle("sharing", state.share); $("add").hidden = !ready || !state.canWrite || state.share || state.view === "gear"; $("topacts").hidden = $("add").hidden || state.view !== "seeds" || !all.length;
     filtersRender(all); $("tally").hidden = state.share;
 
     document.querySelector(".band").classList.toggle("slim", state.view !== "seeds");
@@ -3923,7 +3948,14 @@ button.schip { font: inherit; font-size: .9rem; color: inherit; cursor: pointer;
   $("add").addEventListener("click", function () { plantDlg(null); });
   $("add2").addEventListener("click", function () { plantDlg(null); });
   $("toseeds").addEventListener("click", function () { document.querySelector(".controls").scrollIntoView({ block: "start" }); });
-  $("share").addEventListener("click", function () { state.share = !state.share; try { localStorage.setItem("bw-share", state.share ? "1" : "0"); } catch (err) {} render(); });
+  function setShare(on) { state.share = on; try { localStorage.setItem("bw-share", on ? "1" : "0"); } catch (err) {} render(); }
+  /* Off again: show the buttons that were missing. */
+  function shareOff() {
+    state.msg = "Share view is off. You can edit again."; setShare(false);
+    var e = document.querySelector("#record .askai") || document.querySelector("#record .today") || $("share"); e.scrollIntoView({ block: "center" });
+  }
+  $("share").addEventListener("click", function () { if (state.share) shareOff(); else setShare(true); });
+  $("shareoff").addEventListener("click", shareOff);
   $("viewer-close").addEventListener("click", function () { var d = $("viewer"); if (d.close) d.close(); else d.removeAttribute("open"); });
   $("viewer").addEventListener("click", function (e) { if (e.target === this && this.close) this.close(); });
   $("viewer-del").addEventListener("click", function () {
