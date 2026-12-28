@@ -132,6 +132,7 @@ Each app works alone. Together they do more:
 - **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** choose the planting in the settings of its zone. Its warnings appear at the plant, dry soil is reported only once, you see when the plant will need water, every watering goes into the care log, and after the harvest the zone goes quiet. If a plant looks unwell in soil that has been wet for a day, you are told not to water.
 - **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** while a harvest dries, its room tells Blattwächter how humid the air is and what to do about it. In cold weather it asks for short airing where plants grow. Blattwächter finds the room from the sensors of the plant; if it is wrong, choose it under **Settings and sensors → The planting → Room**.
 - **[Spawächter](https://github.com/DanStasiak/spawaechter)** looks after the hot tub: frost, costs and care. It has nothing to do with plants, but it shares the bar, the look and the language.
+- **[Stromwächter](https://github.com/DanStasiak/stromwaechter)** watches solar system, battery, freezers and the use at night, and speaks up when power is lost. It works on its own too.
 - **The AI** sees the last waterings and the air of the room as well.
 
 For developers: [the common language](docs/FAMILY.md).

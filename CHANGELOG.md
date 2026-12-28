@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3
+- **A fifth guardian:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) notices when electricity is lost without anybody seeing it: battery, solar system, freezers and the use at night. If it is installed, the bar at the top takes you there. The help knows it too.
+- DE: **Ein fünfter Wächter:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) merkt, wenn unbemerkt Strom verloren geht: Batterie, Solaranlage, Gefrierschränke und der Verbrauch in der Nacht. Ist er installiert, bringt dich die Leiste oben zu ihm. Auch die Hilfe kennt ihn.
+
 ## 0.11.2
 - **A fourth guardian:** [Spawächter](https://github.com/DanStasiak/spawaechter) looks after the hot tub. If it is installed, the bar at the top takes you there. The help knows it too.
 - DE: **Ein vierter Wächter:** [Spawächter](https://github.com/DanStasiak/spawaechter) kümmert sich um den Whirlpool. Ist er installiert, bringt dich die Leiste oben zu ihm. Auch die Hilfe kennt ihn.

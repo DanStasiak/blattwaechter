@@ -1,6 +1,6 @@
 # How the guardians talk to each other
 
-[Blattwächter](https://github.com/DanStasiak/blattwaechter) (plants), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) (water), [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) (air) and [Spawächter](https://github.com/DanStasiak/spawaechter) (hot tub) work alone. If more than one is installed, they read each other through normal Home Assistant entities and events. There is nothing to switch on, no cloud, and none of them needs the others.
+[Blattwächter](https://github.com/DanStasiak/blattwaechter) (plants), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) (water), [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) (air), [Spawächter](https://github.com/DanStasiak/spawaechter) (hot tub) and [Stromwächter](https://github.com/DanStasiak/stromwaechter) (electricity) work alone. If more than one is installed, they read each other through normal Home Assistant entities and events. There is nothing to switch on, no cloud, and none of them needs the others.
 
 This page is the common language, version 1. Any other integration or template may use it too.
 
@@ -69,3 +69,14 @@ The **attention** binary sensor of each tub.
 | `fault` | the fault the tub reported, or nothing |
 | `water` | the last water temperature that was measured |
 | `empty` | the tub is drained and is not watched |
+
+## Electricity: `guardian: stromwaechter`
+The **attention** binary sensor of the house.
+
+| Attribute | Meaning |
+|---|---|
+| `reasons` | the warnings: `battery`, `floor`, `no_solar`, `solar_part`, `night`, `device`, `device_more`, `device_silent`, `silent` |
+| `level` | good, fair or poor, or unknown while nothing is linked |
+| `messages` | the warnings as sentences |
+
+Event `stromwaechter_warning`.

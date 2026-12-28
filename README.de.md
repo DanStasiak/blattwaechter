@@ -112,6 +112,7 @@ Jede App läuft allein. Zusammen können sie mehr:
 - **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** Wähle in den Einstellungen seiner Zone die Pflanzung. Seine Warnungen stehen dann an der Pflanze, trockene Erde wird nur einmal gemeldet, du siehst, wann die Pflanze Wasser braucht, jedes Gießen kommt ins Pflegeprotokoll, und nach der Ernte wird die Zone still. Geht es einer Pflanze in seit einem Tag nasser Erde nicht gut, heißt es: nicht gießen.
 - **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** Solange eine Ernte trocknet, sagt sein Raum, wie feucht die Luft ist und was hilft. Bei Kälte rät er zu kurzem Lüften, wo Pflanzen wachsen. Blattwächter findet den Raum aus den Sensoren der Pflanze; stimmt er nicht, wähle ihn unter **Einstellungen und Sensoren → Die Pflanzung → Raum**.
 - **[Spawächter](https://github.com/DanStasiak/spawaechter)** kümmert sich um den Whirlpool: Frost, Kosten und Pflege. Mit Pflanzen hat er nichts zu tun, aber er teilt Leiste, Aussehen und Sprache.
+- **[Stromwächter](https://github.com/DanStasiak/stromwaechter)** achtet auf Solaranlage, Batterie, Gefrierschränke und den Verbrauch in der Nacht und meldet sich, wenn Strom verloren geht. Auch er arbeitet allein.
 - **Die KI** sieht auch die letzten Gießvorgänge und die Raumluft.
 
 Für Entwickler: [die gemeinsame Sprache](docs/FAMILY.md) (englisch).
