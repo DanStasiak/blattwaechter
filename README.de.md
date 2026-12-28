@@ -104,18 +104,19 @@ Neue Versionen erscheinen als Leiste auf der Seite (für Administratoren): **Jet
 Jede laufende Pflanzung ist ein Gerät mit drei Entitäten: **Zustand** (gesund, im Auge behalten, braucht Hilfe), **Tag** und **Aufmerksamkeit** (an, wenn dich etwas braucht, mit den Gründen als Attribut). Fertige Blueprints: [Pflanze braucht Aufmerksamkeit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fattention.yaml), [Zustand geändert](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fhealth_changed.yaml), [täglicher Pflanzenbericht](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fblattwaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fblattwaechter%2Fdaily_report.yaml).
 
 ## Mit den anderen Wächtern
-<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/family.webp" width="720" alt="Die drei Wächter nebeneinander"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/blattwaechter/main/docs/family.webp" width="720" alt="Die Wächter nebeneinander"></p>
 
 **Eine Leiste für alle.** Ist mehr als ein Wächter installiert, bringt dich die Leiste oben von einem zum nächsten. Die kleinen Gesichter zeigen, wie es dort steht, und ein oranger oder roter Punkt heißt: Schau mal nach. Die Sprache, die du dort wählst, gilt für alle in diesem Browser.
 
 Jede App läuft allein. Zusammen können sie mehr:
 - **[Wasserwächter](https://github.com/DanStasiak/wasserwaechter):** Wähle in den Einstellungen seiner Zone die Pflanzung. Seine Warnungen stehen dann an der Pflanze, trockene Erde wird nur einmal gemeldet, du siehst, wann die Pflanze Wasser braucht, jedes Gießen kommt ins Pflegeprotokoll, und nach der Ernte wird die Zone still. Geht es einer Pflanze in seit einem Tag nasser Erde nicht gut, heißt es: nicht gießen.
 - **[Luftwächter](https://github.com/DanStasiak/luftwaechter-ha):** Solange eine Ernte trocknet, sagt sein Raum, wie feucht die Luft ist und was hilft. Bei Kälte rät er zu kurzem Lüften, wo Pflanzen wachsen. Blattwächter findet den Raum aus den Sensoren der Pflanze; stimmt er nicht, wähle ihn unter **Einstellungen und Sensoren → Die Pflanzung → Raum**.
+- **[Spawächter](https://github.com/DanStasiak/spawaechter)** kümmert sich um den Whirlpool: Frost, Kosten und Pflege. Mit Pflanzen hat er nichts zu tun, aber er teilt Leiste, Aussehen und Sprache.
 - **Die KI** sieht auch die letzten Gießvorgänge und die Raumluft.
 
 Für Entwickler: [die gemeinsame Sprache](docs/FAMILY.md) (englisch).
 
-> **Was meinst du?** Eine App über allen drei Wächtern, mit einer Liste „Jetzt tun“ fürs ganze Haus: Bisher ist das nur eine Idee. Sieh dir die Vorschau an und sag mir mit einem Klick, ob du sie nutzen würdest: [stasiak.net](https://www.stasiak.net/de.html#hauswaechter). Sie würde einen kleinen Betrag kosten, die drei Wächter bleiben kostenlos.
+> **Was meinst du?** Eine App über allen Wächtern, mit einer Liste „Jetzt tun“ fürs ganze Haus: Bisher ist das nur eine Idee. Sieh dir die Vorschau an und sag mir mit einem Klick, ob du sie nutzen würdest: [stasiak.net](https://www.stasiak.net/de.html#hauswaechter). Sie würde einen kleinen Betrag kosten, die Wächter bleiben kostenlos.
 
 ## Automationen
 Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechter.add_entry` und `blattwaechter.set_health` schreiben ins Tagebuch. Die Kennung einer Pflanzung steht auf ihrer Seite.

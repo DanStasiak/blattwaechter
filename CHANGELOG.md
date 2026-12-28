@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2
+- **A fourth guardian:** [Spawächter](https://github.com/DanStasiak/spawaechter) looks after the hot tub. If it is installed, the bar at the top takes you there. The help knows it too.
+- DE: **Ein vierter Wächter:** [Spawächter](https://github.com/DanStasiak/spawaechter) kümmert sich um den Whirlpool. Ist er installiert, bringt dich die Leiste oben zu ihm. Auch die Hilfe kennt ihn.
+
 ## 0.11.1
 - The help explains how to replace old dashboard cards with ours, step by step: what to replace, what to keep and how to do it without losing anything.
 - DE: Die Hilfe erklärt Schritt für Schritt, wie du alte Dashboard-Karten durch unsere ersetzt: was du ersetzt, was du behältst und wie dabei nichts verloren geht.
