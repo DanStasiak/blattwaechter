@@ -5,6 +5,8 @@ import io
 import json
 import os
 import re
+import tempfile
+import threading
 import time
 import zipfile
 from datetime import date, datetime, timedelta
@@ -30,6 +32,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
+from custom_components.blattwaechter import api
 from custom_components.blattwaechter.ai import async_daily, facts
 from custom_components.blattwaechter.series import build, vpd_kpa
 from custom_components.blattwaechter.status import growth
@@ -120,17 +123,81 @@ async def test_rights(hass, entry, hass_ws_client, hass_client, hass_read_only_a
         assert (await ws.receive_json())["error"]["code"] == "unauthorized"
 
 
-async def test_photo(hass, entry, hass_client, hass_client_no_auth):
+async def _links(ws, *ids):
+    await ws.send_json_auto_id({"type": "blattwaechter/sign_photos", "ids": list(ids)})
+    return await ws.receive_json()
+
+
+async def test_photo(hass, entry, hass_client, hass_client_no_auth, hass_ws_client):
     client, stranger = await hass_client(), await hass_client_no_auth()
     assert (await stranger.post("/api/blattwaechter/photo", data=JPEG)).status == 401
     assert (await client.post("/api/blattwaechter/photo", data=b"<svg/>")).status == 400
     photo = (await (await client.post("/api/blattwaechter/photo", data=JPEG)).json())["id"]
-    got = await stranger.get(f"/api/blattwaechter/blob/{photo}")
+    other = hass.data[DOMAIN].save_blob(JPEG)
+    # The address alone is not enough.
+    assert (await stranger.get(f"/api/blattwaechter/photo/{photo}")).status == 401
+    assert (await stranger.get(f"/api/blattwaechter/blob/{photo}")).status == 404
+    ws = await hass_ws_client(hass)
+    answer = (await _links(ws, photo))["result"]
+    link = answer["urls"][photo]
+    assert answer["expires_in"] == 86400
+    got = await stranger.get(link)
     assert got.status == 200
     assert got.headers["Content-Type"] == "image/jpeg"
     assert await got.read() == JPEG
-    assert (await stranger.get("/api/blattwaechter/blob/" + "0" * 32)).status == 404
-    assert (await stranger.get("/api/blattwaechter/blob/..%2f..%2fsecrets")).status in (400, 404)
+    # A link opens this one photo and nothing else.
+    assert (await stranger.get(link.replace(photo, other))).status == 401
+    assert (await stranger.get(link[:-3] + "abc")).status == 401
+    assert (await client.get("/api/blattwaechter/photo/" + "0" * 32)).status == 404
+    assert (await client.get("/api/blattwaechter/photo/..%2f..%2fsecrets")).status in (400, 404)
+    for bad in ("0" * 31, photo + "/../../export", photo + "\n", 5):
+        assert (await _links(ws, bad))["error"]["code"] == "invalid_format"
+
+
+async def test_photo_link_ends(hass, entry, hass_client_no_auth, hass_ws_client):
+    photo = hass.data[DOMAIN].save_blob(JPEG)
+    stranger = await hass_client_no_auth()
+    with patch.object(api, "PHOTO_LINK_LIFE", timedelta(seconds=-1)):
+        link = (await _links(await hass_ws_client(hass), photo))["result"]["urls"][photo]
+    assert (await stranger.get(link)).status == 401
+
+
+async def test_photo_for_administrators_only(
+    hass, entry, hass_client_no_auth, hass_ws_client, hass_read_only_access_token
+):
+    photo = hass.data[DOMAIN].save_blob(JPEG)
+    stranger = await hass_client_no_auth()
+    guest = await hass_ws_client(hass, hass_read_only_access_token)
+    link = (await _links(guest, photo))["result"]["urls"][photo]
+    assert (await stranger.get(link)).status == 200
+    # A link that was made before the journal was closed stops working too.
+    hass.data[DOMAIN].admin_only = True
+    assert (await stranger.get(link)).status == 403
+    assert (await _links(guest, photo))["error"]["code"] == "unauthorized"
+    link = (await _links(await hass_ws_client(hass), photo))["result"]["urls"][photo]
+    assert (await stranger.get(link)).status == 200
+
+
+async def test_files_are_handled_outside_the_event_loop(hass, entry, hass_client):
+    client, seen, make = await hass_client(), [], tempfile.TemporaryFile
+
+    class Watched:
+        def __init__(self):
+            seen.append(("open", threading.current_thread() is threading.main_thread()))
+            self._file = make()
+
+        def __getattr__(self, name):
+            return getattr(self._file, name)
+
+        def close(self):
+            seen.append(("close", threading.current_thread() is threading.main_thread()))
+            self._file.close()
+
+    with patch.object(api.tempfile, "TemporaryFile", Watched):
+        saved = await (await client.get("/api/blattwaechter/export")).read()
+        assert (await client.post("/api/blattwaechter/import", data=saved)).status == 200
+        assert (await client.post("/api/blattwaechter/import", data=b"junk")).status == 400
+    assert seen == [("open", False), ("close", False)] * 3
 
 
 async def test_unused_photos_go_after_a_day(hass, entry):
@@ -851,7 +918,7 @@ def test_card_is_complete():
     folder = Path(__file__).parents[1] / "custom_components" / DOMAIN
     card = (folder / "frontend/card.js").read_text()
     assert "card.js?v={VERSION}" in (folder / "__init__.py").read_text()
-    assert "export { FAM }" in (folder / "frontend/panel.js").read_text()
+    assert "export { FAM, PHOTOS }" in (folder / "frontend/panel.js").read_text()
     texts = card.split("const T = {", 1)[1].split("\n};", 1)[0]
     pairs = dict(re.findall(r'(\w+): \["[^"]*", "([^"]*)"\]', texts))
     assert all(pairs.values())

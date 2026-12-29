@@ -6,6 +6,7 @@ import io
 import json
 import tempfile
 import zipfile
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from aiohttp import web
 from aiohttp.hdrs import CACHE_CONTROL
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
@@ -35,6 +37,8 @@ from .journal import find_planting
 from .series import async_series
 from .store import Journal, JournalError, sniff
 
+PHOTO_LINK_LIFE = timedelta(hours=24)
+
 
 def journal_of(hass: HomeAssistant) -> Journal | None:
     """Return the loaded journal."""
@@ -45,6 +49,13 @@ def may_read(hass: HomeAssistant, user: Any) -> bool:
     """Everyone in the house, unless the owner limited it to administrators."""
     journal = journal_of(hass)
     return journal is not None and (user.is_admin or not journal.admin_only)
+
+
+def _blob_id(value: Any) -> str:
+    """A photo id and nothing else, because the answer is a signed address."""
+    if not isinstance(value, str) or not RE_BLOB_ID.fullmatch(value):
+        raise vol.Invalid("not a photo id")
+    return value
 
 
 def _command(write: bool):
@@ -177,6 +188,35 @@ def ws_delete(hass, journal, connection, msg):
 
 
 @websocket_api.websocket_command(
+    {
+        vol.Required("type"): "blattwaechter/sign_photos",
+        vol.Required("ids"): vol.All([_blob_id], vol.Length(max=500)),
+    }
+)
+@_command(write=False)
+def ws_sign_photos(hass, journal, connection, msg):
+    """Links for <img> and <video>, which cannot send a login.
+
+    Each link belongs to the login that asked for it and ends after a day.
+    """
+    connection.send_result(
+        msg["id"],
+        {
+            "expires_in": int(PHOTO_LINK_LIFE.total_seconds()),
+            "urls": {
+                blob_id: async_sign_path(
+                    hass,
+                    f"{URL_API}/photo/{blob_id}",
+                    PHOTO_LINK_LIFE,
+                    refresh_token_id=connection.refresh_token_id,
+                )
+                for blob_id in msg["ids"]
+            },
+        },
+    )
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): "blattwaechter/series", vol.Required("planting"): str}
 )
 @websocket_api.async_response
@@ -255,23 +295,19 @@ class PhotoUploadView(_View):
         return self.json({"id": blob_id})
 
 
-class PhotoView(HomeAssistantView):
-    """Show a photo.
+class PhotoView(_View):
+    """Show a photo to somebody who may read the journal.
 
-    An <img> cannot send a login. The 128-bit random id is the key, the same way
-    Home Assistant serves the pictures of its own image upload.
+    An <img> cannot send a login, so the page uses links from ws_sign_photos.
     """
 
-    url = f"{URL_API}/blob/{{blob_id}}"
-    name = "api:blattwaechter:blob"
-    requires_auth = False
+    url = f"{URL_API}/photo/{{blob_id}}"
+    name = "api:blattwaechter:photo_file"
 
     async def get(self, request: web.Request, blob_id: str) -> web.StreamResponse:
         """Send the file with the type found in its content."""
         hass = request.app[KEY_HASS]
-        journal = journal_of(hass)
-        if journal is None:
-            raise web.HTTPNotFound
+        journal = self._journal(request, write=False)
 
         def look() -> tuple[Path, str] | None:
             path = journal.blob_path(blob_id)
@@ -288,7 +324,7 @@ class PhotoView(HomeAssistantView):
             found[0],
             headers={
                 "Content-Type": found[1],
-                CACHE_CONTROL: "private, max-age=2678400, immutable",
+                CACHE_CONTROL: f"private, max-age={int(PHOTO_LINK_LIFE.total_seconds())}",
                 "X-Content-Type-Options": "nosniff",
                 "X-Robots-Tag": "noindex",
             },
@@ -344,24 +380,26 @@ class BackupView(_View):
                 await response.write(chunk)
             await response.write_eof()
         finally:
-            file.close()
+            await hass.async_add_executor_job(file.close)
         return response
 
     async def post(self, request: web.Request) -> web.Response:
         """Add the documents of a saved file. A document with the same id is replaced."""
         journal = self._journal(request)
         hass = request.app[KEY_HASS]
-        with tempfile.TemporaryFile() as file:
+        file = await hass.async_add_executor_job(tempfile.TemporaryFile)
+        try:
             await _receive(request, file, MAX_IMPORT_BYTES)
-            try:
-                docs, photos, private = await hass.async_add_executor_job(
-                    _unpack, journal, file
-                )
-                for collection, items in docs.items():
-                    for doc_id, data in items.items():
-                        journal.write(collection, doc_id, data)
-            except JournalError as err:
-                return self.json_message(str(err), 400)
+            docs, photos, private = await hass.async_add_executor_job(
+                _unpack, journal, file
+            )
+            for collection, items in docs.items():
+                for doc_id, data in items.items():
+                    journal.write(collection, doc_id, data)
+        except JournalError as err:
+            return self.json_message(str(err), 400)
+        finally:
+            await hass.async_add_executor_job(file.close)
         if private and not journal.admin_only:
             # A journal that was for administrators only stays that way.
             entry = hass.config_entries.async_entries(DOMAIN)[0]
@@ -422,6 +460,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_get,
         ws_write,
         ws_delete,
+        ws_sign_photos,
         ws_series,
         ws_ai_check,
     ):

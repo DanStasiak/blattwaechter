@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.4
+- **Photos need a login now.** Until now anyone who had the exact address of a photo, the time-lapse or the picture of the daily AI check could open it. The page now uses signed links that belong to your login and end after a day. If the journal is for administrators only, that counts for the photos too. Old addresses no longer work.
+- Exporting and importing the journal no longer slows down Home Assistant while the file is opened and closed.
+- DE: **Fotos brauchen jetzt eine Anmeldung.** Bisher konnte jeder, der die genaue Adresse hatte, ein Foto, den Zeitraffer oder das Bild der täglichen KI-Prüfung öffnen. Die Seite nutzt jetzt signierte Links, die zu deiner Anmeldung gehören und nach einem Tag enden. Ist das Tagebuch nur für Administratoren, gilt das auch für die Fotos. Alte Adressen funktionieren nicht mehr.
+- DE: Export und Import des Tagebuchs bremsen Home Assistant beim Öffnen und Schließen der Datei nicht mehr.
+
 ## 0.11.3
 - **A fifth guardian:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) notices when electricity is lost without anybody seeing it: battery, solar system, freezers and the use at night. If it is installed, the bar at the top takes you there. The help knows it too.
 - DE: **Ein fünfter Wächter:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) merkt, wenn unbemerkt Strom verloren geht: Batterie, Solaranlage, Gefrierschränke und der Verbrauch in der Nacht. Ist er installiert, bringt dich die Leiste oben zu ihm. Auch die Hilfe kennt ihn.

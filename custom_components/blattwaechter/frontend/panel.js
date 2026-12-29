@@ -149,6 +149,28 @@ const FAM = (() => {
 })();
 /* family:end */
 
+/* Links to stored photos. An <img> cannot send a login, so Home Assistant signs the links: they belong to this login and
+   end after a day. One store for the page and all cards of this tab. A restart of Home Assistant ends all links at once. */
+const PHOTOS = {
+  links: new Map(), seen: new WeakSet(), round: 0,
+  /* The link, or nothing if there is none that is still good. Never an unsigned one: Home Assistant would count it as a failed login. */
+  src(id) { const x = this.links.get(id); return x && x.until > Date.now() ? x.url : ""; },
+  /* All photo ids that are mentioned anywhere in these records. */
+  ids(data) { return [...new Set(JSON.stringify(data ?? "").match(/\b[0-9a-f]{32}\b/g) || [])]; },
+  watch(hass) { const c = hass.connection; if (this.seen.has(c)) return; this.seen.add(c); c.addEventListener?.("ready", () => this.links.clear()); },
+  /* Resolves when every id has a link that is good for at least half its life. */
+  async sign(hass, ids) {
+    this.watch(hass);
+    const need = ids.filter((id) => !(this.links.get(id)?.renew > Date.now()));
+    for (let i = 0; i < need.length; i += 500) {
+      const at = Date.now(), r = await hass.callWS({ type: "blattwaechter/sign_photos", ids: need.slice(i, i + 500) }), life = r.expires_in * 1000;
+      for (const [id, url] of Object.entries(r.urls)) this.links.set(id, { url, renew: at + life / 2, until: at + life - 60000 });
+    }
+    if (need.length) this.round++;
+  },
+  fresh(ids) { return ids.every((id) => this.links.get(id)?.renew > Date.now()); },
+};
+
 class BlattwaechterPanel extends HTMLElement {
   set hass(hass) {
     const old = this._hass;
@@ -216,6 +238,7 @@ class BlattwaechterPanel extends HTMLElement {
         this._stops.push(stop);
         return stop;
       },
+      photos: { round: () => PHOTOS.round, src: (id) => PHOTOS.src(id), ids: (data) => PHOTOS.ids(data), fresh: (ids) => PHOTOS.fresh(ids), sign: (ids) => PHOTOS.sign(hass(), ids) },
       fetch: (path, options) => hass().fetchWithAuth(path, options),
       states: () => hass().states,
       areas: () => Object.values(hass().areas || {}).map((a) => [a.area_id, a.name]),
@@ -243,4 +266,4 @@ class BlattwaechterPanel extends HTMLElement {
   }
 }
 if (!customElements.get("blattwaechter-panel")) customElements.define("blattwaechter-panel", BlattwaechterPanel);
-export { FAM };
+export { FAM, PHOTOS };

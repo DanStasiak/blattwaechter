@@ -34,7 +34,7 @@ const CLIMATE = [["temp", "air"], ["hum", "hum"], ["vpd", "vpd"], ["moist", "moi
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), arr = (v) => (Array.isArray(v) ? v : []), num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
 const dms = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "")); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : null; };
 const midnight = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-const blob = (p) => { const u = String(obj(p).url || ""), id = (/^\/_blob\/([0-9a-f]{32})$/.exec(u) || [0, String(obj(p).id || "")])[1]; return /^https:\/\//.test(u) ? u : /^[0-9a-f]{32}$/.test(id) ? "/api/blattwaechter/blob/" + id : ""; };
+const blob = (p, src) => { const u = String(obj(p).url || ""), id = (/^\/_blob\/([0-9a-f]{32})$/.exec(u) || [0, String(obj(p).id || "")])[1]; return /^https:\/\//.test(u) ? u : /^[0-9a-f]{32}$/.test(id) ? src(id) : ""; };
 
 const CSS = `:host{display:block;min-height:0!important;background:none!important}.shell{container-type:inline-size;background:var(--surface);color:var(--ink);border-radius:var(--ha-card-border-radius,18px);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;font:16px/1.45 var(--body)}
 .shell :focus-visible{outline:3px solid var(--good);outline-offset:2px}.shell p{margin:0}.muted{color:var(--muted)}.sm{font-size:14.4px}
@@ -55,7 +55,7 @@ const CSS = `:host{display:block;min-height:0!important;background:none!importan
 const COL = ["#7DBB45", "#3E8E7E", "#D99400", "#B56BB0", "#C7573F"];
 
 let ready;
-const load = () => (ready ||= import(PANEL).then(({ FAM }) => {
+const load = () => (ready ||= import(PANEL).then(({ FAM, PHOTOS }) => {
   const esc = FAM.esc;
   class View extends HTMLElement {
     constructor() {
@@ -68,14 +68,19 @@ const load = () => (ready ||= import(PANEL).then(({ FAM }) => {
     }
     set config(c) { this._c = c || {}; this._draw(true); }
     set hass(h) { const old = this._h; this._h = h; for (const l of Object.values(this._side)) for (const c of l.els) c.hass = h; this.dataset.app = "blattwaechter"; this.classList.toggle("dark", Boolean(h.themes?.darkMode)); if (!old) this._connect(); if (old?.states !== h.states || old?.themes !== h.themes) this._soon(); }
-    connectedCallback() { this._clock = setInterval(() => this._draw(), 30000); if (this._h) this._connect(); }
+    connectedCallback() { this._clock = setInterval(() => { if (this._new) this._sign(); this._draw(); }, 30000); if (this._h) this._connect(); }
     disconnectedCallback() { clearInterval(this._clock); clearTimeout(this._rest); clearTimeout(this._wait); this._rest = this._wait = null; this._sub?.then((f) => f()).catch(() => {}); this._sub = null; }
     _connect() {
       if (this._sub || this._rest || !this.isConnected) return;
       const again = (s) => { if (this._sub !== s) return; this._sub = null; this._rest = setTimeout(() => { this._rest = null; this._connect(); }, 15000); this._draw(true); };
-      const s = this._sub = this._h.connection.subscribeMessage((ev) => { this._err = null; this._all = ev.plantings; this._draw(true); }, { type: "blattwaechter/plantings" });
+      const s = this._sub = this._h.connection.subscribeMessage((ev) => { this._err = null; this._new = ev.plantings; this._sign(); }, { type: "blattwaechter/plantings" });
       s.catch((e) => { this._err = e?.code === "unauthorized" ? "admin" : "gone"; again(s); });
       this._h.callWS({ type: "blattwaechter/info" }).then((i) => { this._info = i; this._draw(true); }, () => {});
+    }
+    /* Show new records when their photos have a signed link. Also renews the links of a card that stays open. */
+    _sign() {
+      const l = this._new, ids = PHOTOS.ids(arr(l).map((p) => [obj(p).photo, obj(p).video])), show = () => { if (l !== this._new) return; this._all = l; this._draw(true); };
+      if (PHOTOS.fresh(ids)) { if (this._all !== l) show(); } else PHOTOS.sign(this._h, ids).then(show, show);
     }
     _soon() { if (!this._wait) this._wait = setTimeout(() => { this._wait = null; this._draw(); }, 700); }
     get _l() { const l = this._c.language; return l === "de" || l === "en" ? l : FAM.lang(this._h, "bw-lang"); }
@@ -140,8 +145,8 @@ const load = () => (ready ||= import(PANEL).then(({ FAM }) => {
     _pics(p) {
       const cam = this._st(obj(p.entities).camera), out = {};
       if (cam) { if (!this._cat || Date.now() - this._cat > 60000) this._cat = Date.now(); out.live = `/api/camera_proxy/${cam.entity_id}?token=${encodeURIComponent(cam.attributes.access_token || "")}&t=${this._cat}`; }
-      if (blob(p.photo)) out.photo = blob(p.photo);
-      if (blob(p.video)) out.video = blob(p.video);
+      const src = (id) => PHOTOS.src(id), ph = blob(p.photo, src), v = blob(p.video, src); if (ph) out.photo = ph;
+      if (v) out.video = v;
       return out;
     }
     _pic(p) {

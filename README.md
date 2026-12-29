@@ -185,7 +185,7 @@ actions:
 - Questions? Tap the question mark on the page or see [SUPPORT.md](SUPPORT.md).
 - Everyone in the house can read the journal; only administrators can change it. An option limits it to administrators altogether.
 - Charts need sensors with long-term statistics (a `state_class`). Temperatures are shown in °C.
-- Photos are served without a login under a random 128-bit address, like pictures you upload to Home Assistant itself. Anyone who has the exact address can open the photo.
+- Photos need a login. The page uses signed links that belong to your login and end after a day. If the journal is for administrators only, so are its photos.
 - The journal is part of your Home Assistant backups.
 - Removing the integration leaves your journal on disk: `.storage/blattwaechter.*` and the folder `blattwaechter`.
 

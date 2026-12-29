@@ -31,7 +31,9 @@
     info: function () { return bridge.ws({ type: "blattwaechter/info" }); },
     askAi: function (key) { return bridge.ws({ type: "blattwaechter/ai_check", planting: key }).catch(fail); },
     series: function (key) { return bridge.ws({ type: "blattwaechter/series", planting: key }); },
-    upload: function (blob) { return http("POST", "photo", blob).then(function (r) { return r.json(); }).then(function (r) { return r.id; }); },
+    /* The signed link of a stored photo. The records are handed on only when their photos have one. */
+    photo: function (id) { return bridge.photos.src(id); }, photoRound: function () { return bridge.photos.round(); },
+    upload: function (blob) { return http("POST", "photo", blob).then(function (r) { return r.json(); }).then(function (r) { function id() { return r.id; } return bridge.photos.sign([r.id]).then(id, id); }); },
     exportAll: function () { return http("GET", "export").then(function (r) { return r.blob(); }); },
     importAll: function (file) { return http("POST", "import", file).then(function (r) { return r.json(); }); },
     camera: function (id) { return bridge.fetch("/api/camera_proxy/" + id).then(function (r) { if (!r.ok) throw { code: "camera" }; return r.blob(); }); },
@@ -39,9 +41,16 @@
       collection: function (name) {
         return { onSnapshot: function (ok, bad) {
           var all = {}, tell = function () { ok({ docs: Object.keys(all).map(function (id) { return { id: id, data: function () { return all[id].data; } }; }) }); };
+          function signed() {
+            var ids = bridge.photos.ids(all);
+            if (bridge.photos.fresh(ids)) return tell();
+            return bridge.photos.sign(ids).then(tell, tell);
+          }
+          /* A page that stays open gets new links before the old ones end. */
+          setInterval(function () { if (!bridge.photos.fresh(bridge.photos.ids(all))) signed(); }, 600000);
           bridge.subscribe(function (ev) {
             if (ev.all) all = Object.assign({}, ev.all); else if (ev.record) all[ev.id] = ev.record; else delete all[ev.id];
-            tell();
+            signed();
           }, { type: "blattwaechter/subscribe", collection: name }).catch(bad);
         } };
       },

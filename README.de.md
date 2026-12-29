@@ -127,7 +127,7 @@ Die Aktionen `blattwaechter.take_photo`, `blattwaechter.add_care`, `blattwaechte
 ## Gut zu wissen
 - Alle im Haus können das Tagebuch lesen, ändern können es nur Administratoren. Eine Option beschränkt es ganz auf Administratoren.
 - Diagramme brauchen Sensoren mit Langzeitstatistik (`state_class`).
-- Fotos werden ohne Anmeldung unter einer zufälligen 128-Bit-Adresse ausgeliefert, wie hochgeladene Bilder in Home Assistant selbst. Wer die genaue Adresse hat, kann das Foto öffnen.
+- Fotos brauchen eine Anmeldung. Die Seite nutzt signierte Links, die zu deiner Anmeldung gehören und nach einem Tag enden. Ist das Tagebuch nur für Administratoren, sind es auch seine Fotos.
 - Das Tagebuch ist Teil deiner Home-Assistant-Backups.
 
 ## Aus demselben Haus
